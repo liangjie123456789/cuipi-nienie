@@ -2126,30 +2126,64 @@ function decorate(dt){
  drawPieces(fx,dt,false);
 }
 let ac,master,bank={},last={},enabled=true,choices={},seq=0;
-let triedWarmup=false,audioUsed=false;
-function warmSound(){
- if(triedWarmup||ac||!enabled)return;
- triedWarmup=true;
- audioReady(true)
+let audioUsed=false,unlockEl=null,lastUnlockAt=0,audioPrimed=false;
+function makeSilentWav(){
+ const sr=8000,n=960,buf=new Uint8Array(44+n);
+ const w=(o,s)=>{for(let i=0;i<s.length;i++)buf[o+i]=s.charCodeAt(i)};
+ const u32=(o,v)=>{buf[o]=v&255;buf[o+1]=(v>>8)&255;buf[o+2]=(v>>16)&255;buf[o+3]=(v>>24)&255};
+ const u16=(o,v)=>{buf[o]=v&255;buf[o+1]=(v>>8)&255};
+ w(0,'RIFF');u32(4,36+n);w(8,'WAVE');
+ w(12,'fmt ');u32(16,16);u16(20,1);u16(22,1);u32(24,sr);u32(28,sr);u16(32,1);u16(34,8);
+ w(36,'data');u32(40,n);buf.fill(128,44);
+ let bin='';for(let i=0;i<buf.length;i++)bin+=String.fromCharCode(buf[i]);
+ return 'data:audio/wav;base64,'+btoa(bin);
 }
-function audioReady(prepare=false){
+function ensureUnlockAudio(){
+ if(unlockEl)return unlockEl;
+ unlockEl=document.createElement('audio');
+ unlockEl.setAttribute('playsinline','');
+ unlockEl.setAttribute('webkit-playsinline','');
+ unlockEl.playsInline=true;
+ unlockEl.preload='auto';
+ unlockEl.volume=.01;
+ unlockEl.src=makeSilentWav();
+ return unlockEl;
+}
+function audioReady(){
  if(!enabled)return;
- if(!prepare)audioUsed=true;
+ audioUsed=true;
+ // Switch iOS 17+ Safari AudioSession to playback so sound plays even with the silent switch on.
+ if(navigator.audioSession){try{navigator.audioSession.type='playback'}catch{}}
+ // Play a tiny silent WAV inside the user gesture to switch iOS/WeChat AVAudioSession to playback.
+ const now=Date.now();
+ if(now-lastUnlockAt>3500||!ac||ac.state!=='running'){
+   try{
+     const el=ensureUnlockAudio();
+     el.currentTime=0;
+     const p=el.play();
+     if(p&&p.then)p.then(()=>{lastUnlockAt=Date.now()}).catch(()=>{});
+     else lastUnlockAt=now;
+   }catch{}
+ }
  try{
  if(!ac){
- const CT=window.AudioContext||window.webkitAudioContext;if(!CT)return;
- try{ac=new CT({latencyHint:'interactive',sampleRate:48000})}catch{ac=new CT({latencyHint:'interactive'})}master=ac.createGain();master.gain.value=.78;
- let limit=ac.createDynamicsCompressor();limit.threshold.value=-13;limit.knee.value=9;limit.ratio.value=5;limit.attack.value=.002;limit.release.value=.15;
- master.connect(limit);limit.connect(ac.destination);
+  const CT=window.AudioContext||window.webkitAudioContext;if(!CT)return;
+  try{ac=new CT({latencyHint:'interactive'})}catch{ac=new CT()}
+  master=ac.createGain();master.gain.value=enabled?.82:0;
+  let limit=ac.createDynamicsCompressor();limit.threshold.value=-13;limit.knee.value=9;limit.ratio.value=5;limit.attack.value=.002;limit.release.value=.15;
+  master.connect(limit);limit.connect(ac.destination);
  }
- if(prepare){
-  if(ac.state==='running')ac.suspend().catch(()=>{});
-  for(const tag of ['snap','crush','bit','fold','tear','snow','rub','tap']){
-    samples[tag].forEach((_,i)=>bufferFor(tag,i))
-  }
-  return
+ if(ac.state==='suspended'||ac.state==='interrupted'){
+   ac.resume().catch(()=>{});
  }
- if(ac.state==='suspended'||ac.state==='interrupted')ac.resume().catch(()=>{});
+ // Kick WebKit's audio render thread awake with a 1-sample silent buffer on first unlock.
+ if(!audioPrimed){
+   audioPrimed=true;
+   try{
+     const b=ac.createBuffer(1,1,ac.sampleRate||44100),src=ac.createBufferSource();
+     src.buffer=b;src.connect(ac.destination);src.start(0);
+   }catch{}
+ }
  }catch{ac=null}
 }
 function bufferFor(tag,i){
@@ -2159,16 +2193,32 @@ function bufferFor(tag,i){
  for(let j=0;j<n;j++){let a=s.charCodeAt(2*j)+s.charCodeAt(2*j+1)*256;p[j]=(a>32767?a-65536:a)/32768}
  bank[k]=f;return f
 }
-function play(tag,gain=.8,rate=1,interval=.075,delay=0){
- if(!ac||!enabled||ac.state==='closed')return;
- let t=ac.currentTime;if(t-(last[tag]??-2)<interval)return;
- last[tag]=t;
+function startSample(tag,gain,rate,delay){
+ if(!ac||!enabled||ac.state==='closed')return null;
  const sounds=samples[tag];
  let i=floor(Math.random()*sounds.length);if(i===choices[tag])i=(i+1)%sounds.length;
  choices[tag]=i;
  const buffer=bufferFor(tag,i);
- const sound=ac.createBufferSource(),vol=ac.createGain();sound.buffer=buffer;sound.playbackRate.value=rate*(.946+Math.random()*.09)*flavors[index].pitch;
- sound.connect(vol);vol.gain.value=gain;vol.connect(master);sound.start(t+delay);return {sound,vol,end:t+delay+buffer.duration/sound.playbackRate.value};
+ const t=ac.currentTime;
+ const sound=ac.createBufferSource(),vol=ac.createGain();
+ sound.buffer=buffer;
+ sound.playbackRate.value=rate*(.946+Math.random()*.09)*flavors[index].pitch;
+ sound.connect(vol);vol.gain.value=gain;vol.connect(master);
+ sound.start(t+delay);
+ return {sound,vol,end:t+delay+buffer.duration/sound.playbackRate.value};
+}
+function play(tag,gain=.8,rate=1,interval=.075,delay=0){
+ if(!enabled)return;
+ if(!ac)audioReady();
+ if(!ac||ac.state==='closed')return;
+ const now=performance.now()*.001;
+ if(now-(last[tag]??-2)<interval)return;
+ last[tag]=now;
+ if(ac.state!=='running'){
+   ac.resume().then(()=>{startSample(tag,gain,rate,delay)}).catch(()=>{});
+   return null;
+ }
+ return startSample(tag,gain,rate,delay);
 }
 let friction=null;
 function stopRub(){
@@ -2189,7 +2239,7 @@ function rubSound(s){
  }
 }
 function thump(strength){
- if(!ac||!enabled)return;
+ if(!ac||!enabled||ac.state!=='running')return;
  let at=ac.currentTime;
  const tone=ac.createOscillator(),g=ac.createGain();
  tone.type='sine';tone.frequency.setValueAtTime(187,at);
@@ -2560,10 +2610,13 @@ $('close').onclick=()=>$('guide').close();
 $('guide').addEventListener('click',e=>{if(e.target===$('guide')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close()}});
 $('sound').onclick=()=>{
  enabled=!enabled;$('sound').setAttribute('aria-pressed',String(enabled));
- if(enabled)audioReady();if(master)master.gain.setTargetAtTime(enabled?.78:0,ac.currentTime,.01);if(enabled)play('tap',.55)
+ if(enabled)audioReady();if(master)master.gain.setTargetAtTime(enabled?.82:0,ac.currentTime,.01);if(enabled)play('tap',.55)
 };
 $('prev').onclick=()=>reset(-1);$('next').onclick=()=>reset(1);$('again').onclick=()=>reset();
-let prev=0,needSize=true,paused=false,activeUntil=0,deskBox=null,started=false;
+// iOS Safari & iOS WeChat WKWebView reliably unlock audio on touchstart/touchend/click (not always pointerdown).
+for(const ev of ['touchstart','touchend','click'])window.addEventListener(ev,()=>{if(enabled)audioReady()},{capture:true,passive:true});
+document.addEventListener('WeixinJSBridgeReady',()=>{if(enabled)audioReady()},false);
+let prev=0,needSize=true,paused=false,activeUntil=0,deskBox=null;
 function main(ms){
  requestAnimationFrame(main);
  if(document.hidden)return;
@@ -2571,11 +2624,10 @@ function main(ms){
  if(!needSize&&!hot&&ms-prev<32)return;
  let dt=prev?clamp((ms-prev)*.001,.001,.052):.016;prev=ms;
  if(needSize){resize();needSize=false;paused=false}
- if(!started){started=true;requestAnimationFrame(warmSound)}
  if($('guide').open){if(!paused){drawGL(0);decorate(0);paused=true}return}paused=false;
  advance(dt);drawGL(dt);decorate(dt)
 }
 window.addEventListener('resize',()=>{needSize=true});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelGesture();if(ac)ac.suspend().catch(()=>{})}else{prev=0;if(ac&&enabled&&audioUsed)ac.resume().catch(()=>{})}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelGesture();if(ac)ac.suspend().catch(()=>{})}else{prev=0;lastUnlockAt=0;audioPrimed=false;if(ac&&enabled&&audioUsed)ac.resume().catch(()=>{})}});
 reset(0,true);requestAnimationFrame(main);
 </script></body></html>

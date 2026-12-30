@@ -1136,7 +1136,7 @@ void syrupSurface(vec2 p,bool upper){
  vec3 l=liquid(p-off),r=liquid(p+off),u=liquid(p-off.yx),v=liquid(p+off.yx);
  vec2 diff=vec2(thickness(l)-thickness(r),thickness(u)-thickness(v));
  vec2 coarse=vec2(thickness(liquid(p-off*2.55))-thickness(liquid(p+off*2.55)),thickness(liquid(p-off.yx*2.55))-thickness(liquid(p+off.yx*2.55)));
- vec2 slope=(diff*4.4+coarse*1.95)*(1.+.72*edge)*(type>4.5&&type<6.5?.76:1.);
+ vec2 slope=(diff*4.4+coarse*1.95)*(1.+.72*edge)*(type>4.5&&type<6.5?.54:1.);
  vec3 pr=layer>5.5?vec3(0.):bump(p);
  float single=SS(.03,.24,density);
  vec2 wave=vec2(cos(7.2*p.x-2.8*p.y+fracture.w),sin(6.4*p.y+2.9*p.x+fracture.w));
@@ -1258,7 +1258,7 @@ void syrupSurface(vec2 p,bool upper){
  float shine=pow(sat(dot(N,halfL)),isTom||isPoke?86.:74.);
  float pinpoint=pow(sat(dot(N,normalize(vec3(-.31,-.48,.82)))),isTom||isPoke?175.:150.);
  float windowLight=exp(-52.*sq(ref.x+.41)-10.*sq(ref.y+.09))*SS(.24,.62,ref.z);
- float glossK=type>6.5?1.02:isTom?.96:(isPoke?1.00:(type<.5?.70:(type<1.5?.58:(type>5.5?.56:.72))));
+ float glossK=type>6.5?1.02:isTom?.96:(isPoke?1.00:(type<.5?.70:(type<1.5?.58:(type>5.5?.48:.58))));
  float gleam=sat(led*(.88*glossK)+square*(.52*glossK)+fillLight*(.48*glossK)+shine*(.85*glossK)+pinpoint*(.95*glossK)+(.38*glossK)*fres+windowLight*(.56*glossK));
  col=mix(col,vec3(1.,.99,.96),gleam);
  col+=mix(rich,vec3(1.,.85,.65),.35)*.22*sat(-ref.x)*edge;
@@ -1863,7 +1863,14 @@ function localPort(c,u,v){
    }
    return q
  }
- if(c.port&&hypot(c.port.u-u,c.port.v-v)<.22)return c.port;
+ // Reuse a nearby open port during strokes so filling swells organically as ONE lush pool instead of dotted beads!
+ if(c.port&&hypot(c.port.u-u,c.port.v-v)<.38)return c.port;
+ let nearPort=null,bestP=.36**2;
+ for(const q of vents)if(q.b&&!q.central){
+   const ds=(q.u-u)**2+(q.v-v)**2;
+   if(ds<bestP){bestP=ds;nearPort=q}
+ }
+ if(nearPort)return c.port=nearPort;
  let b=null,d=.22**2;
  for(const f of cells)if(f.active||f.lost){
    const ds=(f.cx-u)**2+(f.cy-v)**2;
@@ -2156,7 +2163,7 @@ function skinFilm(){
      const ux=r>.01?u/r:0,uy=r>.01?v/r:1;
      const x=u+ux*edgeDrape*.048;
      const y=v+(uy*edgeDrape*.048+(v>0?edgeDrape*.032:0));
-     const sz=(index===1?.074:.076)+.018*min(1,a*.85);
+     const sz=(index===1?.076:index===5||index===6?.086:.076)+.020*min(1,a*.85);
      stamp(field,x,y,sz,sz,max(0,a-.014)*.34);
      // Keep filling cleanly framed INSIDE the broken shell cavity; only crest softly over intact
      // shell lips once genuinely plump & overflowing (never plaster a toothpaste ribbon over intact shell!).
@@ -3313,10 +3320,9 @@ function pullCrust(c,u,v,du,dv,dm){
    grip.step=run;
    const b=strike(c,pt.x,pt.y,.68+.31*st.speed,true);
    if(!b)continue;
+   // 撕脆壳 cleanly peels dry crispy crust off without stamping dotted/sausage filling trails along the drag line!
    c.port=crackPort(b,x,y);
-   // Gently reveal soft filling inside the freshly peeled cavity without piping a drag-trail sausage!
    c.dirPower=0;
-   if(grip.group%2===1)compress(c,pt,.009);
  }
  grip.carry=(grip.carry+dm)%spacing;
  grip.travel+=dm
@@ -4142,7 +4148,6 @@ function down(id,p,isPinch=false){
    c.peel={u:x,v:y,travel:0,carry:0,group:0};
    const b=strike(c,p.x,p.y,.53);
    if(b)c.port=crackPort(b,x,y);
-   compress(c,p,.008);
    return true
  }
  // Flavors with a center burst respond as soon as two fingers land.

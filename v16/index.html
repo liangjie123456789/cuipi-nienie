@@ -48,7 +48,16 @@ canvas.scene{width:100%;height:100%;position:absolute;inset:0;pointer-events:non
 .dot:focus-visible{outline-offset:-2px}
 #name{position:relative;font-size:clamp(24px,min(4.6vh,4.3vw),40px);line-height:1.35;letter-spacing:.085em;white-space:nowrap;margin:0;padding-left:.085em;display:flex;align-items:center;justify-content:center;font-weight:1000;-webkit-text-stroke:.03em;filter:drop-shadow(0 2px #fffcda)}
 #name.pop{animation:pop .4s ease-out}
-#bottom{position:absolute;z-index:3;left:50%;transform:translate(-50%,0);display:flex;align-items:center;flex-direction:column;gap:clamp(10px,1.8vh,18px);width:max-content;max-width:calc(100vw - 16px)}
+#bottom{position:absolute;z-index:3;left:50%;transform:translate(-50%,0);display:flex;align-items:center;flex-direction:column;gap:clamp(7px,1.35vh,14px);width:max-content;max-width:calc(100vw - 16px)}
+#progWrap{display:flex;align-items:center;justify-content:center;gap:8px;height:15px;opacity:0;transform:translateY(2px);pointer-events:none;transition:opacity .24s ease,transform .24s ease}
+#progWrap.on{opacity:1;transform:none}
+.prog-track{width:clamp(124px,36vw,168px);height:6.5px;padding:1px;border-radius:99px;background:#fff8e6cc;border:1.5px solid #713b2080;box-shadow:inset 0 1px 2px #d9b17455;overflow:hidden}
+.prog-fill{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#ffa922,#ffd656);transition:width .18s ease-out,background .26s ease}
+#progWrap.near .prog-fill{background:linear-gradient(90deg,#ff8c1a,#ffcf40);box-shadow:0 0 6px #ff9a1f88}
+#progWrap.done .prog-fill{background:linear-gradient(90deg,#68b849,#9fd95b)}
+.prog-lbl{font-size:11.5px;font-weight:850;letter-spacing:.03em;color:#824b29;white-space:nowrap;min-width:60px;text-align:left;text-shadow:0 1px 0 #fff9e6}
+#progWrap.near .prog-lbl{color:#c2520e}
+#progWrap.done .prog-lbl{color:#3c7a26}
 #modebar{display:inline-flex;align-items:center;justify-content:center;width:max-content;max-width:100%;gap:5px;padding:4px;background:linear-gradient(#fffdf4,#f9e8be);border:2.2px solid var(--line);border-radius:99px;box-shadow:0 2.5px 0 var(--line),inset 0 -2px 0 #edd296,0 5px 10px #94552f1c}
 .mbtn{height:32px;padding:0 13px;border-radius:99px;gap:5px;font-size:13.5px;font-weight:850;letter-spacing:.03em;color:#7a4526;white-space:nowrap;transition:background .16s,color .16s,transform .14s,box-shadow .16s}
 .mbtn svg{width:16px;height:16px;flex-shrink:0}
@@ -78,8 +87,8 @@ dialog .gold{margin-top:4px;height:52px;font-size:19px}
 #notice{position:absolute;z-index:6;top:50%;left:50%;width:min(320px,88%);transform:translate(-50%,-50%);border:2px solid var(--line);background:#fff9e8;padding:22px;border-radius:30px;text-align:center}
 @keyframes finger{0%,16%,35%,100%{transform:rotate(-19deg)}10%,26%{transform:scale(.85) translateY(3px) rotate(-19deg)}}
 @keyframes pop{0%{opacity:.5;transform:translateY(6px) scale(.9)}60%{transform:scale(1.05)}}
-@media (max-width:600px){header{padding-left:18px;padding-right:18px}.tools{gap:11px}.round{width:42px}.logo{font-size:24px}#name{font-size:26px}.nav{gap:16px}#select .round{width:38px}#select{gap:1px}.tip{font-size:14.5px}.gold{height:52px;font-size:20px}#bottom{gap:11px}.mbtn{height:30px;padding:0 11px;font-size:12.5px}}
-@media(max-height:580px){header{padding:11px 14px}.logo{font-size:19px}.round{width:36px}#name{font-size:20px}.nav{gap:12px}#select .round{width:30px}#select{gap:0}.dot{height:26px}.gold{height:40px;padding-inline:24px;font-size:16px}.tip{font-size:12.5px}#bottom{gap:7px}.mbtn{height:26px;padding:0 9px;font-size:11.5px}.step p{font-size:13px}}
+@media (max-width:600px){header{padding-left:18px;padding-right:18px}.tools{gap:11px}.round{width:42px}.logo{font-size:24px}#name{font-size:26px}.nav{gap:16px}#select .round{width:38px}#select{gap:1px}.tip{font-size:14.5px}.gold{height:52px;font-size:20px}#bottom{gap:8px}.mbtn{height:30px;padding:0 11px;font-size:12.5px}}
+@media(max-height:580px){header{padding:11px 14px}.logo{font-size:19px}.round{width:36px}#name{font-size:20px}.nav{gap:12px}#select .round{width:30px}#select{gap:0}.dot{height:26px}.gold{height:40px;padding-inline:24px;font-size:16px}.tip{font-size:12.5px}#bottom{gap:5px}#progWrap{height:13px}.prog-lbl{font-size:10.5px}.mbtn{height:26px;padding:0 9px;font-size:11.5px}.step p{font-size:13px}}
 @media (max-width:410px){.tip{font-size:clamp(11px,3.53vw,14px);letter-spacing:.02em}.nav{gap:13px}#name{font-size:min(7vw,26px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
@@ -198,6 +207,7 @@ dialog .gold{margin-top:4px;height:52px;font-size:19px}
 <div id="toy" role="button" tabindex="0" aria-label="点按捏碎脆皮，流心会随按压从裂口渗出。按住划动，继续揉捏。可用空格键操作。"></div>
 </div>
 <div id="bottom"><div class="tip"><svg id="finger" class="ico" viewBox="0 0 26 26"><path d="M3 10a6.5 6.5 0 1 1 12.8-.6M8 15V7.7C8 5 11.5 5 11.5 7.6V13c.2-2 3.3-2 3.7.3.6-1.6 3.4-1.2 3.7.6 1.1-1.4 3.7-.6 3.5 1.6l-.4 4Q21.4 25 16 24.6h-3.4a6 6 0 0 1-5-2.5l-4-5.6c-1.5-2.4 1.1-4.2 2.8-2.3L8 16Z" fill="#fffbdf"/></svg><span id="text" aria-live="polite">按碎焦糖薄壳，挤出蜜薯流心</span></div>
+<div id="progWrap" aria-hidden="true"><div class="prog-track"><div class="prog-fill" id="progFill"></div></div><span class="prog-lbl" id="progLbl">碎壳 0%</span></div>
 <div id="modebar" role="group" aria-label="玩法工具">
 <button type="button" class="mbtn" data-tool="hand" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 13V6.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V12m0-1a1.5 1.5 0 0 1 3 0v3.5c0 4-2.6 6.5-6.5 6.5-2.6 0-4.4-1.2-5.6-3.3L4.2 14a1.5 1.5 0 0 1 2.4-1.8L9 14.5"/></svg>手捏</button>
 <button type="button" class="mbtn" data-tool="spoon" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="16.5" cy="7.5" rx="3.4" ry="4.8" transform="rotate(42 16.5 7.5)" fill="#fff7dd"/><path d="M13.5 10.5 4.8 19.2"/></svg>铁勺敲壳</button>
@@ -2838,7 +2848,7 @@ function makeHairline(x,y,force){
 }
 function scoreCracks(c,dt){
  const s=st;
- if(!s.broken||s.stage>1)return;
+ if((!s.broken&&!splits.length)||s.stage>1)return;
  c.save();c.translate(s.tx,s.ty);c.rotate(s.turn);c.scale(s.sx,s.sy);c.lineCap='round';c.lineJoin='round';
  const kind=flavors[index].kind;
  const hi=kind==='gooseegg'?'#fffef6':kind==='tomato'?'#ffb89c':kind==='sweetpotato'?'#ffbd66':kind==='strawberry'?'#ffe0e6':kind==='matcha'?'#e4f4b6':kind==='pokebowl'?'#f8f1e1':'#ffe9a2';
@@ -3418,8 +3428,8 @@ function calcChips(dt){
  if(s.stage===1&&s.total>0&&alive===0){
    s.stage=2;s.readyAt=s.t;s.wave=.74;strands.length=0;
    if(gesture){for(const c of contacts.values())c.age=0;bindMash()}
-   play('bit',.59,.79,.09);
-   updateText('text',hint(s))
+   play('snap',.52,1.18,.02);play('bit',.56,1.34,.02,.042);buzz(16);
+   updateText('text',hint(s));syncProgress(s)
  }
 }
 function drawGL(dt){
@@ -4079,6 +4089,32 @@ function hideSplash(){
  startRemoteAssets();
 }
 setTimeout(hideSplash,2600);
+let lastProgKey='';
+function syncProgress(s){
+ const w=$('progWrap'),f=$('progFill'),l=$('progLbl');
+ if(!w||!f||!l)return;
+ let key,pct,lbl,cls='';
+ if(!s.broken){
+   key='0';pct=0;lbl='碎壳 0%';
+ }else if(s.stage<2){
+   pct=s.total>0?clamp(Math.round(((s.total-s.left)/s.total)*100),1,s.left>0?99:100):1;
+   const near=s.left<=12;
+   cls=near?'on near':'on';
+   lbl=(near?'快全碎 ':'碎壳 ')+pct+'%';
+   key='1:'+pct+':'+(near?1:0);
+ }else{
+   pct=100;
+   const clean=!visible&&poolMass<=.004;
+   cls='on done';
+   lbl=clean?'已吸净 ✨':'全碎 100%';
+   key='2:'+(clean?1:0);
+ }
+ if(key===lastProgKey)return;
+ lastProgKey=key;
+ w.className=cls;
+ f.style.width=pct+'%';
+ l.textContent=lbl;
+}
 function updateText(el,message){
  const o=$(el);if(o.textContent===message)return;
  o.textContent=message;if(el==='name'){o.classList.add('pop');o.onanimationend=()=>o.classList.remove('pop')}
@@ -4092,7 +4128,7 @@ function reset(add=0,initial=false){
  st={t:initial?.65:0,blink:0,tx:0,ty:0,turn:restingAngle(),sx:f.sxBase,sy:f.syBase*f.ratio,age:0,broken:false,seam:0,gap:0,open:0,soft:0,fold:0,juice:0,pulse:0,wave:0,flow:0,fx:0,juiceLevel:0,pool:0,dx:0,dy:0,left:0,stage:0,strain:0,seed:Math.random()*TAU,flux:0,ix:0,iy:0,shear:0,torque:0,total:0,dents:[],pleats:[],hits:0,lastHit:-3,combo:0,marked:0,exposed:0,speed:0,worked:0,presses:0,hapticAt:-1,poured:0,pressure:0,delivered:0,spout:0,lastFlow:-3,squeezeX:0,squeezeY:0,squeezePower:0,squeezeAxisX:1,squeezeAxisY:0,bilateralCharge:0,lastLeftAt:-9,lastRightAt:-9,lastLeftY:0,lastRightY:0,lastBurstAt:-9};
  if(foodSkins[index]&&!foodSkins[index].ready&&!foodSkins[index].failed)loadFood(foodSkins[index],index);
  initMash();initRice();prepareCells();syncDots();applyFlavorTone();
- updateText('name',f.name);updateText('text',hint(st));
+ updateText('name',f.name);updateText('text',hint(st));syncProgress(st);
  if(!initial){audioReady();play('tap',.44,1.31)}
 }
 let mirrorOwner=null;const MIRROR_ID=-999;
@@ -4114,6 +4150,19 @@ function gestureStart(){
  const p=points(),old=gesture;
  gesture={...p,time:old?.time||0,travel:0,dx:0,dy:0,pinch:0,phase:st.stage,gap:st.open,startX:p.x,startY:p.y,drag:0,force:0,vel:0,pressNo:old?.pressNo||0,chipped:old?.chipped||0,pressureTime:old?.pressureTime||0,bitten:old?.bitten||false,tick:old?.tick||false};
  if(st.stage>=2)bindMash();else releaseMash();
+}
+function fireSnap(c){
+ const sp=c?.snapPending;
+ if(!sp)return;
+ c.snapPending=null;
+ const b=strike(c,sp.x,sp.y,sp.energy);
+ if(b)c.port=crackPort(b,sp.u,sp.v);
+ compress(c,{x:sp.x,y:sp.y},flavors[index].filling?.tap??(sp.first?.032:.026));
+ if(!b&&c.port)play('snow',.14,1.04,.08);
+}
+function hasShellNear(u,v){
+ if(!st.broken)return true;
+ return cells.some(b=>!b.active&&!b.lost&&((b.x-u)**2+.84*(b.y-v)**2)<.095)
 }
 const contacts=new Map();
 function down(id,p,isPinch=false){
@@ -4182,10 +4231,18 @@ function down(id,p,isPinch=false){
  if(s.stage<2){
    let close=false;
    for(const [key,pos] of held)if(key!==id&&hypot(pos.x-p.x,pos.y-p.y)<.25)close=true;
-   const b=!close&&strike(c,p.x,p.y,.59+Math.random()*.21);
-   if(b)c.port=crackPort(b,x,y);
-   compress(c,p,flavors[index].filling?.tap??(first?.030:.024));
-   if(!b&&c.port)play('snow',.14,1.04,.08);
+   if(!close&&hasShellNear(x,y)){
+     // Brief 48ms taut hard-shell resistance ("顶一下 → 咔嚓崩开") for crisp tactile anticipation!
+     play('tick',.34,1.32,.03);
+     makeHairline(x,y,.58);
+     buzz(3);
+     v.z=.64;s.pulse=max(s.pulse,.66);
+     activeUntil=max(activeUntil,s.t+.25);
+     c.snapPending={x:p.x,y:p.y,u:x,v:y,first,timer:.048,energy:.64+Math.random()*.20};
+   }else{
+     compress(c,p,flavors[index].filling?.tap??(first?.030:.024));
+     if(c.port)play('snow',.14,1.04,.08);
+   }
  }else{
    if(first)play('snow',.16,.97,.085);
    compress(c,p,first?.072:.048);s.worked=clamp(s.worked+(first?.093:.04))
@@ -4251,6 +4308,7 @@ function move(id,p){
  if(!c||!held.has(id)||!gesture||!Number.isFinite(p.x)||!Number.isFinite(p.y))return;
  const prev=held.get(id),d=hypot(p.x-prev.x,p.y-prev.y);
  held.set(id,p);
+ if(c.snapPending&&d>.028)fireSnap(c);
  const [u,v]=mapPoint(p.x,p.y);
  panX=clamp(u*.62,-.68,.68);
  if(toolMode==='spoon'){
@@ -4364,7 +4422,10 @@ function lipPoint(g,x,y){
 }
 function up(id,cancel=false){
  if(!held.has(id))return;
- const v=held.get(id),wasPeel=!!contacts.get(id)?.peel;
+ const c=contacts.get(id);
+ // Fast taps (<48ms) still crack crisply on release so rapid tapping never drops a hit!
+ if(c?.snapPending&&!cancel)fireSnap(c);
+ const v=held.get(id),wasPeel=!!c?.peel;
 
  if(st.broken&&!cancel&&!wasPeel){
   if(gesture.time<.13)press[held.size-1].z=max(press[held.size-1].z,.76);
@@ -4431,7 +4492,8 @@ function advance(dt){
  if(s.t-s.lastHit>.55)s.combo=0;
  s.squeezePower*=exp(-dt*(held.size===2?.9:2.8));
  for(const c of contacts.values()){
-   c.vx*=exp(-dt*10);c.vy*=exp(-dt*10);c.dirPower*=exp(-dt*2.2)
+   c.vx*=exp(-dt*10);c.vy*=exp(-dt*10);c.dirPower*=exp(-dt*2.2);
+   if(c.snapPending){c.snapPending.timer-=dt;if(c.snapPending.timer<=0)fireSnap(c)}
  }
  if(g){
    g.time+=dt;g.force*=exp(-dt*7);
@@ -4470,7 +4532,7 @@ function advance(dt){
  }
  const baseSoft=s.stage>=2?.24:s.broken?.085+.16*step(.045,.94,s.exposed):0;
  s.soft=smooth(s.soft,baseSoft+(1-baseSoft)*step(.05,.97,s.fold),8.7);
- updateText('text',hint(s));rubSound(s);
+ updateText('text',hint(s));syncProgress(s);rubSound(s);
  s.pulse=smooth(s.pulse,g?clamp(.68+g.time*3.8):0,g?30:11);
  s.blink=reduced?0:step(.097,.014,abs((s.t%4.26)-3.41));
  // Only a deliberate squeeze or drag changes the silhouette before kneading.

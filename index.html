@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#fff0c3">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src data:; base-uri 'none'; form-action 'none'">
-<title>脆皮捏捏 · 爆浆西红柿 V9</title>
+<title>脆皮捏捏 · 全样式爆浆 V10</title>
 <style>
 :root{--ink:#63351d;--butter:#fff9e8;--line:#713b20;--font:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -36,9 +36,14 @@ header>*{pointer-events:auto}
 canvas.scene{width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
 #toy{position:absolute;inset:0;outline:none;touch-action:none;cursor:grab}
 #toy.grab{cursor:grabbing}
-#select{z-index:3;position:absolute;left:50%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;gap:clamp(14px,2.3vw,28px);width:max-content}
-#select button{width:clamp(36px,5.4vh,46px);border-width:2px;box-shadow:0 2px 0 var(--line),inset 0 -3px 0 #f1daab,0 5px 6px #92521718}
+#select{z-index:3;position:absolute;left:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;width:max-content}
+.nav{display:flex;align-items:center;justify-content:center;gap:clamp(14px,2.3vw,28px)}
+#select .round{width:clamp(36px,5.4vh,46px);border-width:2px;box-shadow:0 2px 0 var(--line),inset 0 -3px 0 #f1daab,0 5px 6px #92521718}
 #select .ico{stroke-width:3.6;width:50%;height:50%}
+#dots{display:flex;align-items:center;justify-content:center;gap:7px;padding:2px 8px}
+.dot{width:9px;height:9px;border-radius:99px;border:1.8px solid #713b2088;opacity:.55;transition:width .22s,opacity .22s,transform .16s}
+.dot[aria-current="true"]{width:24px;opacity:1;border-color:var(--line);box-shadow:0 1.5px 0 #713b2066}
+.dot:hover{opacity:.9;transform:scale(1.12)}
 #name{position:relative;font-size:clamp(24px,min(4.6vh,4.3vw),40px);line-height:1.35;letter-spacing:.085em;white-space:nowrap;margin:0;padding-left:.085em;display:flex;align-items:center;justify-content:center;font-weight:1000;-webkit-text-stroke:.03em;filter:drop-shadow(0 2px #fffcda)}
 #name.pop{animation:pop .4s ease-out}
 #bottom{position:absolute;z-index:3;left:50%;transform:translate(-50%,0);display:flex;align-items:center;flex-direction:column;gap:clamp(18px,3vh,30px)}
@@ -63,8 +68,8 @@ dialog .gold{margin-top:4px;height:52px;font-size:19px}
 #notice{position:absolute;z-index:6;top:50%;left:50%;width:min(320px,88%);transform:translate(-50%,-50%);border:2px solid var(--line);background:#fff9e8;padding:22px;border-radius:30px;text-align:center}
 @keyframes finger{0%,16%,35%,100%{transform:rotate(-19deg)}10%,26%{transform:scale(.85) translateY(3px) rotate(-19deg)}}
 @keyframes pop{0%{opacity:.5;transform:translateY(6px) scale(.9)}60%{transform:scale(1.05)}}
-@media (max-width:600px){header{padding-left:18px;padding-right:18px}.tools{gap:11px}.round{width:42px}.logo{font-size:24px}#name{font-size:28px}#select{gap:20px}#select button{width:38px}.tip{font-size:16px}.gold{font-size:21px}#bottom{gap:25px}}
-@media(max-height:580px){header{padding:11px 14px}.logo{font-size:19px}.round{width:36px}#name{font-size:20px}#select{gap:12px}#select button{width:30px}.gold{height:42px;padding-inline:25px;font-size:16px}.tip{font-size:13px}#bottom{gap:11px}.step p{font-size:13px}}
+@media (max-width:600px){header{padding-left:18px;padding-right:18px}.tools{gap:11px}.round{width:42px}.logo{font-size:24px}#name{font-size:26px}.nav{gap:16px}#select .round{width:38px}.dot{width:8px;height:8px}.dot[aria-current="true"]{width:20px}.tip{font-size:15px}.gold{font-size:21px}#bottom{gap:22px}}
+@media(max-height:580px){header{padding:11px 14px}.logo{font-size:19px}.round{width:36px}#name{font-size:20px}.nav{gap:12px}#select .round{width:30px}#dots{gap:5px}.dot{width:7px;height:7px}.dot[aria-current="true"]{width:16px}.gold{height:42px;padding-inline:25px;font-size:16px}.tip{font-size:13px}#bottom{gap:11px}.step p{font-size:13px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <main id="app">
@@ -90,18 +95,18 @@ dialog .gold{margin-top:4px;height:52px;font-size:19px}
 <button class="round" id="help" aria-label="怎么玩" title="怎么玩"><svg class="ico" viewBox="0 0 24 24"><path d="M7 8a5 4.8 0 1 1 8.1 3.6C14 12.6 12 13 12 15" stroke-width="3.2"/><circle fill="currentColor" stroke="none" cx="12" cy="20" r="1.75"/></svg></button>
 </div>
 </header>
-<div id="select" aria-label="选择口味"><button id="prev" class="round" aria-label="上一种口味"><svg class="ico" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><h1 aria-live="polite" id="name">爆浆西红柿</h1><button id="next" class="round" aria-label="下一种口味"><svg class="ico" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div>
+<div id="select" aria-label="选择款式"><div class="nav"><button id="prev" class="round" aria-label="上一种款式"><svg class="ico" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><h1 aria-live="polite" id="name">爆浆炸鸡腿</h1><button id="next" class="round" aria-label="下一种款式"><svg class="ico" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div><div id="dots" role="tablist" aria-label="快速切换款式"></div></div>
 <div id="desk">
 <canvas class="scene" id="plate"></canvas><canvas class="scene" id="resting"></canvas><canvas class="scene" id="shade"></canvas><canvas class="scene" id="gl"></canvas><canvas class="scene" id="fx"></canvas>
 <div id="toy" role="button" tabindex="0" aria-label="点按捏碎脆皮，流心会随按压从裂口渗出。按住划动，继续揉捏。可用空格键操作。"></div>
 </div>
-<div id="bottom"><div class="tip"><svg id="finger" class="ico" viewBox="0 0 26 26"><path d="M3 10a6.5 6.5 0 1 1 12.8-.6M8 15V7.7C8 5 11.5 5 11.5 7.6V13c.2-2 3.3-2 3.7.3.6-1.6 3.4-1.2 3.7.6 1.1-1.4 3.7-.6 3.5 1.6l-.4 4Q21.4 25 16 24.6h-3.4a6 6 0 0 1-5-2.5l-4-5.6c-1.5-2.4 1.1-4.2 2.8-2.3L8 16Z" fill="#fffbdf"/></svg><span id="text" aria-live="polite">按压绿蒂捏碎脆壳，爆出晶莹红浆</span></div>
+<div id="bottom"><div class="tip"><svg id="finger" class="ico" viewBox="0 0 26 26"><path d="M3 10a6.5 6.5 0 1 1 12.8-.6M8 15V7.7C8 5 11.5 5 11.5 7.6V13c.2-2 3.3-2 3.7.3.6-1.6 3.4-1.2 3.7.6 1.1-1.4 3.7-.6 3.5 1.6l-.4 4Q21.4 25 16 24.6h-3.4a6 6 0 0 1-5-2.5l-4-5.6c-1.5-2.4 1.1-4.2 2.8-2.3L8 16Z" fill="#fffbdf"/></svg><span id="text" aria-live="polite">捏碎酥脆鸡腿皮，挤出浓厚芝士爆浆</span></div>
 <button id="again" class="gold"><svg class="ico" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 .7 6M3 4v6h6"/></svg>再来一颗</button></div>
 <dialog id="guide">
 <h2>怎么玩？</h2>
-<div class="step"><div class="mini"><svg class="ico" viewBox="0 0 32 32"><ellipse cx="16" cy="21" rx="13" ry="7" fill="#ffbe20"/><path d="M16 3v14m-5-5 5 5 5-5M6 5l2 3m18-3-2 3"/></svg></div><div><b>切换不同捏捏，捏碎脆皮</b><p>点上方左右箭头可切换爆浆西红柿、流心土豆、草莓流心、抹茶流心。点按或划动捏碎脆壳，底下的软泥会同步凹陷、鼓起、拉扯。</p></div></div>
-<div class="step"><div class="mini"><svg class="ico" viewBox="0 0 32 32"><path d="M10 16H2m5-5-5 5 5 5m15-5h8m-5-5 5 5-5 5M17 4l-5 9 7 3-5 12"/></svg></div><div><b>顺手挤出爆浆流心</b><p>捏哪里就从哪道裂口冒浆，流向跟着你的揉捏方向走；双指（电脑按住 Shift 拖动、右键拖动或左右轮流往里挤）从两边挤压，会从正中间饱满爆浆。</p></div></div>
-<div class="step"><div class="mini"><svg class="ico" viewBox="0 0 32 32"><path d="M16 3C13 10 6 13 6 19a10 10 0 0 0 20 0c0-6-7-9-10-16Z" fill="#ffbe20"/><path d="M11 19q0 5 5 5" stroke="white"/></svg></div><div><b>拉丝揉捏，再折回去</b><p>西红柿拉开会带晶莹拉丝与液态红浆；脆皮全碎后可以把整团软泥和爆浆继续拉开、折叠揉捏。打开声音更解压。</p></div></div>
+<div class="step"><div class="mini"><svg class="ico" viewBox="0 0 32 32"><ellipse cx="16" cy="21" rx="13" ry="7" fill="#ffbe20"/><path d="M16 3v14m-5-5 5 5 5-5M6 5l2 3m18-3-2 3"/></svg></div><div><b>7 款脆皮捏捏随时切换</b><p>点顶部箭头或彩色圆点切换：爆浆炸鸡腿、焦糖芝士红薯、三文鱼波奇饭、爆浆西红柿、流心土豆、草莓流心、抹茶流心。</p></div></div>
+<div class="step"><div class="mini"><svg class="ico" viewBox="0 0 32 32"><path d="M10 16H2m5-5-5 5 5 5m15-5h8m-5-5 5 5-5 5M17 4l-5 9 7 3-5 12"/></svg></div><div><b>捏脆壳、顺手挤爆浆</b><p>捏哪里就从哪道裂口冒浆，流向跟着揉捏方向走；双指（电脑按住 Shift 或右键拖动，或左右轮流往里挤）从两边挤压，正中间直接爆浆。</p></div></div>
+<div class="step"><div class="mini"><svg class="ico" viewBox="0 0 32 32"><path d="M16 3C13 10 6 13 6 19a10 10 0 0 0 20 0c0-6-7-9-10-16Z" fill="#ffbe20"/><path d="M11 19q0 5 5 5" stroke="white"/></svg></div><div><b>揉捏绵密软泥与碎壳</b><p>脆皮裂开后，碎壳会混进柔雾软泥里一起凹陷、拉丝、折叠揉捏。打开声音听清脆咔嚓声更解压！</p></div></div>
 <button class="gold" id="close">开始捏捏</button>
 </dialog>
 <div id="notice" hidden>当前浏览器无法显示 3D 画面。请在开启硬件加速的 Safari 或 Chrome 中打开。</div>
@@ -277,12 +282,30 @@ uniform float type;
 #define PUSH extra.y
 #define WIGGLE extra.z
 #define TILT extra.w
+#define EXPOSED knead.z
 #define SS smoothstep
 float sat(float x){return clamp(x,0.,1.);}
 float sq(float x){return x*x;}
 float lensq(vec2 p){return dot(p,p);}
 float blob(vec2 p,vec2 size){return length(p/size);}
 float smin(float a,float b,float k){float f=max(k-abs(a-b),0.);return min(a,b)-f*f*.25/k;}
+float algTanh(float z){return z/sqrt(1.+z*z);}
+vec3 hash32(vec2 p){
+ vec3 h=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));
+ h+=dot(h,h.yxz+33.33);
+ return fract((h.xxy+h.yzz)*h.zyx);
+}
+float drumstickY(float x){
+ float belly=.78+.32*algTanh((x+.12)*2.35);
+ float knob=.135*exp(-sq(x+.86)*14.);
+ float wave=.018*sin(13.*x+.6)+.011*cos(23.*x-.4);
+ return belly+knob+wave;
+}
+float sweetPotatoY(float x){
+ float t=clamp(x*x,0.,1.05);
+ return .93*(1.-.42*t*t)+.04*(1.-t)+.015*sin(5.2*x+.4);
+}
+float pokeScale(float a){return .985+.014*sin(3.*a+.5)+.008*cos(5.*a-.9);}
 float tomatoWarp(float a){
  return a+.092*sin(2.*a-.55)+.052*cos(3.*a+1.15);
 }
@@ -298,11 +321,9 @@ vec2 tomatoCalyx(vec2 q,vec4 n,vec4 dust){
  float knotR=length(q-vec2(.007,-.009))+jitter*.65;
  float knot=1.-SS(.052,.112,knotR+.014*sin(5.*a+.7));
  float mask=knot,ridge=knot*.85;
- // 6-7 organically curved, slightly irregular dusty-olive sepals following the real warped tomato valleys.
  for(int i=0;i<7;i++){
   float fi=float(i);
   float vIdx=fi+(fi>2.5?1.:0.);
-  // Approximate inverse of tomatoWarp so each sepal nestles naturally into an organic groove
   float target=(vIdx*3.14159265-.22)/4.;
   float baseAng=target-.085*sin(2.*target-.55)-.048*cos(3.*target+1.15);
   float len=.42+.15*fract(sin(fi*19.37+1.7)*43.2);
@@ -324,20 +345,113 @@ vec2 tomatoCalyx(vec2 q,vec4 n,vec4 dust){
  return vec2(sat(mask),sat(ridge));
 }
 float shape(float y){
- if(type>.5&&type<1.5)return 1.006+.058*y*y+.018*y+.007*cos(4.3*y+.37);
+ if(type>3.5&&type<4.5)return 1.006+.058*y*y+.018*y+.007*cos(4.3*y+.37);
  return .995-.032*y+.032*(1.-y*y);
 }
 vec2 unbend(vec2 p){
  if(type<.5){
+  float x=p.x/1.12;
+  return vec2(x,(p.y+.06*x)/drumstickY(x));
+ }
+ if(type<1.5){
+  float x=p.x/1.14;
+  return vec2(x,(p.y-.05*(x*x-.4))/sweetPotatoY(x));
+ }
+ if(type<2.5){
+  float a=atan(p.y,p.x+1e-6);
+  return p/pokeScale(a);
+ }
+ if(type<3.5){
   float a=atan(p.y,p.x+1e-6);
   return p/tomatoScale(a);
  }
  float x=p.x/shape(p.y),y=p.y;
- if(type<1.5)for(int i=0;i<2;i++){
+ if(type<4.5)for(int i=0;i<2;i++){
   y=(p.y+.057*x+.021*cos(4.7*x+.77))/(1.+.029*sin(3.4*x-.22));
   x=p.x/shape(y);
  }
  return vec2(x,y);
+}
+// Organic jagged broken crispy shell shards & crumbs half-buried in the soft mud!
+vec3 embeddedFlakes(vec2 uv,float densityScale){
+ vec2 g1=uv*4.8+vec2(fracture.w*.7,-fracture.w*.4);
+ vec2 i1=floor(g1),f1=fract(g1);
+ float chip=0.,pocket=0.,tone=0.;
+ for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
+  vec2 nb=vec2(float(x),float(y));
+  vec3 h=hash32(i1+nb);
+  float thr=mix(.84,.46,densityScale);
+  float show=SS(thr,thr+.12,h.z)*SS(.05,.26,densityScale);
+  if(show>.001){
+   vec2 d=f1-(nb+.14+.72*h.xy);
+   float ang=h.x*6.283+h.y*3.14;
+   mat2 rot=mat2(cos(ang),sin(ang),-sin(ang),cos(ang));
+   vec2 r=rot*d;
+   float a=atan(r.y,r.x+1e-5);
+   float jag=1.+.34*sin(3.*a+h.y*6.28)+.20*cos(5.*a+h.z*6.28)+.14*sin(2.*a-h.x*6.28);
+   float sz=(.115+.095*h.x)*(.78+.28*densityScale);
+   float dist=length(r/vec2(sz*1.32,sz*.72))/jag;
+   float c=(1.-SS(.72,1.02,dist))*show;
+   float pk=(1.-SS(.92,1.48,dist))*show*(1.-c);
+   if(c>chip){chip=c;tone=h.y;}
+   pocket=max(pocket,pk*.65);
+  }
+ }
+ // Finer secondary crisp crumbs scattered around the shards
+ vec2 g2=uv*10.8+vec2(-fracture.w*.5,fracture.w*.8);
+ vec2 i2=floor(g2),f2=fract(g2);
+ for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
+  vec2 nb=vec2(float(x),float(y));
+  vec3 h=hash32(i2+nb+23.7);
+  float thr=mix(.87,.52,densityScale);
+  float show=SS(thr,thr+.12,h.x)*SS(.04,.22,densityScale);
+  if(show>.001){
+   vec2 d=f2-(nb+.12+.76*h.yz);
+   float a=atan(d.y,d.x+1e-5);
+   float jag=1.+.28*sin(3.*a+h.z*6.28);
+   float dist=length(d/vec2(.14,.10))/jag;
+   float c=(1.-SS(.66,1.02,dist))*show*.85;
+   if(c>chip){chip=c;tone=h.z;}
+   pocket=max(pocket,(1.-SS(.90,1.45,dist))*show*(1.-c)*.40);
+  }
+ }
+ return vec3(sat(chip),sat(pocket),tone);
+}
+// 3x3 Voronoi faceted flake helper for crispy fried panko breading
+vec4 pankoLayer(vec2 uv){
+ vec2 i0=floor(uv),f0=fract(uv);
+ float best=8.,sec=8.,id=0.;
+ vec2 off=vec2(0.);
+ for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
+  vec2 nb=vec2(float(x),float(y));
+  vec3 h=hash32(i0+nb);
+  vec2 diff=nb+.10+.80*h.xy-f0;
+  float d=dot(diff,diff);
+  if(d<best){sec=best;best=d;off=diff;id=h.z;}
+  else if(d<sec){sec=d;}
+ }
+ return vec4(sqrt(sec)-sqrt(best),id,off.x,off.y);
+}
+// 3x3 overlapping organic sphere/grain cluster (zero grid artifacts!)
+vec4 clusterBalls(vec2 uv,float rad,float jitter,float seedOff){
+ vec2 i0=floor(uv),f0=fract(uv);
+ float cov=0.,topId=0.;
+ vec2 topOff=vec2(0.);
+ float topZ=0.;
+ for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
+  vec2 nb=vec2(float(x),float(y));
+  vec3 h=hash32(i0+nb+seedOff);
+  vec2 c=nb+.5+(h.xy-.5)*jitter;
+  vec2 d=(f0-c)/(rad*(.84+.30*h.z));
+  float r2=dot(d,d);
+  if(r2<1.15){
+   float m=1.-SS(.78,1.04,sqrt(r2));
+   float z=sqrt(max(.001,1.-min(1.,r2)))+h.z*.15;
+   if(m>.01&&z>topZ){topZ=z;topOff=d;topId=h.z;}
+   cov=max(cov,m);
+  }
+ }
+ return vec4(cov,topId,topOff.x,topOff.y);
 }
 vec3 seedEye(vec2 p){
  vec2 b=floor(p);
@@ -350,8 +464,7 @@ vec3 seedEye(vec2 p){
  float d=dot(q,q);
  return vec3(q*exp(-d*1.68)*1.83,exp(-d*6.3)+.22*exp(-d*1.4))*SS(.53,.78,hash.z);
 }
-// Finite fold facing the pressing finger, radial compression lines taper out
-// into the raised lip. Older, shallower imprints remain after release.
+// Soft, pillowy butter-clay / cloud-slime drapery folds radiating around pressed fingers!
 vec3 pressureFold(vec2 p,vec4 t){
  if(t.z<.008)return vec3(0.);
  vec2 q=p-t.xy;
@@ -359,18 +472,18 @@ vec3 pressureFold(vec2 p,vec4 t){
  vec2 dir=q/r;
  float theta=atan(q.y,q.x+.00001);
  vec2 motion=normalize(knead.xy+vec2(.07,.17));
- float strength=t.z*(.58+.41*dot(dir,motion));
- float bend=.04*sin(theta*3.+1.62)+.079*cos(theta-.94);
- float radius=r+.018*sin(theta*4.+sin(theta)*1.7)+bend;
- float v=radius-.307;
- float ridge=exp(-sq((v-.087)*8.7));
- float cut=exp(-sq((v-.197)*38.));
- float ph=theta*9.+sin(theta*5.)*.96+cos(theta*3.+.9)*.88+radius*4.1+1.3*sin(radius*6.3+theta*2.);
- float fan=exp(-sq((v+.056)*7.8))*strength*SS(.097,.241,r);
- float pressline=exp(-sq((cos(ph)*1.47)))*fan;
- vec2 pleat=vec2(-dir.y,dir.x)*sin(ph*2.)*fan*.63;
- vec2 lip=dir*strength*(ridge*(v-.075)*16.-cut*.53);
- return vec3(pleat+lip,cut*strength*.458+.52*pressline);
+ float strength=t.z*(.62+.38*dot(dir,motion));
+ float bend=.038*sin(theta*3.+1.62)+.065*cos(theta-.94);
+ float radius=r+.016*sin(theta*4.+sin(theta)*1.5)+bend;
+ float v=radius-.31;
+ float ridge=exp(-sq((v-.085)*6.8));
+ float cut=exp(-sq((v-.175)*18.));
+ float ph=theta*6.5+sin(theta*4.)*.85+cos(theta*3.+.9)*.72+radius*3.2;
+ float fan=exp(-sq((v+.03)*5.4))*strength*SS(.07,.24,r);
+ float pressline=exp(-sq(cos(ph)*1.25))*fan;
+ vec2 pleat=vec2(-dir.y,dir.x)*sin(ph*2.)*fan*.58;
+ vec2 lip=dir*strength*(ridge*(v-.075)*12.-cut*.44);
+ return vec3(pleat+lip,cut*strength*.38+.46*pressline);
 }
 vec3 bendFold(vec2 p,vec2 offset,float w,float angle,float curl){
  vec2 d=p-offset;
@@ -405,22 +518,277 @@ vec3 shadeBase(vec3 N,vec3 base,vec3 low,float rough){
  col+=vec3(.08,.045,.008)*pow(sat(dot(N,vec3(.87,.12,.47))),6.);
  return col;
 }
+vec3 drumstickShell(vec2 p,vec3 N,vec4 n,vec4 grain,float dark){
+ // Crunchy golden-orange deep-fried flaky panko crust + plump 3D creamy mayo zig-zag + organic parsley flakes!
+ vec2 t=p+vec2(fracture.w*.06,-fracture.w*.04);
+ vec4 crA=texture2D(tex,t*1.6+.12);
+ vec4 p1=pankoLayer(t*13.0+(n.rg-.5)*1.15);
+ vec4 p2=pankoLayer(t*25.5+(grain.rg-.5)*.95+vec2(4.3,-2.1));
+ // Sharp faceted fried breadcrumb normals + rough golden crunch ridges
+ float ridge1=1.-SS(.02,.24,p1.x);
+ float ridge2=1.-SS(.02,.22,p2.x);
+ float flakePeak=SS(.10,.46,p1.x)*.62+SS(.08,.42,p2.x)*.38;
+ vec2 flakeBump=-p1.zw*.42-p2.zw*.30+(crA.rg-.5)*.16;
+ vec3 m=normalize(N+vec3(flakeBump,0.));
+ float facing=dot(m,light);
+ float diff=sat(.50+.54*facing);
+ // Per-flake toasted golden-to-amber variation
+ vec3 toastTone=mix(vec3(.88,.48,.07),vec3(1.06,.72,.17),p1.y*.65+p2.y*.35);
+ vec3 base=mix(shadeColor,toastTone,diff);
+ // Crispy bright toasted golden flake tips & deep fried crevices
+ base=mix(base,vec3(1.08,.85,.34),SS(.52,.88,flakePeak)*(.46+.38*diff));
+ base=mix(base,shadowColor*.88,sat(ridge1*.48+ridge2*.32));
+ float rim=pow(1.-sat(m.z),1.85);
+ base=mix(base,shadowColor,.26*rim+.34*SS(.22,1.08,m.y+.12*m.x));
+ // Subtle warm crispy oil glints on fried breadcrumb facets
+ base+=vec3(.18,.12,.04)*pow(sat(dot(m,halfL)),18.)*(.45+.9*flakePeak);
+ // Plump creamy 3D rounded-tube zig-zag mayo drizzle across the fried chicken belly!
+ float spanX=SS(-.48,-.32,p.x)*(1.-SS(.68,.84,p.x));
+ float spanY=1.-SS(.54,.78,abs(p.y+.02));
+ float wave=p.y+.02-.38*sin((p.x-.08)*14.8+.32*n.r);
+ float waveSh=p.y-.018-.38*sin((p.x-.112)*14.8+.32*n.r);
+ float slope=14.8*.38*cos((p.x-.08)*14.8+.32*n.r);
+ float distToLine=abs(wave)/sqrt(1.+slope*slope*.18);
+ float distToSh=abs(waveSh)/sqrt(1.+slope*slope*.18);
+ float halfW=.046;
+ float mayo=spanX*spanY*(1.-SS(halfW*.76,halfW*1.12,distToLine));
+ float mayoShadow=spanX*spanY*(1.-SS(halfW*.55,halfW*1.55,distToSh))*(1.-mayo);
+ base*=1.-.30*mayoShadow;
+ if(mayo>.001){
+   float tubeT=clamp(wave/(halfW*sqrt(1.+slope*slope*.18)),-1.,1.);
+   vec3 mN=normalize(vec3(N.x*.45-slope*.08*tubeT,N.y*.45+tubeT*.78,sqrt(max(.15,1.-tubeT*tubeT*.72))));
+   float ml=dot(mN,light);
+   vec3 mayoCol=mix(vec3(.91,.85,.72),vec3(1.,.985,.91),sat(.48+.54*ml));
+   mayoCol+=vec3(.22,.21,.18)*pow(sat(dot(mN,halfL)),38.)*(1.-dark);
+   base=mix(base,mayoCol,mayo*.97);
+ }
+ // Organic irregular bright-green parsley herb flecks clustered naturally over the belly & mayo!
+ vec2 pg=p*9.6+vec2(1.4,-2.1);
+ vec2 pi=floor(pg),pf=fract(pg);
+ float pMask=0.,pTone=0.;
+ for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
+  vec2 nb=vec2(float(x),float(y));
+  vec3 ph=hash32(pi+nb+3.7);
+  if(ph.z>.72){
+   vec2 d=pf-(nb+.15+.70*ph.xy);
+   float a=ph.x*6.28;
+   vec2 r=mat2(cos(a),sin(a),-sin(a),cos(a))*d;
+   float leaf=1.-SS(.10,.21,length(r*vec2(1.05,1.75))/(1.+.25*sin(3.*atan(r.y,r.x+1e-5))));
+   float zone=1.-SS(.44,.86,length(p-vec2(.14,-.03)));
+   if(leaf*zone>pMask){pMask=leaf*zone;pTone=ph.y;}
+  }
+ }
+ base=mix(base,mix(vec3(.13,.40,.08),vec3(.28,.62,.14),pTone),pMask*.92);
+ return base;
+}
+vec3 sweetPotatoShell(vec2 p,vec3 N,vec4 n,vec4 grain,float dark){
+ // Roasted boat-shaped sweet potato: warm mahogany-brown roasted skin flanks +
+ // organically scooped caramelized golden-orange yam top + randomly scattered sparkling coarse sugar crystals!
+ vec2 t=p+vec2(fracture.w*.05,-fracture.w*.03);
+ vec4 broad=texture2D(tex,t*.34+.21);
+ vec4 coat=texture2D(tex,t*1.25+.63);
+ vec4 fine=texture2D(tex,t*3.8);
+ float a=atan(p.y+.04,p.x+1e-5);
+ float organicWave=.042*sin(3.*a+1.1)+.024*cos(5.*a-.7)+.065*(broad.r-.5)+.032*(coat.g-.5);
+ float crownD=length(vec2(p.x*.89,(p.y+.04)*1.34))+organicWave;
+ float topMask=1.-SS(.70,.79,crownD);
+ // Organic longitudinal sweet-potato skin wrinkles & roasted dimples
+ float wrinkle=sin(p.y*20.+p.x*4.5+broad.r*5.8)*.058*(1.-topMask)+cos(p.x*15.-p.y*6.+coat.g*4.2)*.032*(1.-topMask);
+ vec3 m=normalize(N+vec3((broad.rg-.5)*.14+(coat.rg-.5)*.11+(fine.gb-.5)*.06+vec2(0.,wrinkle),0.));
+ float facing=dot(m,light);
+ float diff=sat(.48+.54*facing);
+ // Rich toasted mahogany / purplish-auburn roasted sweet-potato skin (warm & organic, not flat black!)
+ vec3 skinLit=vec3(.54,.26,.15);
+ vec3 skinMid=vec3(.38,.17,.095);
+ vec3 skinDark=vec3(.22,.09,.048);
+ vec3 skinCol=mix(skinDark,mix(skinMid,skinLit,diff),sat(.35+.65*diff));
+ skinCol+=(broad.r-.5)*vec3(.11,.055,.032)+(coat.g-.5)*vec3(.06,.035,.02)+(fine.g-.5)*.03;
+ // Subtle char patches on roasted skin
+ skinCol=mix(skinCol,vec3(.16,.07,.038),SS(.66,.86,broad.g*.6+coat.r*.4)*.42);
+ float rim=pow(1.-sat(m.z),1.95);
+ skinCol=mix(skinCol,vec3(.14,.055,.028),.32*rim+.30*SS(.22,1.06,m.y));
+ // Warm waxy roasted-skin satin highlight
+ skinCol+=vec3(.13,.075,.048)*pow(sat(dot(m,halfL)),14.)*(1.-.4*dark);
+ // Luscious glistening caramelized golden-orange roasted yam top
+ vec3 yamLit=vec3(1.06,.70,.12);
+ vec3 yamMid=vec3(.96,.48,.03);
+ vec3 yamBurn=vec3(.62,.21,.015);
+ vec3 topCol=mix(yamMid,yamLit,sat(.44+.56*facing)+(coat.r-.5)*.30+(broad.r-.5)*.18);
+ // Caramelized blistered burnt-sugar ring right around the baked opening
+ float edgeRing=SS(.54,.75,crownD)*topMask;
+ topCol=mix(topCol,yamBurn,edgeRing*.62);
+ // Glossy caramelized amber glaze sheen
+ topCol+=vec3(.30,.23,.14)*pow(sat(dot(m,halfL)),22.)*(1.-dark);
+ topCol+=vec3(.26,.22,.16)*pow(sat(dot(m,normalize(vec3(-.28,-.48,.83)))),64.)*(1.-dark);
+ // Randomly rotated, non-grid sparkling coarse sugar crystals sprinkled over the caramelized yam top!
+ vec2 sg=p*16.5+vec2(2.3,-1.7);
+ vec2 si=floor(sg),sf=fract(sg);
+ float sugar=0.,sparkle=0.;
+ for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
+  vec2 nb=vec2(float(x),float(y));
+  vec3 sh=hash32(si+nb+7.1);
+  if(sh.z>.46){
+   vec2 d=sf-(nb+.10+.80*sh.xy);
+   float ang=sh.x*6.283;
+   vec2 r=mat2(cos(ang),sin(ang),-sin(ang),cos(ang))*d;
+   float sz=.15+.14*sh.y;
+   // Faceted organic crystal diamond/grain (never an axis-aligned pixel square!)
+   float cr=1.-SS(sz*.68,sz*1.12,length(r*vec2(1.15,.85))+abs(r.x)*.28);
+   sugar=max(sugar,cr*(.45+.55*sh.z));
+   sparkle=max(sparkle,(1.-SS(sz*.25,sz*.65,length(r)))*SS(.74,.95,sh.x*sh.y+.32));
+  }
+ }
+ float sugarZone=topMask*SS(.80,.26,crownD);
+ topCol=mix(topCol,vec3(1.,.96,.88),sugar*sugarZone*.52);
+ topCol+=vec3(.65,.62,.54)*sparkle*sugarZone;
+ vec3 base=mix(skinCol,topCol,topMask);
+ // Soft recessed shadow rim around the scooped yam opening
+ base*=1.-.26*SS(.71,.79,crownD)*(1.-SS(.78,.88,crownD));
+ return base;
+}
+vec3 pokeBowlShell(vec2 p,vec3 N,vec4 n,vec4 grain,float dark){
+ // Crispy dark-brown bowl rim + plump white steamed rice + 2 glossy striped salmon fillets +
+ // fresh avocado slices + glossy golden onsen egg yolk + tightly-packed orange roe + golden corn + nori roll!
+ float r=length(p);
+ float innerWall=SS(.74,.79,r);
+ // 1. Bright warm steamed sushi rice bed (overlapping randomly oriented plump rice grains!)
+ vec2 rg=p*12.5+vec2(n.r*.22,n.g*.22);
+ vec2 ri=floor(rg),rf=fract(rg);
+ float riceCov=0.,riceLit=.5;
+ vec2 riceOff=vec2(0.);
+ for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
+  vec2 nb=vec2(float(x),float(y));
+  vec3 rh=hash32(ri+nb);
+  vec2 d=rf-(nb+.15+.70*rh.xy);
+  float ra=rh.z*3.14159;
+  vec2 rr=mat2(cos(ra),sin(ra),-sin(ra),cos(ra))*d;
+  float g=1.-SS(.22,.46,length(rr/vec2(1.22,.68)));
+  if(g>riceCov){riceCov=g;riceOff=d;riceLit=.55+.45*rh.y;}
+ }
+ vec3 rN=normalize(vec3(N.xy*.35+riceOff*1.15,1.));
+ vec3 col=mix(vec3(.88,.86,.81),vec3(.99,.98,.95),sat(.48+.52*dot(rN,light))*(.45+.55*riceCov)*riceLit+.25);
+ col+=vec3(.08,.08,.07)*pow(sat(dot(rN,halfL)),22.)*riceCov;
+ col*=1.-.26*SS(.62,.77,r);
+ // 2. Lush tightly-packed overlapping sweet golden corn pile (bottom-left crescent)
+ float cZone=(1.-SS(.19,.34,length((p-vec2(-.29,.37))*vec2(.90,1.15))))*(1.-innerWall);
+ if(cZone>.01){
+  vec4 c1=clusterBalls(p*11.5,0.48,0.68,5.1);
+  vec4 c2=clusterBalls(p*11.5+vec2(.47,.53),0.46,0.72,14.3);
+  float corn=sat(max(c1.x,c2.x*.95))*cZone;
+  vec2 cOff=c1.x>=c2.x*.95?c1.zw:c2.zw;
+  float cId=c1.x>=c2.x*.95?c1.y:c2.y;
+  vec3 cornN=normalize(vec3(cOff*1.9,.82));
+  vec3 cornCol=mix(vec3(.86,.56,.03),vec3(1.06,.88,.18),sat(.44+.56*dot(cornN,light)+cId*.14))+vec3(.36,.33,.22)*pow(sat(dot(cornN,halfL)),34.);
+  col*=1.-.20*cZone*(1.-corn);
+  col=mix(col,cornCol,corn);
+ }
+ // 3. Dense overlapping jewel-like orange tobiko fish roe cluster (lower-right crescent)
+ float fZone=(1.-SS(.24,.40,length((p-vec2(.27,.26))*vec2(.92,1.08))))*(1.-innerWall);
+ if(fZone>.01){
+  vec4 r1=clusterBalls(p*18.0,0.50,0.74,9.7);
+  vec4 r2=clusterBalls(p*18.0+vec2(.52,.44),0.48,0.74,21.4);
+  float roe=sat(max(r1.x,r2.x*.95))*fZone;
+  vec2 rOff=r1.x>=r2.x*.95?r1.zw:r2.zw;
+  vec3 roeN=normalize(vec3(rOff*2.1,.78));
+  vec3 roeCol=mix(vec3(.80,.17,.015),vec3(1.06,.45,.06),sat(.42+.58*dot(roeN,light)))+vec3(.72,.68,.62)*pow(sat(dot(roeN,halfL)),52.);
+  col*=1.-.24*fZone*(1.-roe);
+  col=mix(col,roeCol,roe);
+ }
+ // 4. Fresh creamy avocado slices (upper-left / top garnish for gourmet poke color balance!)
+ for(int k=0;k<2;k++){
+  float fk=float(k);
+  vec2 ad=p-(fk<.5?vec2(-.12,-.42):vec2(-.28,-.30));
+  float ca=fk<.5?.92:.76,sa=fk<.5?.38:.65;
+  vec2 al=mat2(ca,-sa,sa,ca)*ad;
+  float ar=length(vec2(al.x/.18,(al.y+.08*al.x*al.x)/.095));
+  float avMask=(1.-SS(.86,1.02,ar))*(1.-SS(.73,.78,r));
+  float avSh=(1.-SS(.88,1.16,length(vec2((al.x-.02)/.19,(al.y-.03)/.105))))*(1.-avMask)*(1.-innerWall);
+  col*=1.-.20*avSh;
+  if(avMask>.001){
+   vec3 aN=normalize(vec3(al*2.2,sqrt(max(.20,1.-sq(sat(ar))))));
+   vec3 avCol=mix(vec3(.42,.64,.16),vec3(.80,.90,.42),sat(.35+.65*(1.-ar*.75))*sat(.55+.45*dot(aN,light)));
+   avCol=mix(avCol,vec3(.24,.44,.08),SS(.74,.96,ar)*.75);
+   avCol+=vec3(.18,.20,.14)*pow(sat(dot(aN,halfL)),26.)*(1.-dark);
+   col=mix(col,avCol,avMask);
+  }
+ }
+ // 5. Tiny glossy nori sushi maki roll (upper-left)
+ vec2 nd=p-vec2(-.45,-.22);
+ float na=atan(nd.y,nd.x+1e-5);
+ float nr=length(nd)+.004*sin(3.*na+1.2);
+ float noriMask=(1.-SS(.102,.118,nr))*(1.-innerWall);
+ float noriSh=(1.-SS(.105,.135,length(nd-vec2(.018,.022))))*(1.-noriMask)*(1.-innerWall);
+ col*=1.-.22*noriSh;
+ if(noriMask>.001){
+  vec3 noriCol=nr>.076?vec3(.10,.14,.08):(nr>.036?vec3(.97,.95,.90):vec3(1.0,.42,.12));
+  noriCol+=vec3(.10,.11,.09)*pow(sat(dot(N,halfL)),24.);
+  col=mix(col,noriCol,noriMask);
+ }
+ // 6. Two overlapping glossy orange-white marbled Salmon Sashimi slices (upper-right)
+ for(int k=0;k<2;k++){
+  float fk=float(k);
+  vec2 sd=p-(fk<.5?vec2(.32,-.26):vec2(.22,-.11));
+  float ca=fk<.5?.88:.95,sa=fk<.5?-.47:-.30;
+  mat2 sr=mat2(ca,sa,-sa,ca);
+  vec2 sLoc=sr*sd;
+  float sRad=length(vec2(sLoc.x/.30,(sLoc.y-.08*sLoc.x*sLoc.x)/.155));
+  float salMask=(1.-SS(.86,1.02,sRad))*(1.-SS(.74,.80,r));
+  float salShadow=(1.-SS(.90,1.18,length(vec2((sLoc.x-.025)/.31,(sLoc.y-.035-.08*sLoc.x*sLoc.x)/.165))))*(1.-salMask)*(1.-innerWall);
+  col*=1.-.28*salShadow;
+  if(salMask>.001){
+   vec3 sN=normalize(vec3((sr*vec2(sLoc.x*1.8,sLoc.y*3.2)),sqrt(max(.16,1.-sq(sat(sRad))))));
+   float stripe=SS(.56,.86,sin(sLoc.x*27.+sLoc.y*13.+sin(sLoc.y*8.+fk)*1.2));
+   vec3 sCol=mix(vec3(.88,.25,.055),vec3(1.06,.47,.16),sat(.46+.54*dot(sN,light)));
+   sCol=mix(sCol,vec3(1.,.94,.87),stripe*.86);
+   sCol+=vec3(.44,.42,.40)*pow(sat(dot(sN,halfL)),48.)*(1.-dark);
+   col=mix(col,sCol,salMask);
+  }
+ }
+ // 7. Plump glossy golden-orange Onsen Egg Yolk (left-center)
+ vec2 yd=p-vec2(-.17,.03);
+ float yr=length(yd)/.275;
+ float yolkMask=1.-SS(.91,1.02,yr);
+ float yolkSh=(1.-SS(.92,1.16,length(yd-vec2(.028,.036))/.288))*(1.-yolkMask)*(1.-innerWall);
+ col*=1.-.32*yolkSh;
+ if(yolkMask>.001){
+   vec3 yN=normalize(vec3(yd*2.85,sqrt(max(.12,1.-sq(sat(yr))))));
+   float yl=dot(yN,light);
+   vec3 yCol=mix(vec3(.88,.40,.01),vec3(1.06,.78,.08),sat(.46+.54*yl));
+   yCol+=vec3(.24,.14,.02)*pow(1.-yN.z,1.8);
+   float ySpec=pow(sat(dot(yN,halfL)),68.)*.85+pow(sat(dot(yN,normalize(vec3(-.32,-.50,.80)))),160.)*.92;
+   yCol=mix(yCol,vec3(1.,.99,.95),sat(ySpec)*(1.-dark));
+   col=mix(col,yCol,yolkMask);
+ }
+ // 8. Outer thick glossy dark-brown crispy bowl rim (r > .74)
+ if(innerWall>.001){
+   float rimT=clamp((r-.87)/.13,-1.,1.);
+   vec2 rad=r>.001?p/r:vec2(1.,0.);
+   vec3 bN=normalize(vec3(rad*rimT*1.35+(n.rg-.5)*.07,sqrt(max(.14,1.-rimT*rimT*.78))));
+   float bl=dot(bN,light);
+   vec3 bowlCol=mix(vec3(.25,.10,.042),vec3(.58,.29,.14),sat(.48+.54*bl));
+   bowlCol+=(grain.r-.5)*.036;
+   bowlCol+=vec3(.38,.32,.28)*pow(sat(dot(bN,halfL)),42.)*(1.-dark);
+   bowlCol+=vec3(.18,.10,.05)*pow(sat(dot(bN,normalize(vec3(.78,.28,.55)))),6.);
+   col=mix(col,bowlCol,innerWall);
+ }
+ return col;
+}
 vec3 litShell(vec2 p,vec3 N,vec4 n,vec4 grain,float dark){
- if(type<.5){
-  // Photorealistic handmade heirloom tomato squishy: natural warm persimmon-tomato red,
-  // multi-scale organic wax mottling & micro-pores, irregular plump cheeks, dusty-olive calyx.
+ if(type<.5)return drumstickShell(p,N,n,grain,dark);
+ if(type<1.5)return sweetPotatoShell(p,N,n,grain,dark);
+ if(type<2.5)return pokeBowlShell(p,N,n,grain,dark);
+ if(type<3.5){
+  // Photorealistic handmade heirloom tomato squishy
   vec2 t=p+vec2(fracture.w*.08,-fracture.w*.04);
   vec4 broad=texture2D(tex,t*.21+.37);
   vec4 coat=texture2D(tex,t*.62+.11);
   vec4 dust=texture2D(tex,t*2.45);
   float r=length(p);
   float a=atan(p.y,p.x+1e-6);
-  // Organic irregular lobe widths + gently meandering radial creases (zero ruler-straight CGI spokes!)
   float aw=tomatoWarp(a)+.038*sin(r*3.6+a*2.+.4)+.028*(broad.r-.5);
   float s4=sin(4.*aw+.22),c4=cos(4.*aw+.22);
   float g2=s4*s4+.055;
   float lobe=pow(sqrt(g2),.55);
-  // Soft, fleshy heirloom creases (not razor-sharp dark lines), fading softly toward the outer puffy cheek
   float valley=exp(-s4*s4*8.2)*SS(.06,.34,r)*(1.-.36*SS(.66,1.0,r));
   float pit=exp(-r*r*11.5);
   vec2 rad=r>.001?p/r:vec2(0.);
@@ -431,41 +799,31 @@ vec3 litShell(vec2 p,vec3 N,vec4 n,vec4 grain,float dark){
   vec3 m=N;
   m.xy+=tng*(dLobe*.19*SS(.07,.38,r)*(1.-.32*SS(.70,1.0,r)));
   m.xy-=rad*(r*pit*2.25);
-  // Subtle hand-dipped wax unevenness + micro-skin pores so specular breaks up naturally!
   m.xy+=(coat.rg-.5)*.048+(dust.gb-.5)*.032+(n.rg-.5)*.024;
   m.xy+=vec2(cx.y-cxEdge.y)*rad*.16;
   m=normalize(m);
   float facing=dot(m,light);
-  // Soft warm subsurface wrap lighting so shadows stay rich terracotta-red, never harsh digital black
   float diff=sat(.56+.46*facing);
   vec3 base=mix(shadeColor,hue,diff);
-  // Multi-scale natural tomato ripeness variation (slight warm coral-orange blotches & subtle dusty frost)
   float mottle=(broad.r-.5)*.55+(coat.r-.5)*.30+(n.r-.5)*.15;
   float grainVar=(dust.g-.5)*.45+(grain.g-.5)*.35+(grain.b-.5)*.20;
   base+=mottle*vec3(.075,.052,.028)+grainVar*vec3(.036,.024,.018);
-  // Faint natural creamy-peach bloom on sunlit lobe tops (makes skin look real & tactile, not neon!)
   base=mix(base,vec3(.92,.44,.28),.11*SS(.62,.98,lobe)*SS(.22,.82,r)*diff);
   float grooveAO=sat(.34*valley+.26*pit+.12*SS(.72,1.02,r)*valley);
   base=mix(base,shadowColor,grooveAO);
-  // Warm subsurface glow tucked softly near the creases
   base+=vec3(.085,.025,.006)*valley*(1.-.45*grooveAO);
   float rim=pow(1.-sat(m.z),2.15);
   base=mix(base,shadowColor,.20*rim+.24*SS(.22,1.06,m.y+.14*m.x));
-  // Very subtle dusty-wax micro-frosted rim (realistic powdery matte-satin squishy shell!)
   base=mix(base,vec3(.88,.54,.44),.065*rim*(1.-cx.x)+.028*SS(.58,.90,dust.g)*diff);
   float calyxShadow=sat(cxEdge.x-cx.x)*.42;
   base*=1.-calyxShadow;
-  // Muted dusty dark olive-pine green star calyx with organic textured stem center
   vec3 leafDark=vec3(.095,.185,.095);
   vec3 leafLit=vec3(.215,.345,.165);
   vec3 leafCol=mix(leafDark,leafLit,sat(.44+.54*facing));
   leafCol+=vec3(.055,.085,.035)*cx.y+vec3(.032,.042,.024)*(coat.g-.5)+(dust.r-.5)*.025;
-  // Tiny brownish-olive woody stem nub right at the center
   float nub=1.-SS(.028,.062,length(p-vec2(.007,-.009)));
   leafCol=mix(leafCol,vec3(.22,.19,.11),nub*.55);
-  // Blend slightly softly under thin translucent wax coat so calyx feels embedded, not pasted on!
   base=mix(base,leafCol,cx.x*.91);
-  // Soft, realistic diffused satin-wax sheen (no artificial razor-sharp plastic glints)
   vec3 specDir=normalize(vec3(-.34,-.52,.78));
   float waxNoise=1.+.24*(coat.g-.5)+.16*(dust.r-.5);
   float satin=pow(sat(dot(m,specDir)),8.5)*waxNoise;
@@ -475,12 +833,11 @@ vec3 litShell(vec2 p,vec3 N,vec4 n,vec4 grain,float dark){
   base+=vec3(.16,.11,.09)*satin*waxFade*(1.-.48*grooveAO);
   base+=vec3(.14,.11,.10)*gloss*waxFade*(1.-.55*valley);
   base+=vec3(.13,.115,.11)*gleam*waxFade*(1.-dark)*(1.-.65*valley);
-  // Soft warm bounce light from the cream plate onto lower rim
   base+=vec3(.11,.065,.042)*pow(sat(dot(m,normalize(vec3(.78,.28,.55)))),5.)*(1.-cx.x);
   return base;
  }
- if(type<1.5){
-  // Large variations in the toasted skin sit under finer pores and a few eyes.
+ if(type<4.5){
+  // Toasted potato skin
   vec2 t=p+vec2(fracture.w*.092,-fracture.w*.033);
   vec4 broad=texture2D(tex,t*.183+.43);
   vec4 coat=texture2D(tex,t*.51+.082);
@@ -509,6 +866,7 @@ vec3 litShell(vec2 p,vec3 N,vec4 n,vec4 grain,float dark){
   base+=vec3(.051,.046,.026)*SS(.47,.88,grain.g)*diff+.037*rim;
   return base;
  }
+ // Strawberry (type 5) & Matcha (type 6)
  float l=dot(light,N);
  float freckles=SS(.73,.85,grain.r);
  float uneven=(n.r-.48)*.7+(n.g-.5)*.23+(grain.g-.5)*.17;
@@ -533,14 +891,13 @@ vec3 litShell(vec2 p,vec3 N,vec4 n,vec4 grain,float dark){
  col+=vec3(1.,.68,.27)*.33*pow(sat(dot(N,normalize(vec3(.82,-.52,.26)))),24.);
  float gl=pow(sat(dot(N,normalize(vec3(-.87,.1,.53)))),35.);
  col+=gl*vec3(.05,.054,.041);
- float a=SS(.03,.22,1.-N.z);
  col+=.016*(grain.a-.5);
- if(type>2.5)col+=vec3(.055,.052,.036)*SS(.64,.77,grain.g);
+ if(type>5.5)col+=vec3(.055,.052,.036)*SS(.64,.77,grain.g);
  return col;
 }
 float strokeSeg(vec2 p,vec2 a,vec2 b){vec2 c=b-a;return length(p-a-c*sat(dot(p-a,c)/dot(c,c)));}
 vec3 expression(vec3 col,vec2 p){
- if(type<1.5||FACE<.002)return col;
+ if(type<4.5||FACE<.002)return col;
  vec2 f=vec2(abs(p.x),p.y);
  float fl=length((f-vec2(.45,.18))/vec2(.164,.10));
  float blush=(1.-SS(.22,1.31,fl))*.64;
@@ -599,7 +956,9 @@ void syrupSurface(vec2 p,bool upper){
  float single=SS(.03,.24,density);
  vec2 wave=vec2(cos(7.2*p.x-2.8*p.y+fracture.w),sin(6.4*p.y+2.9*p.x+fracture.w));
  wave+=.34*vec2(sin(11.5*p.y+7.8*p.x),cos(8.2*p.x-13.6*p.y));
- vec2 ripple=(layer>5.5?.012:(type<.5?.072:.054))*WIGGLE*vec2(sin(TIME*(type<.5?11.:8.5)-p.y*12.+p.x*5.),cos(TIME*(type<.5?9.5:7.5)+10.*p.y-4.*p.x));
+ bool isTom=(type>2.5&&type<3.5);
+ bool isPoke=(type>1.5&&type<2.5);
+ vec2 ripple=(layer>5.5?.012:(isTom?.072:.054))*WIGGLE*vec2(sin(TIME*(isTom?11.:8.5)-p.y*12.+p.x*5.),cos(TIME*(isTom?9.5:7.5)+10.*p.y-4.*p.x));
  vec2 tilt=vec2(.22*(p.x-TILT*.16),.19*p.y-.045);
  if(layer>5.5)tilt=vec2(.11*p.x,.22*(p.y-.08));
  vec2 tang=slope*(.42+.62*single+.68*edge)+tilt+wave*.042+ripple;
@@ -609,86 +968,87 @@ void syrupSurface(vec2 p,bool upper){
  float glaze=clamp(.76+.27*lgt+.05*bulk,.50,1.06);
  vec3 rich=cream;
  if(type<.5){
-   // Crystal-clear glowing tangerine-to-ruby liquid tomato burst!
-   vec3 juiceGlow=vec3(1.10,.45,.10);
-   vec3 juiceMid=vec3(1.03,.21,.035);
-   vec3 juiceRuby=vec3(.82,.06,.012);
-   rich=mix(juiceGlow,juiceMid,SS(.04,.34,density));
-   rich=mix(rich,juiceRuby,bulk*.52*(1.-.45*SS(.12,.85,lgt)));
+   // Drumstick: bright creamy honey-mustard / lemon-cheese molten lava!
+   rich=mix(vec3(1.08,.96,.34),vec3(1.06,.84,.08),SS(.04,.38,density));
+   rich=mix(rich,vec3(.96,.64,.02),bulk*.42*(1.-.42*SS(.14,.85,lgt)));
  }else if(type<1.5){
-   vec3 yolkLight=vec3(1.07,.89,.24);
-   vec3 yolkMid=vec3(1.04,.74,.055);
-   vec3 yolkDeep=vec3(.93,.51,.015);
-   rich=mix(yolkLight,yolkMid,SS(.04,.38,density));
-   rich=mix(rich,yolkDeep,bulk*.46*(1.-.42*SS(.15,.85,lgt)));
+   // Caramelized Sweet Potato: rich glossy cheddar-orange molten lava!
+   rich=mix(vec3(1.08,.66,.12),vec3(1.04,.43,.025),SS(.04,.36,density));
+   rich=mix(rich,vec3(.88,.22,.01),bulk*.48*(1.-.42*SS(.14,.85,lgt)));
  }else if(type<2.5){
-   // Luscious, glossy, saturated ripe strawberry-jam / berry molten lava matching the rosy-red shell!
-   vec3 berryLight=vec3(1.06,.34,.42);
-   vec3 berryMid=vec3(.96,.11,.21);
-   vec3 berryDeep=vec3(.65,.025,.10);
-   rich=mix(berryLight,berryMid,SS(.04,.36,density));
-   rich=mix(rich,berryDeep,bulk*.48*(1.-.42*SS(.14,.85,lgt)));
+   // Salmon Poke Bowl: luscious glossy golden-orange onsen egg-yolk burst!
+   rich=mix(vec3(1.08,.82,.16),vec3(1.04,.57,.025),SS(.04,.36,density));
+   rich=mix(rich,vec3(.90,.33,.01),bulk*.48*(1.-.42*SS(.14,.85,lgt)));
+ }else if(type<3.5){
+   // Tomato: crystal-clear glowing tangerine-to-ruby liquid tomato burst!
+   rich=mix(vec3(1.10,.45,.10),vec3(1.03,.21,.035),SS(.04,.34,density));
+   rich=mix(rich,vec3(.82,.06,.012),bulk*.52*(1.-.45*SS(.12,.85,lgt)));
+ }else if(type<4.5){
+   // Potato: warm golden salted-egg custard lava!
+   rich=mix(vec3(1.07,.89,.24),vec3(1.04,.74,.055),SS(.04,.38,density));
+   rich=mix(rich,vec3(.93,.51,.015),bulk*.46*(1.-.42*SS(.15,.85,lgt)));
+ }else if(type<5.5){
+   // Strawberry: glossy ruby strawberry jam lava!
+   rich=mix(vec3(1.06,.34,.42),vec3(.96,.11,.21),SS(.04,.36,density));
+   rich=mix(rich,vec3(.65,.025,.10),bulk*.48*(1.-.42*SS(.14,.85,lgt)));
  }else{
-   // Rich, velvety ceremonial Uji-matcha molten lava matching the matcha-green shell!
-   vec3 matchaLight=vec3(.70,.88,.24);
-   vec3 matchaMid=vec3(.35,.61,.10);
-   vec3 matchaDeep=vec3(.16,.36,.042);
-   rich=mix(matchaLight,matchaMid,SS(.04,.38,density));
-   rich=mix(rich,matchaDeep,bulk*.48*(1.-.42*SS(.14,.85,lgt)));
+   // Matcha: velvety ceremonial Uji-matcha emerald lava!
+   rich=mix(vec3(.70,.88,.24),vec3(.35,.61,.10),SS(.04,.38,density));
+   rich=mix(rich,vec3(.16,.36,.042),bulk*.48*(1.-.42*SS(.14,.85,lgt)));
  }
  vec3 col=rich*glaze;
- // Warm translucent subsurface glow along sunlit plump meniscus + subtle depth rim on shaded side.
  float shadeRim=sat(slope.x*.52+slope.y*.62)*edge;
  float litRim=sat(-slope.x*.55-slope.y*.60)*edge;
- col=mix(col,shadowColor,(type<.5?.30:.24)*shadeRim+.12*edge*(1.-pour));
- if(type<.5){
-   // Luminous internal liquid-jelly orange refraction glow!
+ col=mix(col,shadowColor,(isTom?.30:.24)*shadeRim+.12*edge*(1.-pour));
+ if(isTom){
    col+=vec3(1.08,.48,.09)*(.24*litRim+.22*bulk*SS(-.15,.9,lgt));
- }else if(type<1.5){
-   col+=vec3(1.,.82,.32)*(.14*litRim+.06*bulk*(1.-SS(.35,.95,lgt)));
- }else if(type<2.5){
-   // Juicy translucent berry-ruby subsurface glow!
+ }else if(type<1.5&&type>.5){
+   col+=vec3(1.08,.58,.12)*(.20*litRim+.12*bulk*SS(-.1,.88,lgt));
+ }else if(isPoke){
+   col+=vec3(1.08,.74,.14)*(.22*litRim+.14*bulk*SS(-.1,.88,lgt));
+ }else if(type>4.5&&type<5.5){
    col+=vec3(1.06,.30,.38)*(.20*litRim+.13*bulk*SS(-.1,.88,lgt));
- }else{
-   // Warm sunlit Uji-matcha jade glow!
+ }else if(type>5.5){
    col+=vec3(.68,.90,.22)*(.18*litRim+.11*bulk*SS(-.1,.88,lgt));
+ }else{
+   col+=vec3(1.,.86,.32)*(.16*litRim+.08*bulk*(1.-SS(.35,.95,lgt)));
  }
  float swirl=(foam.r-.5)*.032*bulk;
  col+=vec3(.05,.035,.008)*d.r+swirl;
- col=mix(col,pale,(type<.5||type>1.5?.065:.11)*SS(.68,1.,lgt));
+ col=mix(col,pale,(isTom||type>4.5?.065:.095)*SS(.68,1.,lgt));
  vec3 ref=reflect(vec3(0.,0.,-1.),N);
  float fx=ref.x+.27+.095*p.y,fy=ref.y+.45+.19*p.x;
  float led=(1.-SS(.010,.052,abs(fy+.094*fx)))*(1.-SS(.38,.72,abs(fx)))*SS(-.28,.55,ref.z);
  float square=(1.-SS(.014,.044,abs(fx+.33)))*(1.-SS(.09,.27,abs(fy+.20)))*SS(.22,.62,ref.z);
  float fillLight=(1.-SS(.018,.064,abs(ref.y-.64-ref.x*.18)))*(1.-SS(.08,.36,abs(ref.x-.32)));
- float fres=pow(1.-N.z,type<.5?2.3:2.1);
- float shine=pow(sat(dot(N,halfL)),type<.5?86.:(type>1.5?76.:68.));
- float pinpoint=pow(sat(dot(N,normalize(vec3(-.31,-.48,.82)))),type<.5?175.:150.);
+ float fres=pow(1.-N.z,isTom||isPoke?2.3:2.1);
+ float shine=pow(sat(dot(N,halfL)),isTom||isPoke?86.:74.);
+ float pinpoint=pow(sat(dot(N,normalize(vec3(-.31,-.48,.82)))),isTom||isPoke?175.:150.);
  float windowLight=exp(-52.*sq(ref.x+.41)-10.*sq(ref.y+.09))*SS(.24,.62,ref.z);
- float glossK=type<.5?1.:(type>1.5?.84:.76);
+ float glossK=isTom?1.:(isPoke?.92:.82);
  float gleam=sat(led*(.88*glossK)+square*(.52*glossK)+fillLight*(.48*glossK)+shine*(.85*glossK)+pinpoint*(.95*glossK)+(.38*glossK)*fres+windowLight*(.56*glossK));
- col=mix(col,type<.5||type>1.5?vec3(1.,.99,.97):vec3(1.,1.,.94),gleam);
- col+=(type<.5?vec3(.24,.10,.04):(type<1.5?vec3(.18,.13,.06):(type<2.5?vec3(.24,.07,.10):vec3(.14,.20,.05))))*sat(-ref.x)*edge;
+ col=mix(col,vec3(1.,.99,.96),gleam);
+ col+=mix(rich,vec3(1.,.85,.65),.35)*.22*sat(-ref.x)*edge;
  float aa=SS(.082,.122,density)*mask;
- // Genuine glassy translucency for the tomato's liquid nectar: thin film lets bright red mash glow through!
- if(type<.5){
+ if(isTom){
    float trans=mix(.64,.94,sat(bulk*.75+edge*.25+gleam*.48));
+   aa*=trans;
+ }else if(isPoke){
+   float trans=mix(.82,.98,sat(bulk*.75+edge*.25+gleam*.4));
    aa*=trans;
  }
  if(!upper){
   float rim=(1.-SS(.095,.165,density))*(1.-SS(.08,.52,JUICE));
   col=mix(col,mix(middle,rich,.55)*.92,rim*.36);
  }
- // Blend smoothly into the stationary plate puddle ONLY once outside the potato silhouette.
  if(layer<5.5&&length(p)>.96){
    vec2 plate=mat2(move.y,move.x,-move.x,move.y)*(p*frame.xy)+frame.zw;
    float contact=texture2D(syrup,plate/3.4+.5).a;
    aa*=1.-SS(.14,.36,contact)*SS(1.01,1.14,length(p));
  }
  if(upper&&aa<.001)discard;
- if(type<.5){
-   // Additive razor-crisp liquid glass specular over translucent ruby-orange liquid (premultiplied alpha).
-   float specBoost=gleam*.34*SS(.06,.14,density)*mask;
+ if(isTom||isPoke){
+   float specBoost=gleam*(isTom?.34:.22)*SS(.06,.14,density)*mask;
    gl_FragColor=vec4(col*aa+vec3(1.,.98,.96)*specBoost,clamp(aa+specBoost*.85,0.,1.));
  }else{
    gl_FragColor=vec4(col*aa,aa);
@@ -697,18 +1057,20 @@ void syrupSurface(vec2 p,bool upper){
 void main(){
  vec2 p=P;
  if(layer==1.){
-   float ao=clamp(C.y*1.15+C.w*5.+SS(.61,.96,-C.x)*1.19,0.,1.)*.435;
-   gl_FragColor=vec4(vec3(.21,.077,.007)*ao,ao);return;
+   // Richer recessed cavity shadow under intact & cracked shell lips so the mud sits authentically INSIDE!
+   float ao=clamp(C.y*1.25+C.w*5.2+SS(.54,.96,-C.x)*1.38,0.,1.)*.52;
+   gl_FragColor=vec4(vec3(.20,.075,.015)*ao,ao);return;
  }
  if(layer==2.){
-   vec3 edgeDark=type<.5?vec3(.76,.11,.035):shadeColor*.60;
-   vec3 edgeLight=type<.5?vec3(1.,.64,.48):pale*.98;
+   bool isTom=(type>2.5&&type<3.5);
+   vec3 edgeDark=isTom?vec3(.76,.11,.035):(type<1.5&&type>.5?vec3(.30,.14,.06):shadeColor*.60);
+   vec3 edgeLight=isTom?vec3(1.,.64,.48):(type<2.5&&type>1.5?vec3(.96,.93,.88):pale*.98);
    if(C.y<.028){if(C.x>-.60)discard;gl_FragColor=vec4(mix(edgeDark,edgeLight,.30+.20*sin(C.z)),1.);return;}
    gl_FragColor=vec4(mix(edgeDark,edgeLight,.46+.33*sin(C.z)+.16*UV.y),1.);return;
  }
  if(layer>=4.){syrupSurface(p,layer==4.);return;}
  bool shell=layer>2.5;
- if(!shell&&MIXED<.001&&(abs(p.x)>1.11+GAP*.63||abs(p.y)>1.24))discard;
+ if(!shell&&MIXED<.001&&(abs(p.x)>1.24+GAP*.63||abs(p.y)>1.24))discard;
  vec2 q=unbend(shell?UV:p);
  vec3 body=MIXED>.001?texture2D(starchMap,p/3.4+.5).rgb:vec3(0.);
  if(!shell&&BROKEN<.5){
@@ -742,11 +1104,12 @@ void main(){
    e.x+=MIXED*(.034*sin(6.*q.y+2.2*q.x)+.038*cos(3.5*q.y+3.6*q.x));
    e.y+=MIXED*(.027*sin(8.*q.x+1.)+.041*cos(4.8*q.x-2.*q.y)-.018*sin(4.*q.y));
    e.xy-=MIXED*knead.xy*.48*exp(-lensq(q-touch1.xy)*2.85);
-   // Taper mash boundary shift near rim during Stage 1 so inner mash never pokes past the outer shell!
-   float rimGuard=1.-(type<.5?.86:.62)*SS(type<.5?.50:.62,type<.5?.92:.98,length(q))*early;
+   // Tight outer rim guard on all non-circular shapes so inner mud never peeks past the crispy shell!
+   float tightRim=type<3.5?.88:.66;
+   float rimGuard=1.-tightRim*SS(type<3.5?.48:.60,type<3.5?.90:.97,length(q))*early;
    e-=def.xy*(.58*early*rimGuard+.18*MIXED);
-   float irregular=((n.r-.5)*.085+(grain.g-.5)*.052+(grain.a-.5)*.016)*messy;
-   radius+=irregular-(type<.5?.048:.024)*messy+.009*MIXED*(n.r-.5);
+   float irregular=((n.r-.5)*.080+(grain.g-.5)*.048+(grain.a-.5)*.015)*messy;
+   radius+=irregular-(type<3.5?.050:.028)*messy+.009*MIXED*(n.r-.5);
    float sd=radius-length(e);
    float edge=mix(sd,clamp((body.r-.176)*.84,-.16,.36)+.009*(grain.g-.5),MIXED);
    if(edge<0.)discard;
@@ -755,10 +1118,10 @@ void main(){
  vec3 press=bump(p);
  if(BROKEN>.5){
    vec3 old=pressed(p,dent0)+pressed(p,dent1)+pressed(p,dent2);
-   press+=(.42+.58*MIXED)*old*(1.-.62*sat(press.z));
+   press+=(.46+.54*MIXED)*old*(1.-.60*sat(press.z));
  }
  vec3 N=vec3(e.x,e.y,sqrt(max(.0001,1.-dd)));
- float noiseScale=type<.5?.025:(type<1.5?.034:.073+.03*BROKEN);
+ float noiseScale=(type>1.5&&type<3.5)?.028:.068+.028*BROKEN;
  vec2 fine=vec2(n.g-.5,grain.g-.5)+(grain.rb-.5)*.54;
  N.xy+=fine*noiseScale+(n.rb-.5)*.033+press.xy;
  if(shell){
@@ -771,86 +1134,126 @@ void main(){
   col=litShell(q,N,n,grain,press.z);
   col*=1.-.25*press.z;
   if(shell){
+   bool isTom=(type>2.5&&type<3.5);
    float edge=SS(.81,1.,C.x)*min(1.,C.y*3.8);
    if(C.x<0.){
      float rag=-C.x+.055*(grain.g-.5);
      col*=1.-.183*SS(.745,.812,rag);
-     col=mix(col,type<.5?vec3(.42,.04,.01):vec3(.36,.151,.043),.286*SS(.759,.827,rag));
-     col=mix(col,type<.5?vec3(1.,.66,.52):pale,.68*SS(.827,.94,rag));
+     col=mix(col,isTom?vec3(.42,.04,.01):vec3(.34,.14,.04),.286*SS(.759,.827,rag));
+     col=mix(col,isTom?vec3(1.,.66,.52):pale,.68*SS(.827,.94,rag));
      col=mix(col,shadeColor*.69,.53*SS(.962,1.,rag));
    }
    col*=1.-.11*SS(.045,.29,GAP)*(1.-SS(.011,.08,abs(q.x-SEAM*(1.-sq(q.y)))));
    col*=1.-C.y*(.043+.13*max(0.,sin(C.z)));
-   col=mix(col,type<.5?vec3(1.,.68,.54):pale,edge*.69);
+   col=mix(col,isTom?vec3(1.,.68,.54):pale,edge*.69);
    col+=vec3(.14,.105,.058)*SS(.032,.22,C.w)*max(0.,dot(N,light));
    col=mix(col,middle*.84,.65*(1.-SS(-.25,.04,N.z)));
   }
   col=expression(col,q);
  }else{
-   vec4 flake=texture2D(tex,mat*2.43+grain.r*.018);
-   vec4 lumps=texture2D(tex,mat*.355+vec2(.023*n.g,.032*n.r));
-   vec2 grad=vec2(n.r-.5,lumps.r-.5);
-   vec2 fibre=(grain.gr-.5)*.49+(flake.gb-.5)*.32+grad*1.21;
-   float fibStrand=0.;
-   if(type<.5){
-     // Directional fibrous/webby pull-strands in the exposed vivid red tomato mash!
-     vec2 pullVec=def.xy*1.65+knead.xy*.65;
-     float pullAmt=clamp(length(pullVec)*2.6,0.,1.);
-     vec2 pDir=pullAmt>.05?normalize(pullVec):normalize(q+vec2(.002,-.001));
-     vec2 pPerp=vec2(-pDir.y,pDir.x);
-     vec2 fibUV=vec2(dot(mat,pDir)*.68,dot(mat,pPerp)*3.45);
-     vec4 ft1=texture2D(tex,fibUV+vec2(.17,.31));
-     vec4 ft2=texture2D(tex,fibUV*vec2(1.45,2.2)+grain.rg*.04);
-     fibStrand=SS(.42,.78,ft1.r*.58+ft2.g*.42)*(.42+.58*pullAmt);
-     float fibSlope=(ft1.g-.5)*1.15+(ft2.r-.5)*.78;
-     fibre+=pPerp*fibSlope*(.72+.68*pullAmt);
-   }
+   // === PHOTOREALISTIC VELVET-MATTE CLOUD-CLAY / BUTTER-CLAY MUD SHADER ===
+   // Multi-scale sculpted soft clay pillows, torn spongy craters, directional knead fibers,
+   // warm subsurface crevice shading, and embedded broken crispy shell bits that move with the clay!
+   vec4 flake=texture2D(tex,mat*2.35+grain.r*.018);
+   vec4 lumps=texture2D(tex,mat*.42+vec2(.028*n.g,.036*n.r));
+   vec4 lumps2=texture2D(tex,mat*.85+vec2(-.04*lumps.g,.03*lumps.r));
+   // Billowing 3D clay mound normal + torn spongy ridge normal (replaces flat sandpaper noise!)
+   vec2 grad=vec2(lumps.r-lumps2.g,lumps.g-lumps2.r)*1.45+vec2(n.r-.5,n.g-.5)*.92;
+   float tornRidge=1.-abs(n.r*2.-1.);
+   float tornCrater=SS(.58,.86,lumps2.r*.55+flake.g*.45);
+   vec2 fibre=(grain.gr-.5)*.34+(flake.gb-.5)*.24+grad*1.18;
+   // Directional stretchy cloud-clay pull fibers aligned with real finger drag/knead!
+   vec2 pullVec=def.xy*1.65+knead.xy*.65;
+   float pullAmt=clamp(length(pullVec)*2.6,0.,1.);
+   vec2 pDir=pullAmt>.05?normalize(pullVec):normalize(q+vec2(.002,-.001));
+   vec2 pPerp=vec2(-pDir.y,pDir.x);
+   vec2 fibUV=vec2(dot(mat,pDir)*.62,dot(mat,pPerp)*3.25);
+   vec4 ft1=texture2D(tex,fibUV+vec2(.17,.31));
+   vec4 ft2=texture2D(tex,fibUV*vec2(1.45,2.2)+grain.rg*.04);
+   float stringyStyle=(type<.5||(type>1.5&&type<3.5))?1.:.55;
+   float fibStrand=SS(.44,.79,ft1.r*.58+ft2.g*.42)*(.34+.66*pullAmt)*stringyStyle;
+   float fibSlope=((ft1.g-.5)*1.05+(ft2.r-.5)*.70)*(.55+.65*pullAmt)*stringyStyle;
+   fibre+=pPerp*fibSlope;
    float depth=abs(p.x-SEAM*.76);
    float cavity=messy*(1.-SS(.0,.57,depth))*SS(.047,.39,GAP);
    vec3 folds=vec3(0.);
    if(BROKEN>.5){
-   folds=pressureFold(p,touch1)+pressureFold(p,touch2)+.62*(pressureFold(p,dent0)+pressureFold(p,dent1)+pressureFold(p,dent2));
-   float bigCrease=SS(.10,.76,MIXED);
-   if(bigCrease>.001){
-    vec2 baseShift=knead.xy*.20;
-    vec2 loc=p-baseShift-.036*(lumps.rr-.5)-.019*(n.rr-.5);
-    vec3 creases=bendFold(loc,vec2(-.163,-.299),.755,-.16+knead.y*.35,.142+baseShift.y);
-    creases+=bendFold(loc,vec2(.309,.454),.654,.69+baseShift.x,-.171-baseShift.y);
-    creases+=bendFold(loc,vec2(-.635,.28),.462,2.37,-.173)*.54;
-    creases+=bendFold(loc,vec2(.579,-.28),.469,1.17,.17)*.59;
-    folds+=creases*bigCrease*(1.-.76*sat(press.z));
-   }
+    folds=pressureFold(p,touch1)+pressureFold(p,touch2)+.68*(pressureFold(p,dent0)+pressureFold(p,dent1)+pressureFold(p,dent2));
+    float bigCrease=SS(.08,.74,MIXED);
+    if(bigCrease>.001){
+     vec2 baseShift=knead.xy*.20;
+     vec2 loc=p-baseShift-.036*(lumps.rr-.5)-.019*(n.rr-.5);
+     vec3 creases=bendFold(loc,vec2(-.163,-.299),.755,-.16+knead.y*.35,.142+baseShift.y);
+     creases+=bendFold(loc,vec2(.309,.454),.654,.69+baseShift.x,-.171-baseShift.y);
+     creases+=bendFold(loc,vec2(-.635,.28),.462,2.37,-.173)*.54;
+     creases+=bendFold(loc,vec2(.579,-.28),.469,1.17,.17)*.59;
+     folds+=creases*bigCrease*(1.-.72*sat(press.z));
+    }
    }
    vec3 dome=vec3(e.xy*.73,sqrt(max(.022,1.-dd)));
    dome.x+=.75*(p.x-SEAM)*exp(-sq((p.x-SEAM)*2.6))*GAP;
-   vec3 mound=vec3((body.gb-.50196)*9.1+p*.314, .88);
+   vec3 mound=vec3((body.gb-.50196)*9.1+p*.314,.88);
    vec3 normal=mix(dome,mound,MIXED);
    vec2 eps=vec2(.042,0.);
    vec2 slope=vec2(deform(p-eps).z-deform(p+eps).z,deform(p-eps.yx).z-deform(p+eps.yx).z)/.084;
-   normal.xy+=slope*(2.35*early+.65*MIXED)+press.xy*(1.48+1.82*MIXED)+folds.xy*(.58+.42*MIXED);
+   normal.xy+=slope*(2.45*early+.72*MIXED)+press.xy*(1.52+1.82*MIXED)+folds.xy*(.62+.42*MIXED);
    normal.z+=.62*def.z*early;
-   vec3 clay=normalize(normal+vec3(fibre*(.89-.46*MIXED),(.16+.28*messy)*(grain.r-.48)));
+   vec3 clay=normalize(normal+vec3(fibre*(.78-.34*MIXED),(.18+.26*messy)*(grain.r-.48)));
+   // Soft matte velvety wrap diffuse (zero plastic sheen on dry clay!)
    float diffuse=dot(clay,light);
-   float top=SS(-.53,1.,diffuse);
-   vec3 flesh=type<.5?mix(vec3(.96,.27,.13),vec3(.94,.23,.105),MIXED):(type<1.5?mix(vec3(1.08,.855,.32),vec3(1.07,.865,.235),MIXED):middle);
-   vec3 high=mix(flesh,type<.5?vec3(1.02,.56,.40):pale,.26-.13*MIXED);
-   vec3 low=flesh*(type<.5?vec3(.70,.28,.22):vec3(.814,.651,.335));
-   col=mix(low,high,.08+.92*top);
-   float starch=(grain.r-.5)*.44+(flake.g-.5)*.31+(n.g-.5)*.32+(flake.a-.5)*.155;
-   float tuft=SS(.52,.71,n.r*.56+grain.g*.44);
-   float pores=SS(.56,.78,flake.g*.65+grain.r*.35);
-   if(type<.5){
-     // Spongy coral-red torn fibers & bright stringy ridges!
-     col=mix(col,vec3(1.08,.52,.30),(.28*tuft+.34*fibStrand)*(.34+.66*messy));
-     col*=1.-.22*pores*(.45+.55*messy);
-     col+=vec3(.22,.08,.04)*(starch*(1.25-.45*MIXED));
-   }else{
-     col=mix(col,pale,(.36*tuft+.14*pores)*(.24+.76*messy));
-     col+=vec3(.24,.204,.124)*(starch*(1.44-.74*MIXED)+(.38-.22*MIXED)*(grain.g-.5));
+   float top=SS(-.64,1.02,diffuse);
+   bool isTom=(type>2.5&&type<3.5);
+   bool isPot=(type>3.5&&type<4.5);
+   bool isPoke=(type>1.5&&type<2.5);
+   vec3 flesh=isTom?mix(vec3(.96,.27,.13),vec3(.94,.23,.105),MIXED):(isPot?mix(vec3(1.06,.84,.29),vec3(1.05,.85,.22),MIXED):middle);
+   vec3 high=mix(flesh,isTom?vec3(1.02,.56,.40):(isPoke?vec3(1.,.99,.97):pale),.24-.10*MIXED);
+   // Warm subsurface clay shadow color per flavor (never dull muddy grey!)
+   vec3 warmShadow=vec3(.82,.64,.34);
+   if(type<.5)warmShadow=vec3(.84,.74,.56);
+   else if(type<1.5)warmShadow=vec3(.86,.54,.12);
+   else if(type<2.5)warmShadow=vec3(.80,.77,.72);
+   else if(type<3.5)warmShadow=vec3(.68,.24,.18);
+   else if(type>4.5&&type<5.5)warmShadow=vec3(.82,.54,.58);
+   else if(type>5.5)warmShadow=vec3(.62,.76,.36);
+   vec3 low=flesh*warmShadow;
+   col=mix(low,high,.10+.90*top);
+   // Soft velvety butter-clay / cloud-slime tufts + delicate pulled fibers (silky, never porous Swiss cheese!)
+   float tuft=SS(.46,.76,tornRidge*.56+lumps.r*.44);
+   col=mix(col,high,(.28*tuft+.34*fibStrand)*(.35+.65*messy));
+   col=mix(col,low*.95,tornCrater*.10*(.35+.65*messy));
+   col+=(flake.g-.5)*vec3(.048,.040,.032)*(1.05-.40*MIXED);
+   // Realistic velvety clay folds & thumb-indent warm depth shading
+   col*=1.-.18*cavity-.11*messy*SS(.76,.99,dd)-.10*messy*SS(.56,.78,lumps.g*.68+lumps2.g*.32);
+   col*=1.+clamp(def.z*(1.28*early+.48*MIXED),-.30,.24)-.20*sat(press.z)-.24*sat(folds.z)*(.58+.42*MIXED)-.10*MIXED*(1.-SS(.18,.52,body.r));
+   // Delicate powdery-velvet rim bloom (NOT shiny plastic specular!)
+   float velvetRim=pow(1.-sat(clay.z),2.3);
+   col+=high*velvetRim*.085;
+   // Embedded organic jagged crispy shell flakes & crumbs folded right into the kneading clay!
+   float chipAmt=sat(.28+.72*SS(.03,.50,max(EXPOSED,MIXED)));
+   if(chipAmt>.01){
+     vec3 ef=embeddedFlakes(mat,chipAmt);
+     col*=1.-.22*ef.y;
+     vec3 flakeCol=hue;
+     if(type<.5){
+       flakeCol=ef.z>.82?vec3(.98,.95,.88):mix(vec3(.88,.48,.07),vec3(1.02,.70,.18),ef.z);
+     }else if(type<1.5){
+       // Organic dark mahogany roasted skin shards + caramelized orange crust bits in golden yam clay!
+       flakeCol=ef.z>.72?vec3(.96,.52,.06):mix(vec3(.34,.15,.075),vec3(.52,.25,.12),ef.z);
+     }else if(type<2.5){
+       // Crispy brown bowl shards + orange salmon/roe bits + yellow corn flecks in silky white rice clay!
+       flakeCol=ef.z>.68?vec3(1.0,.42,.08):(ef.z>.46?vec3(1.0,.82,.14):vec3(.38,.17,.08));
+     }else if(type<3.5){
+       flakeCol=ef.z>.84?vec3(.18,.32,.14):mix(vec3(.78,.20,.10),vec3(.92,.34,.18),ef.z);
+     }else if(type<4.5){
+       flakeCol=mix(vec3(.72,.40,.12),vec3(.92,.62,.20),ef.z);
+     }else{
+       flakeCol=mix(shadeColor,hue,.65);
+     }
+     flakeCol*=sat(.68+.42*diffuse);
+     // Subtle crisp light edge & soft clay-buried blend
+     flakeCol+=vec3(.08,.06,.03)*SS(.2,.8,ef.x)*max(0.,diffuse);
+     col=mix(col,flakeCol,ef.x*.86);
    }
-   col*=1.-.21*cavity-.128*messy*SS(.78,.99,dd)-.13*messy*SS(.56,.73,lumps.g*.72+n.g*.28);
-   col*=1.+clamp(def.z*(1.26*early+.42*MIXED),-.31,.26)-.215*sat(press.z)-.235*sat(folds.z)*(.55+.45*MIXED)-.112*MIXED*(1.-SS(.18,.52,body.r));
-   col+=(type<.5?vec3(.14,.09,.07)*(1.+.8*MIXED):vec3(.078,.087,.099))*pow(sat(dot(halfL,clay)),type<.5?14.:9.);
  }
  if(fracture.x>.5&&layer<4.){
    vec2 sp=p-deform(p).xy*(.68-.16*MIXED)*(1.-SS(.78,1.12,length(p)));
@@ -860,10 +1263,12 @@ void main(){
    float ct=shell?here.g:here.b;
    float shadowMask=SS(.032,.145,sh);
    float wetRim=SS(.025,.12,ct);
-   col*=1.-((type<.5?.18:.22)+.10*JUICE)*shadowMask-.09*wetRim;
+   bool isTom=(type>2.5&&type<3.5);
+   col*=1.-((isTom?.18:.24)+.10*JUICE)*shadowMask-.10*wetRim;
    if(!shell){
-     col=mix(col,cream,(type<.5?.24:.18)*SS(.022,.085,here.b));
-     if(type<.5)col+=vec3(.16,.07,.04)*wetRim*pow(sat(dot(halfL,N)),18.);
+     // Subtle wet gloss & recessed hollow tint right where the molten lava wells up out of the matte mud!
+     col=mix(col,cream,.22*SS(.022,.088,here.b));
+     col+=vec3(.14,.11,.08)*wetRim*pow(sat(dot(halfL,N)),22.);
    }
  }
  gl_FragColor=vec4(col,1.);
@@ -930,6 +1335,18 @@ const vents=[],landings=[],impulses=[],strands=[];
 const holdFilm=new Float32Array(M*M);
 let adhesion=1;
 let fluidTex=null,visible=false,poolMass=0,awake=0,dirtyPlate=false;
+function algTanh(z){return z/sqrt(1+z*z)}
+function drumstickY(x){
+ const belly=.78+.32*algTanh((x+.12)*2.35);
+ const knob=.135*exp(-((x+.86)**2)*14);
+ const wave=.018*sin(13*x+.6)+.011*cos(23*x-.4);
+ return belly+knob+wave
+}
+function sweetPotatoY(x){
+ const t=clamp(x*x,0,1.05);
+ return .93*(1-.42*t*t)+.04*(1-t)+.015*sin(5.2*x+.4)
+}
+function pokeScale(a){return .985+.014*sin(3*a+.5)+.008*cos(5*a-.9)}
 function tomatoWarp(a){
  return a+.092*sin(2*a-.55)+.052*cos(3*a+1.15);
 }
@@ -942,13 +1359,25 @@ function initFilling(){
  visible=false;poolMass=0;awake=0;dirtyPlate=false;
  vents.length=0;landings.length=0;impulses.length=0;strands.length=0;
  for(const f of [field,overField,basin,depth,delta,bed,holdFilm])f.fill(0);
- const isTom=flavors[index]?.kind==='tomato';
+ const kind=flavors[index]?.kind;
  for(let j=0;j<M;j++){
   const v=(j+.5-M/2)*UNIT;
   for(let i=0;i<M;i++){
     const u=(i+.5-M/2)*UNIT;
-    const sc=isTom?tomatoScale(atan2(v,u)):1;
-    const r=hypot(u,v)/sc;
+    let r;
+    if(kind==='drumstick'){
+      const ux=u/1.12,uy=(v+.06*ux)/drumstickY(ux);
+      r=hypot(ux,uy)
+    }else if(kind==='sweetpotato'){
+      const ux=u/1.14,uy=(v-.05*(ux*ux-.4))/sweetPotatoY(ux);
+      r=hypot(ux,uy)
+    }else if(kind==='pokebowl'){
+      r=hypot(u,v)/pokeScale(atan2(v,u))
+    }else if(kind==='tomato'){
+      r=hypot(u,v)/tomatoScale(atan2(v,u))
+    }else{
+      r=hypot(u,v)
+    }
     bed[j*M+i]=r<1.019?.265:0;
     const rimR=v>-.18?1.028:1.105;
     rimMask[j*M+i]=r>=rimR?1:0
@@ -1293,7 +1722,10 @@ function animateFilling(dt){
 function drawSpills(c){
  if(poolMass<=0)return;
  const k=flavors[index].kind;
- const cols=k==='tomato'?['#7a12047e','#941b0626','#a8200800']
+ const cols=k==='drumstick'?['#965c087a','#ab6e1226','#bf7f1c00']
+  :k==='sweetpotato'?['#8c2d0484','#a83a0828','#bf491000']
+  :k==='pokebowl'?['#8a450680','#a4570d28','#ba691400']
+  :k==='tomato'?['#7a12047e','#941b0626','#a8200800']
   :k==='strawberry'?['#780e2484','#96183028','#ad223d00']
   :k==='matcha'?['#26470984','#3a611228','#4c781a00']
   :['#81360b88','#8e380b28','#a2400b00'];
@@ -1523,6 +1955,9 @@ let vertexCount=0,refreshFloor=true,pipelineReady=false;
 function shape(y){return flavors[index].kind==='potato'?1.006+.058*y*y+.018*y+.007*cos(4.3*y+.37):.995-.032*y+.032*(1-y*y)}
 function curve(x,y){
  const kind=flavors[index].kind;
+ if(kind==='drumstick')return [x*1.12,y*drumstickY(x)-.06*x];
+ if(kind==='sweetpotato')return [x*1.14,y*sweetPotatoY(x)+.05*(x*x-.4)];
+ if(kind==='pokebowl'){const sc=pokeScale(atan2(y,x));return [x*sc,y*sc]}
  if(kind==='tomato'){const sc=tomatoScale(atan2(y,x));return [x*sc,y*sc]}
  if(kind!=='potato')return [x*shape(y),y];
  return [x*shape(y),y*(1+.029*sin(3.4*x-.22))-.057*x-.021*cos(4.7*x+.77)]
@@ -1631,22 +2066,24 @@ function scoreCracks(c,dt){
  const s=st;
  if(!s.broken||s.stage>1)return;
  c.save();c.translate(s.tx,s.ty);c.rotate(s.turn);c.scale(s.sx,s.sy);c.lineCap='round';c.lineJoin='round';
- const isTom=flavors[index].kind==='tomato';
+ const kind=flavors[index].kind;
+ const hi=kind==='tomato'?'#ffb094':kind==='sweetpotato'?'#ffbd66':kind==='pokebowl'?'#f8f1e1':'#ffe9a2';
+ const lo=kind==='tomato'?'#6a0b02':kind==='sweetpotato'?'#3b1808':kind==='pokebowl'?'#451c0a':'#643010';
  for(let a of splits){
   a.age+=dt;if(a.age>.67)continue;
   const k=(a.path.length-1)*(.39+.61*step(0,.056,a.age));
   c.globalAlpha=(1-step(.096,.305,a.age))*.95;
   for(let j=0;j<Math.ceil(k);j++){
     const [x,y]=a.path[j],[X,Y]=a.path[j+1],f=min(1,k-j),r=(a.bold?.014:.008)*(1-.81*j/(k+.001));
-    c.beginPath();c.moveTo(x,y+.006);c.lineTo(mix(x,X,f),mix(y,Y,f)+.006);stroke(c,isTom?'#ffb094':'#ffe9a2',r*1.5);
-    c.beginPath();c.moveTo(x,y);c.lineTo(mix(x,X,f),mix(y,Y,f));stroke(c,isTom?'#6a0b02':'#643010',r)
+    c.beginPath();c.moveTo(x,y+.006);c.lineTo(mix(x,X,f),mix(y,Y,f)+.006);stroke(c,hi,r*1.5);
+    c.beginPath();c.moveTo(x,y);c.lineTo(mix(x,X,f),mix(y,Y,f));stroke(c,lo,r)
   }
  }
  c.restore()
 }
 function fragments(x,y,n,force=1,big=false,ang=null){
- const r=Math.random,f=flavors[index];
- const nearCalyx=f.kind==='tomato'&&hypot(x-st.tx,y-st.ty)<.62;
+ const r=Math.random,f=flavors[index],k=f.kind;
+ const nearCalyx=k==='tomato'&&hypot(x-st.tx,y-st.ty)<.62;
  for(let i=0;i<n;i++){
   let a=ang===null?r()*TAU:ang+(r()-.5)*1.96;
   const speed=(big?1.55+r()*1.14:.83+r()*2.29)*force;
@@ -1654,16 +2091,31 @@ function fragments(x,y,n,force=1,big=false,ang=null){
   for(let j=0;j<count;j++){let t=TAU*(j+r()*.45)/count,d=.57+.68*r();shape.push([cos(t)*d,sin(t)*d])}
   let color=r()<.32?f.crumb:r()<.55?f.crust:f.dark;
   if(nearCalyx&&r()<.24)color=r()<.55?'#265c24':'#193e18';
+  else if(k==='drumstick'){
+    const p=r();
+    if(p<.14)color='#fff9eb';
+    else if(p<.22)color='#3b8a24';
+  }else if(k==='sweetpotato'){
+    const p=r();
+    if(p<.42)color=r()<.55?'#4d2410':'#6e3718';
+    else if(p<.54)color='#fffaf0';
+  }else if(k==='pokebowl'){
+    const p=r();
+    if(p<.36)color=r()<.55?'#542510':'#7a3b1e';
+    else if(p<.54)color='#f55c1c';
+    else if(p<.68)color='#ffd026';
+    else color='#faf6ec';
+  }
   pieces.push({x,y,z:.10+r()*.2,vx:cos(a)*speed,vy:sin(a)*speed*.79,vz:(.86+r()*1.25)*force,sz:size,fl:r()*6.2,w:(r()-.5)*21,a,color,side:f.crumb,shape,age:0});
  }
  if(pieces.length>192){pieces.splice(0,pieces.length-192);refreshFloor=true}
 }
-// Glossy translucent liquid & fibrous pull-strands (拉丝) for the liquid-burst tomato!
-function spawnTomatoStrand(u,v,du,dv){
- if(flavors[index].kind!=='tomato'||!st.broken)return;
+// Glossy liquid & stretchy pull-strands (拉丝) for burst-style squishies!
+function spawnStrand(u,v,du,dv){
+ const k=flavors[index].kind;
+ if((k!=='tomato'&&k!=='drumstick'&&k!=='sweetpotato'&&k!=='pokebowl')||!st.broken)return;
  const len=hypot(du,dv);
  if(len<.006)return;
- // Anchor to a nearby cracked opening or slightly behind the pulling finger so strands bridge the tear naturally.
  let ax=u-du*3.2+(Math.random()-.5)*.08,ay=v-dv*3.2+(Math.random()-.5)*.08;
  let nearCell=null,bestD=.30**2;
  for(const f of cells)if(f.active||f.lost){
@@ -1674,7 +2126,7 @@ function spawnTomatoStrand(u,v,du,dv){
    ax=mix(nearCell.cx,u,.25)+(Math.random()-.5)*.07;
    ay=mix(nearCell.cy,v,.25)+(Math.random()-.5)*.07
  }
- if(hypot(ax,ay)>.94)return;
+ if(hypot(ax,ay)>.96)return;
  strands.push({
    ax,ay,bx:u,by:v,
    tx:u+du*1.8,ty:v+dv*1.8,
@@ -1686,8 +2138,13 @@ function spawnTomatoStrand(u,v,du,dv){
  if(strands.length>14)strands.shift()
 }
 function drawStrands(c,dt){
- if(!strands.length||flavors[index].kind!=='tomato')return;
+ const k=flavors[index].kind;
+ if(!strands.length||(k!=='tomato'&&k!=='drumstick'&&k!=='sweetpotato'&&k!=='pokebowl'))return;
  const s=st;
+ const pal=k==='drumstick'?['255,214,68,','255,238,160,']
+  :k==='sweetpotato'?['255,134,26,','255,186,78,']
+  :k==='pokebowl'?['255,178,34,','255,248,236,']
+  :['255,64,16,','255,98,58,'];
  c.save();c.translate(s.tx,s.ty);c.rotate(s.turn);c.scale(s.sx,s.sy);
  c.lineCap='round';
  for(let i=strands.length-1;i>=0;i--){
@@ -1695,7 +2152,6 @@ function drawStrands(c,dt){
    q.age+=dt;
    const span=hypot(q.bx-q.ax,q.by-q.ay);
    if(q.age>=q.life||span>.74){strands.splice(i,1);continue}
-   // Stretch toward pulling tip while held, softly recoil back toward anchor after release.
    const pull=held.size?1:0;
    const rx=pull?q.tx:mix(q.ax,q.bx,.45),ry=pull?q.ty:mix(q.ay,q.by,.45);
    q.bx=mix(q.bx,rx,1-exp(-dt*(pull?11:5.5)));
@@ -1705,11 +2161,10 @@ function drawStrands(c,dt){
    const mx=(q.ax+q.bx)*.5-(q.by-q.ay)*q.bow;
    const my=(q.ay+q.by)*.5+(q.bx-q.ax)*q.bow+.025*span;
    const thin=max(.0024,q.w*(1-clamp(span/.65)*.62));
-   // Translucent glowing coral-red filament + fine wet white specular gleam
    c.beginPath();c.moveTo(q.ax,q.ay);c.quadraticCurveTo(mx,my,q.bx,q.by);
-   stroke(c,q.glossy?'rgba(255,64,16,'+(fade*.72)+')':'rgba(255,98,58,'+(fade*.62)+')',thin*1.45);
+   stroke(c,'rgba('+(q.glossy?pal[0]:pal[1])+(fade*.72)+')',thin*1.45);
    c.beginPath();c.moveTo(q.ax-.003,q.ay-.004);c.quadraticCurveTo(mx-.003,my-.004,q.bx-.003,q.by-.004);
-   stroke(c,'rgba(255,248,242,'+(fade*(q.glossy?.76:.38))+')',thin*.42);
+   stroke(c,'rgba(255,250,242,'+(fade*(q.glossy?.76:.38))+')',thin*.42);
  }
  c.restore()
 }
@@ -1882,7 +2337,7 @@ function drawGL(dt){
  gl.uniform4f(un.state,s.gap,s.juice,s.soft,s.broken?1:0);
  for(let i=0;i<2;i++){const p=press[i];gl.uniform4f(un[i?'touch2':'touch1'],p.x,p.y,p.z,(s.broken?.356:.277)+s.soft*.089)}
  for(let i=0;i<3;i++){const q=s.dents[i];gl.uniform4f(un['dent'+i],q?.x??0,q?.y??0,q?.z??0,.42)}
- gl.uniform4f(un.knead,s.dx,s.dy,0,0);
+ gl.uniform4f(un.knead,s.dx,s.dy,s.exposed,0);
  gl.uniform4f(un.other,s.t,s.seam,s.blink,s.broken?1-step(0,.132,s.age):1);
  gl.uniform4f(un.extra,s.soft,s.pulse,s.wave,s.flow);
  gl.uniform4f(un.fracture,visible?1:0,s.shear,s.flux,s.seed);
@@ -2067,7 +2522,7 @@ function leaf(c,x,y,a,l,w,tone){
 }
 function crown(c,t){
  const kind=flavors[index].kind;
- if(kind==='tomato'||kind==='potato')return;
+ if(kind!=='strawberry'&&kind!=='matcha')return;
  const s=st,isMatcha=kind==='matcha';
  let fall=step(.1,.85,s.age)*(s.broken?1:0);
  if(fall>.99)return;
@@ -2251,13 +2706,25 @@ function thump(strength){
 function buzz(ms){if(enabled&&navigator.vibrate)try{navigator.vibrate(ms)}catch{}}
 
 const flavors=[
- {kind:'tomato',name:'爆浆西红柿',hue:[.855,.262,.138],shadeColor:[.615,.142,.075],shadowColor:[.375,.068,.038],middle:[.96,.27,.135],cream:[.98,.29,.085],pale:[.97,.76,.65],pitch:1.06,crust:'#d94326',dark:'#9b2412',crumb:'#f48a6e',ratio:.945,sxBase:1.13,syBase:1.13,cap:3.15,flowRate:1.42,viscosity:1.34,burstBoost:1.35},
- {kind:'potato',name:'流心土豆',hue:[.952,.647,.204],shadeColor:[.708,.377,.088],shadowColor:[.462,.199,.027],middle:[1.045,.825,.288],cream:[1.08,.826,.042],pale:[1.,.947,.626],pitch:1,crust:'#de9126',dark:'#ab5914',crumb:'#ffdf89',ratio:.796,sxBase:1.22,syBase:1.176,cap:2.68,flowRate:1,viscosity:1,burstBoost:1},
- {kind:'strawberry',name:'草莓流心',hue:[1.018,.356,.341],shadeColor:[.786,.083,.138],shadowColor:[.581,.022,.095],middle:[1.02,.76,.78],cream:[.96,.15,.24],pale:[1.,.955,.89],pitch:1.15,crust:'#f7625e',dark:'#d84740',crumb:'#ffd3ac',ratio:.875,sxBase:1.22,syBase:1.176,cap:2.85,flowRate:1.12,viscosity:1.08,burstBoost:1.14},
- {kind:'matcha',name:'抹茶流心',hue:[.727,.824,.30],shadeColor:[.335,.471,.083],shadowColor:[.261,.32,.045],middle:[.88,.93,.58],cream:[.36,.62,.11],pale:[1.,.981,.849],pitch:.87,crust:'#a5be53',dark:'#779039',crumb:'#f5ecbc',ratio:.76,sxBase:1.22,syBase:1.176,cap:2.85,flowRate:1.10,viscosity:1.06,burstBoost:1.14}
+ {kind:'drumstick',name:'爆浆炸鸡腿',dot:'#f59c14',hue:[.98,.62,.12],shadeColor:[.72,.35,.045],shadowColor:[.42,.16,.018],middle:[.99,.93,.78],cream:[1.06,.84,.08],pale:[1.,.97,.86],pitch:.94,crust:'#ec8c18',dark:'#a64a0a',crumb:'#ffe09a',ratio:.82,sxBase:1.17,syBase:1.13,cap:2.95,flowRate:1.16,viscosity:1.10,burstBoost:1.18},
+ {kind:'sweetpotato',name:'焦糖芝士红薯',dot:'#d9620d',hue:[.96,.52,.06],shadeColor:[.46,.22,.09],shadowColor:[.24,.10,.04],middle:[1.01,.80,.18],cream:[1.04,.43,.025],pale:[1.,.92,.66],pitch:.92,crust:'#de6e12',dark:'#522610',crumb:'#ffd066',ratio:.80,sxBase:1.17,syBase:1.13,cap:3.00,flowRate:1.22,viscosity:1.16,burstBoost:1.24},
+ {kind:'pokebowl',name:'三文鱼波奇饭',dot:'#7a3b1e',hue:[.56,.27,.13],shadeColor:[.36,.15,.06],shadowColor:[.20,.08,.03],middle:[.97,.95,.90],cream:[1.04,.58,.03],pale:[1.,.98,.94],pitch:1.03,crust:'#7a3b1e',dark:'#471e0c',crumb:'#f7efe2',ratio:.94,sxBase:1.12,syBase:1.12,cap:3.05,flowRate:1.28,viscosity:1.22,burstBoost:1.28},
+ {kind:'tomato',name:'爆浆西红柿',dot:'#d94326',hue:[.855,.262,.138],shadeColor:[.615,.142,.075],shadowColor:[.375,.068,.038],middle:[.96,.27,.135],cream:[.98,.29,.085],pale:[.97,.76,.65],pitch:1.06,crust:'#d94326',dark:'#9b2412',crumb:'#f48a6e',ratio:.945,sxBase:1.13,syBase:1.13,cap:3.15,flowRate:1.42,viscosity:1.34,burstBoost:1.35},
+ {kind:'potato',name:'流心土豆',dot:'#de9126',hue:[.952,.647,.204],shadeColor:[.708,.377,.088],shadowColor:[.462,.199,.027],middle:[1.045,.825,.288],cream:[1.08,.826,.042],pale:[1.,.947,.626],pitch:1,crust:'#de9126',dark:'#ab5914',crumb:'#ffdf89',ratio:.796,sxBase:1.22,syBase:1.176,cap:2.68,flowRate:1,viscosity:1,burstBoost:1},
+ {kind:'strawberry',name:'草莓流心',dot:'#f2555a',hue:[1.018,.356,.341],shadeColor:[.786,.083,.138],shadowColor:[.581,.022,.095],middle:[1.02,.76,.78],cream:[.96,.15,.24],pale:[1.,.955,.89],pitch:1.15,crust:'#f7625e',dark:'#d84740',crumb:'#ffd3ac',ratio:.875,sxBase:1.22,syBase:1.176,cap:2.85,flowRate:1.12,viscosity:1.08,burstBoost:1.14},
+ {kind:'matcha',name:'抹茶流心',dot:'#8fb23b',hue:[.727,.824,.30],shadeColor:[.335,.471,.083],shadowColor:[.261,.32,.045],middle:[.88,.93,.58],cream:[.36,.62,.11],pale:[1.,.981,.849],pitch:.87,crust:'#a5be53',dark:'#779039',crumb:'#f5ecbc',ratio:.76,sxBase:1.22,syBase:1.176,cap:2.85,flowRate:1.10,viscosity:1.06,burstBoost:1.14}
 ];
 let index=0,st,gesture=null,held=new Map(),keyMode=false;
 const press=[{x:0,y:0,z:0},{x:0,y:0,z:0}],toy=$('toy');
+const dotsEl=$('dots');
+const dotButtons=flavors.map((f,i)=>{
+ const b=document.createElement('button');
+ b.className='dot';b.type='button';b.setAttribute('role','tab');
+ b.style.background=f.dot;b.title=f.name;b.setAttribute('aria-label',f.name);
+ b.onclick=()=>{if(i!==index)reset(i-index)};
+ dotsEl.appendChild(b);return b
+});
+function syncDots(){dotButtons.forEach((b,i)=>b.setAttribute('aria-current',i===index?'true':'false'))}
 function updateText(el,message){
  const o=$(el);if(o.textContent===message)return;
  o.textContent=message;if(el==='name'){o.classList.add('pop');o.onanimationend=()=>o.classList.remove('pop')}
@@ -2268,7 +2735,7 @@ function reset(add=0,initial=false){
  for(let p of press){p.x=p.y=p.z=0}
  let f=flavors[index];
  st={t:initial?.65:0,blink:0,tx:0,ty:0,turn:0,sx:f.sxBase,sy:f.syBase*f.ratio,age:0,broken:false,seam:0,gap:0,open:0,soft:0,fold:0,juice:0,pulse:0,wave:0,flow:0,fx:0,juiceLevel:0,pool:0,dx:0,dy:0,hit:0,bounce:0,left:0,stage:0,strain:0,seed:Math.random()*TAU,flux:0,ix:0,iy:0,shear:0,torque:0,total:0,energy:0,jerk:0,dents:[],hits:0,lastHit:-3,marked:0,exposed:0,speed:0,worked:0,presses:0,hapticAt:-1,poured:0,pressure:0,delivered:0,spout:0,lastFlow:-3,squeezeX:0,squeezeY:0,squeezePower:0,squeezeAxisX:1,squeezeAxisY:0,bilateralCharge:0,lastLeftAt:-9,lastRightAt:-9,lastLeftY:0,lastRightY:0,lastBurstAt:-9};
- initMash();prepareCells();
+ initMash();prepareCells();syncDots();
  updateText('name',f.name);updateText('text',hint(st));
  if(!initial){audioReady();play('tap',.44,1.31)}
 }
@@ -2294,8 +2761,9 @@ function gestureStart(){
 const contacts=new Map();
 function down(id,p,isPinch=false){
  if(held.size>=2||held.has(id)||!Number.isFinite(p.x)||!Number.isFinite(p.y))return false;
- const [x,y]=mapPoint(p.x,p.y),s=st;
- if(hypot(x,y)>1.095&&!onMash(x,y))return false;
+ const [x,y]=mapPoint(p.x,p.y),s=st,kind=flavors[index].kind;
+ const hitX=(kind==='drumstick'||kind==='sweetpotato')?x/1.14:x;
+ if(hypot(hitX,y)>1.095&&!onMash(x,y))return false;
  const first=held.size===0;
  if(first){audioReady();if(s.stage<2)s.presses++}
  const c={pressNo:s.presses,age:0,drag:0,chipped:0,lastStrike:-1,port:null,lastU:x,lastV:y,vx:0,vy:0,dirX:0,dirY:0,dirPower:0};
@@ -2402,7 +2870,8 @@ function move(id,p){
    c.dirPower=clamp(c.dirPower+dm*4.5,0,1.25);
    // Directly push molten filling along the user's kneading direction!
    pushImpulse(u,v,c.vx*.95,c.vy*.95,clamp(.45+dm*6.5,.45,1.45));
-   if(flavors[index].kind==='tomato'&&dm>.008&&Math.random()<.45)spawnTomatoStrand(u,v,du,dv)
+   const k=flavors[index].kind;
+   if((k==='tomato'||k==='drumstick'||k==='sweetpotato'||k==='pokebowl')&&dm>.008&&Math.random()<.42)spawnStrand(u,v,du,dv)
  }
  const n=points(),g=gesture,s=st,oldPinch=g.pinch;
  g.x=n.x;g.y=n.y;g.dx=n.x-g.startX;g.dy=n.y-g.startY;
@@ -2481,6 +2950,27 @@ function up(id,cancel=false){
 }
 function hint(s){
  const kind=flavors[index].kind;
+ if(kind==='drumstick'){
+   if(s.stage===0)return '捏碎酥脆鸡腿皮，挤出浓厚芝士爆浆';
+   if(s.stage===1)return s.left<=9?'捏碎最后 '+s.left+' 片金黄炸皮':(s.exposed<.16?'顺手挤开酥壳，爆出浓香芝士流心':'揉捏拉丝奶白鸡肉泥，混着碎炸皮超解压')+'，还剩 '+s.left+' 片皮';
+   if(s.stage===2)return '炸皮全碎了，尽情揉捏奶白软泥与碎壳';
+   if(s.stage===4)return '拉开奶白软泥看拉丝，再折回来揉一揉';
+   return s.juice<.88?'双指或两侧往里挤，爆出更多浓稠芝士':'按住软泥和碎炸皮，拉开再叠回来'
+ }
+ if(kind==='sweetpotato'){
+   if(s.stage===0)return '按碎焦糖脆壳，挤出流心芝士红薯泥';
+   if(s.stage===1)return s.left<=9?'捏碎最后 '+s.left+' 片焦糖红薯皮':(s.exposed<.16?'捏爆粗糖焦壳，爆出橙红芝士流心':'把焦黑脆皮揉进金黄红薯泥里超真实')+'，还剩 '+s.left+' 片皮';
+   if(s.stage===2)return '红薯皮全碎了，揉捏香甜金黄红薯泥';
+   if(s.stage===4)return '揉揉混着碎皮的红薯泥，拉开再叠回去';
+   return s.juice<.88?'双指或两侧往里挤，爆出更多橙红芝士':'按住红薯泥，拉开再折回来'
+ }
+ if(kind==='pokebowl'){
+   if(s.stage===0)return '戳破流心蛋黄，捏碎整碗脆皮波奇饭';
+   if(s.stage===1)return s.left<=9?'捏碎最后 '+s.left+' 片脆皮饭碗':(s.exposed<.16?'戳破蛋黄和三文鱼，爆出金黄蛋液':'把棕脆碗壳和鱼籽揉进拉丝白米泥里')+'，还剩 '+s.left+' 片壳';
+   if(s.stage===2)return '整碗都捏碎啦，拉扯揉捏白米饭软泥';
+   if(s.stage===4)return '拉开白米软泥看拉丝，再折回来拌匀';
+   return s.juice<.88?'双指或两侧往里挤，爆出更多金黄蛋黄浆':'按住白米软泥，拉开再折回来'
+ }
  if(kind==='tomato'){
    if(s.stage===0)return '按压绿蒂捏碎脆壳，爆出晶莹红浆';
    if(s.stage===1)return s.left<=9?'捏掉最后 '+s.left+' 片红脆皮':(s.exposed<.16?'掰开或两边往里挤，中间爆出液态红浆':'拉扯揉捏鲜红软泥，顺手挤爆浆')+'，还剩 '+s.left+' 片皮';

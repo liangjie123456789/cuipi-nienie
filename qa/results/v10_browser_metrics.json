@@ -1,0 +1,158 @@
+{
+  "meta": {
+    "target_branch": "gemini/v10",
+    "target_commit": "2462111",
+    "target_file": "index.html",
+    "executed_at_local": "2026-12-30T14:07:00+08:00",
+    "environment": {
+      "os": "macOS (Apple Silicon workstation)",
+      "browser": "Built-in Chromium WebView (desktop GPU, dpr=2)",
+      "real_iphone_safari_tested": false,
+      "real_iphone_wechat_tested": false,
+      "notes": "Mobile 390x844 layout/kneading and visibilitychange/iOS blocked-resume tests were simulated in desktop Chromium."
+    }
+  },
+  "suite1_style_switching": {
+    "status": "PASS_WITH_MINOR_BUG",
+    "viewport": "1280x840",
+    "http_status": 200,
+    "gl_active": true,
+    "notice_hidden": true,
+    "console_errors": 0,
+    "styles_verified_distinct": [
+      { "index": 0, "kind": "drumstick", "name": "爆浆炸鸡腿" },
+      { "index": 1, "kind": "sweetpotato", "name": "焦糖芝士红薯" },
+      { "index": 2, "kind": "pokebowl", "name": "三文鱼波奇饭" },
+      { "index": 3, "kind": "tomato", "name": "爆浆西红柿" },
+      { "index": 4, "kind": "potato", "name": "流心土豆" },
+      { "index": 5, "kind": "strawberry", "name": "草莓流心" },
+      { "index": 6, "kind": "matcha", "name": "抹茶流心" }
+    ],
+    "next_full_loop_ok": true,
+    "prev_wrap_0_to_6_ok": true,
+    "dots_direct_click_0_to_6_ok": true,
+    "midplay_switch_reset_clean": {
+      "before_flavor": "爆浆炸鸡腿",
+      "before_remaining_pieces": 106,
+      "after_flavor": "焦糖芝士红薯",
+      "after_hint": "按碎焦糖脆壳，挤出流心芝士红薯泥",
+      "leftover_crumbs_or_lava": false
+    },
+    "keyboard_arrow_intact_neutral_focus_ok": true,
+    "keyboard_arrow_intact_button_focus_blocked": true,
+    "keyboard_arrow_cracked_kneads_instead_of_switching": true,
+    "sound_button_aria_toggle_ok": true
+  },
+  "suite2_browser_44_clip_decode": {
+    "status": "PASS",
+    "ok": true,
+    "total": 44,
+    "decoded": 44,
+    "categories": {
+      "tap": 3,
+      "tick": 4,
+      "snap": 5,
+      "tear": 5,
+      "bit": 6,
+      "fold": 5,
+      "snow": 8,
+      "rub": 4,
+      "crush": 4
+    },
+    "nanCount": 0,
+    "silentCount": 0,
+    "minDurationMs": 122.28,
+    "maxDurationMs": 1054.01,
+    "minPeak": 0.6645,
+    "maxPeak": 0.9276,
+    "errors": []
+  },
+  "suite3_first_tap_audio": {
+    "status": "PASS_DESKTOP_WITH_IOS_RISK",
+    "fresh_load_contexts_before_gesture": 0,
+    "first_tap_toy": {
+      "initialState": "running",
+      "currentState": "running",
+      "sampleRate": 48000,
+      "mediaPlaysCount": 1,
+      "mediaPlayOutcome": "resolved",
+      "mediaPlayDtMs": 43,
+      "prime1SampleCount": 1,
+      "realSfxCount": 2,
+      "firstRealSfxLatencyAfterCtxMs": 4,
+      "realSfxPeaks": [0.7848, 0.3858],
+      "realSfxDurationsMs": [337, 183],
+      "oscillatorThumpCount": 1,
+      "errors": []
+    },
+    "second_tap_toy": {
+      "cumulativeRealSfxCount": 4,
+      "cumulativeOscillatorThumpCount": 2,
+      "errors": []
+    },
+    "first_click_next": {
+      "initialState": "running",
+      "mediaPlaysCount": 2,
+      "mediaPlayTimestampsMs": [13915, 13928],
+      "double_unlock_el_play_race_observed": true,
+      "realSfxCount": 1,
+      "realSfxPeak": 0.5997,
+      "realSfxDurationMs": 190,
+      "errors": []
+    }
+  },
+  "suite4_background_return_audio": {
+    "status": "PASS_DESKTOP_SIM_BUGS_FOUND_IN_IOS_SIM",
+    "s4a_normal_bg_fg": {
+      "stateBefore": "running",
+      "stateWhileHidden": "suspended",
+      "stateAfterReturn": "running",
+      "resumeDtMs": 8,
+      "postReturnTapRealSfxCount": 2,
+      "postReturnTapOscillatorThumpCount": 1,
+      "postReturnTapMediaPlaysCount": 2,
+      "postReturnTapMediaPlayTimestampsMs": [26462, 26466],
+      "double_unlock_el_play_race_observed": true
+    },
+    "s4b_simulated_ios_blocked_resume_and_drag": {
+      "stateWhileHidden": "suspended",
+      "stateAfterBlockedReturn": "suspended",
+      "resumeCallsQueuedDuring450msDrag": 14,
+      "realSfxFiredDuringSuspendedDrag": 0,
+      "oscillatorThumpCount": 0,
+      "realSfxBurstOnUnlockCount": 12,
+      "realSfxBurstWindowMs": "30077..30081 (4ms)",
+      "zeroGainOrphanedRubSfxCount": 4,
+      "zeroGainRubDurationsMs": [888, 955, 1054, 980],
+      "finalStateAfterUnlock": "running"
+    },
+    "s4c_mute_bg_fg_unmute": {
+      "mutedBgFgRealSfxCount": 0,
+      "mutedBgFgState": "suspended",
+      "unmuteFinalState": "running",
+      "unmuteResumeCallsCount": 2,
+      "unmuteRealSfxCount": 1,
+      "unmuteRealSfxPeak": 0.8226
+    }
+  },
+  "suite5_continuous_kneading_perf": {
+    "status": "PASS_DESKTOP_EMULATED_NEEDS_REAL_MOBILE_CHECK",
+    "note": "Measured on Apple Silicon macOS Chromium GPU (dpr=2); physical iPhone GPU frame rate is NOT covered here.",
+    "desktop_960x680": {
+      "glBuffer": { "width": 1237, "height": 974 },
+      "idle_2s": { "frames": 121, "fps": 60.3, "avgMs": 16.58, "p50Ms": 16.7, "p95Ms": 17.7, "p99Ms": 17.7, "maxMs": 17.7, "jankOver33ms": 0, "jankOver50ms": 0, "heapDeltaKB": -5809 },
+      "drumstick_knead_3.5s": { "remainingPieces": 96, "frames": 211, "fps": 60.1, "avgMs": 16.63, "p50Ms": 16.7, "p95Ms": 17.2, "p99Ms": 17.6, "maxMs": 17.7, "jankOver33ms": 0, "jankOver50ms": 0, "heapDeltaKB": 5199 },
+      "sweetpotato_knead_3.5s": { "remainingPieces": 92, "frames": 211, "fps": 60.1, "avgMs": 16.65, "p50Ms": 16.7, "p95Ms": 17.0, "p99Ms": 17.5, "maxMs": 17.6, "jankOver33ms": 0, "jankOver50ms": 0, "heapDeltaKB": 526 },
+      "pokebowl_knead_3.5s": { "remainingPieces": 93, "frames": 211, "fps": 60.3, "avgMs": 16.59, "p50Ms": 16.7, "p95Ms": 17.5, "p99Ms": 17.6, "maxMs": 17.7, "jankOver33ms": 0, "jankOver50ms": 0, "heapDeltaKB": -860 },
+      "potato_knead_3.5s": { "remainingPieces": 92, "frames": 211, "fps": 60.2, "avgMs": 16.61, "p50Ms": 16.7, "p95Ms": 16.9, "p99Ms": 17.4, "maxMs": 17.6, "jankOver33ms": 0, "jankOver50ms": 0, "heapDeltaKB": -3055 }
+    },
+    "mobile_emulated_390x844": {
+      "layout_overlap_or_clipping": false,
+      "glBuffer": { "width": 890, "height": 701 },
+      "idle_2s": { "frames": 121, "fps": 60.3, "avgMs": 16.59, "p50Ms": 16.7, "p95Ms": 17.3, "p99Ms": 17.6, "maxMs": 17.7, "jankOver33ms": 0, "jankOver50ms": 0, "heapDeltaKB": -8452 },
+      "drumstick_knead_3.5s": { "remainingPieces": 81, "frames": 211, "fps": 60.0, "avgMs": 16.66, "p50Ms": 16.7, "p95Ms": 17.4, "p99Ms": 17.5, "maxMs": 17.6, "jankOver33ms": 0, "jankOver50ms": 0, "heapDeltaKB": 4622 },
+      "pokebowl_knead_3.5s": { "remainingPieces": 85, "frames": 211, "fps": 60.1, "avgMs": 16.65, "p50Ms": 16.7, "p95Ms": 16.9, "p99Ms": 17.1, "maxMs": 17.4, "jankOver33ms": 0, "jankOver50ms": 0, "heapDeltaKB": 144 },
+      "potato_knead_3.5s": { "remainingPieces": 89, "frames": 211, "fps": 60.1, "avgMs": 16.63, "p50Ms": 16.7, "p95Ms": 17.1, "p99Ms": 17.5, "maxMs": 17.7, "jankOver33ms": 0, "jankOver50ms": 0, "heapDeltaKB": 6932 }
+    }
+  }
+}

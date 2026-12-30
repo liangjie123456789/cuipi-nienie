@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>脆皮捏捏 QA 测试面板 (Non-invasive Harness)</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #1a1816; color: #f4efe6; display: flex; flex-direction: column; min-height: 100vh; }
+  #bar { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 10px; background: #26221e; border-bottom: 1px solid #3c352e; align-items: center; }
+  #bar button { background: #3b332b; color: #fff4dd; border: 1px solid #6b5844; border-radius: 6px; padding: 5px 9px; font: 12px/1.2 inherit; cursor: pointer; }
+  #bar button:hover { background: #52463a; }
+  #bar .tag { font-size: 12px; color: #f2c06b; font-weight: 700; margin-right: 4px; }
+  #main { display: flex; flex: 1; gap: 10px; padding: 10px; align-items: flex-start; flex-wrap: wrap; }
+  #stageWrap { border: 2px solid #594a3c; border-radius: 8px; overflow: hidden; background: #ffeec8; flex-shrink: 0; }
+  iframe { display: block; border: 0; width: 100%; height: 100%; }
+  #panel { flex: 1; min-width: 320px; max-width: 560px; display: flex; flex-direction: column; gap: 8px; }
+  #status { padding: 6px 8px; background: #2b251f; border: 1px solid #4a3f34; border-radius: 6px; font-size: 12px; color: #a7e8a2; }
+  #qa-out { margin: 0; padding: 10px; background: #12100e; border: 1px solid #3c352e; border-radius: 6px; font-size: 11px; line-height: 1.45; white-space: pre-wrap; word-break: break-word; max-height: 760px; overflow: auto; }
+</style>
+</head>
+<body>
+<div id="bar">
+  <span class="tag">脆皮捏捏 QA</span>
+  <button id="btn-reload">Reload Fresh</button>
+  <button id="btn-s2">S2: 44-Clip Decode</button>
+  <button id="btn-probe">S3: Read Audio Probe</button>
+  <button id="btn-reset-log">Clear Audio Log</button>
+  <button id="btn-4a">S4A: Sim BG-&gt;FG</button>
+  <button id="btn-4b-start">S4B: Sim iOS Blocked BG-&gt;FG</button>
+  <button id="btn-4b-unlock">S4B: Unlock iOS Resume</button>
+  <button id="btn-idle">S5: Idle 2.0s</button>
+  <button id="btn-perf">S5: Sample 3.5s</button>
+</div>
+<div id="main">
+  <div id="stageWrap"><iframe id="game" title="脆皮捏捏"></iframe></div>
+  <div id="panel">
+    <div id="status">Loading ../index.html ...</div>
+    <pre id="qa-out">{}</pre>
+  </div>
+</div>
+<script>
+'use strict';
+const qs = new URLSearchParams(location.search);
+const W = Math.max(320, Number(qs.get('w')) || 960);
+const H = Math.max(480, Number(qs.get('h')) || 680);
+const target = qs.get('target') || '../index.html';
+const wrap = document.getElementById('stageWrap');
+const frame = document.getElementById('game');
+const statusEl = document.getElementById('status');
+const outEl = document.getElementById('qa-out');
+wrap.style.width = W + 'px';
+wrap.style.height = H + 'px';
+
+let probe = null;
+let iosBlockMode = false;
+let pendingIosResumes = [];
+let nativeResumeFn = null;
+
+function setStatus(s) { statusEl.textContent = s; }
+function showJSON(obj) { outEl.textContent = JSON.stringify(obj, null, 2); }
+
+function installProbeOn(win) {
+  probe = {
+    hookedAt: performance.now(),
+    viewport: { w: W, h: H, dpr: win.devicePixelRatio || 1 },
+    contexts: [],
+    resumeCalls: [],
+    suspendCalls: [],
+    bufferStarts: [],
+    oscillatorStarts: [],
+    mediaPlays: [],
+    errors: [],
+    unhandledRejections: [],
+  };
+  iosBlockMode = false;
+  pendingIosResumes = [];
+  nativeResumeFn = null;
+
+  win.addEventListener('error', (e) => {
+    probe.errors.push({ msg: e.message, line: e.lineno, col: e.colno, t: Math.round(performance.now()) });
+  });
+  win.addEventListener('unhandledrejection', (e) => {
+    probe.unhandledRejections.push({ reason: String(e.reason), t: Math.round(performance.now()) });
+  });
+
+  const origMediaPlay = win.HTMLMediaElement.prototype.play;
+  win.HTMLMediaElement.prototype.play = function (...args) {
+    const rec = {
+      t: Math.round(performance.now()),
+      srcPrefix: (this.src || '').slice(0, 32),
+      volume: this.volume,
+      playsInline: this.playsInline,
+      outcome: 'pending',
+    };
+    probe.mediaPlays.push(rec);
+    const p = origMediaPlay.apply(this, args);
+    if (p && typeof p.then === 'function') {
+      p.then(
+        () => { rec.outcome = 'resolved'; rec.dtMs = Math.round(performance.now() - rec.t); },
+        (err) => { rec.outcome = 'rejected:' + (err && err.name || String(err)); rec.dtMs = Math.round(performance.now() - rec.t); }
+      );
+    } else {
+      rec.outcome = 'sync';
+    }
+    return p;
+  };
+
+  const NativeAC = win.AudioContext || win.webkitAudioContext;
+  if (NativeAC) {
+    const WrappedAC = function (...args) {
+      const ctx = new NativeAC(...args);
+      const ctxInfo = {
+        createdAt: Math.round(performance.now()),
+        initialState: ctx.state,
+        sampleRate: ctx.sampleRate,
+        stateHistory: [{ state: ctx.state, t: Math.round(performance.now()) }],
+        _ctx: ctx,
+      };
+      ctx.addEventListener('statechange', () => {
+        ctxInfo.stateHistory.push({ state: ctx.state, t: Math.round(performance.now()) });
+      });
+
+      const origResume = ctx.resume.bind(ctx);
+      nativeResumeFn = origResume;
+      ctx.resume = function () {
+        const t0 = performance.now();
+        const rec = { t: Math.round(t0), stateBefore: ctx.state, iosBlocked: iosBlockMode, outcome: 'pending' };
+        probe.resumeCalls.push(rec);
+        if (iosBlockMode === 'reject') {
+          rec.outcome = 'simulated_ios_blocked_non_gesture';
+          rec.stateAfter = ctx.state;
+          return Promise.reject(new Error('Simulated iOS non-gesture resume blocked'));
+        }
+        if (iosBlockMode === 'hold') {
+          rec.outcome = 'simulated_ios_holding_until_touchend';
+          return new Promise((resolve, reject) => {
+            pendingIosResumes.push(() => origResume().then(
+              (v) => { rec.outcome = 'resolved_after_ios_unlock'; rec.stateAfter = ctx.state; rec.dtMs = Math.round(performance.now() - t0); resolve(v); },
+              (err) => { rec.outcome = 'rejected:' + String(err); reject(err); }
+            ));
+          });
+        }
+        return origResume().then(
+          (v) => { rec.outcome = 'resolved'; rec.stateAfter = ctx.state; rec.dtMs = Math.round(performance.now() - t0); return v; },
+          (err) => { rec.outcome = 'rejected:' + String(err); rec.stateAfter = ctx.state; throw err; }
+        );
+      };
+
+      const origSuspend = ctx.suspend.bind(ctx);
+      ctx.suspend = function () {
+        const t0 = performance.now();
+        const rec = { t: Math.round(t0), stateBefore: ctx.state, outcome: 'pending' };
+        probe.suspendCalls.push(rec);
+        return origSuspend().then(
+          (v) => { rec.outcome = 'resolved'; rec.stateAfter = ctx.state; rec.dtMs = Math.round(performance.now() - t0); return v; },
+          (err) => { rec.outcome = 'rejected:' + String(err); rec.stateAfter = ctx.state; throw err; }
+        );
+      };
+
+      const origCreateBS = ctx.createBufferSource.bind(ctx);
+      ctx.createBufferSource = function () {
+        const node = origCreateBS();
+        const origConnect = node.connect.bind(node);
+        let gainNode = null;
+        node.connect = function (dest, ...rest) {
+          if (dest && dest.gain && typeof dest.gain.value === 'number') gainNode = dest;
+          return origConnect(dest, ...rest);
+        };
+        const origStart = node.start.bind(node);
+        node.start = function (...sArgs) {
+          const buf = node.buffer;
+          let peak = 0;
+          if (buf && buf.length > 0) {
+            const ch = buf.getChannelData(0);
+            const step = Math.max(1, Math.floor(ch.length / 256));
+            for (let i = 0; i < ch.length; i += step) {
+              const a = Math.abs(ch[i]);
+              if (a > peak) peak = a;
+            }
+          }
+          probe.bufferStarts.push({
+            t: Math.round(performance.now()),
+            ctxState: ctx.state,
+            bufferLength: buf ? buf.length : 0,
+            durationMs: buf ? Math.round((buf.length / buf.sampleRate) * 1000) : 0,
+            peak: Number(peak.toFixed(4)),
+            gainAtStart: gainNode ? Number(gainNode.gain.value.toFixed(3)) : null,
+            playbackRate: node.playbackRate ? Number(node.playbackRate.value.toFixed(3)) : 1,
+            isPrime1Sample: Boolean(buf && buf.length === 1),
+          });
+          return origStart(...sArgs);
+        };
+        return node;
+      };
+
+      const origCreateOsc = ctx.createOscillator.bind(ctx);
+      ctx.createOscillator = function () {
+        const osc = origCreateOsc();
+        const origStart = osc.start.bind(osc);
+        osc.start = function (...sArgs) {
+          probe.oscillatorStarts.push({ t: Math.round(performance.now()), ctxState: ctx.state, type: osc.type });
+          return origStart(...sArgs);
+        };
+        return osc;
+      };
+
+      probe.contexts.push(ctxInfo);
+      return ctx;
+    };
+    WrappedAC.prototype = NativeAC.prototype;
+    win.AudioContext = WrappedAC;
+    if (win.webkitAudioContext) win.webkitAudioContext = WrappedAC;
+  }
+}
+
+function summarizeProbe(label) {
+  const doc = frame.contentDocument;
+  const glEl = doc && doc.getElementById('gl');
+  const nameEl = doc && doc.getElementById('name');
+  const textEl = doc && doc.getElementById('text');
+  const soundEl = doc && doc.getElementById('sound');
+  const realSfx = probe.bufferStarts.filter((b) => !b.isPrime1Sample);
+  const zeroGainSfx = realSfx.filter((b) => b.gainAtStart === 0);
+  const primeSfx = probe.bufferStarts.filter((b) => b.isPrime1Sample);
+  return {
+    label,
+    ui: {
+      name: nameEl ? nameEl.textContent : null,
+      text: textEl ? textEl.textContent : null,
+      soundPressed: soundEl ? soundEl.getAttribute('aria-pressed') : null,
+      glBuffer: glEl ? { width: glEl.width, height: glEl.height } : null,
+    },
+    contextsCount: probe.contexts.length,
+    contexts: probe.contexts.map((c) => ({
+      createdAt: c.createdAt,
+      initialState: c.initialState,
+      currentState: c._ctx.state,
+      sampleRate: c.sampleRate,
+      stateHistory: c.stateHistory,
+    })),
+    mediaPlaysCount: probe.mediaPlays.length,
+    mediaPlays: probe.mediaPlays,
+    resumeCallsCount: probe.resumeCalls.length,
+    resumeCalls: probe.resumeCalls,
+    suspendCallsCount: probe.suspendCalls.length,
+    suspendCalls: probe.suspendCalls,
+    prime1SampleCount: primeSfx.length,
+    realSfxCount: realSfx.length,
+    zeroGainRealSfxCount: zeroGainSfx.length,
+    realSfx: realSfx,
+    oscillatorThumpCount: probe.oscillatorStarts.length,
+    oscillatorStarts: probe.oscillatorStarts,
+    errors: probe.errors,
+    unhandledRejections: probe.unhandledRejections,
+  };
+}
+
+function loadFresh() {
+  setStatus('Reloading fresh iframe...');
+  frame.src = target + (target.includes('?') ? '&' : '?') + 'qa_ts=' + Date.now();
+}
+
+frame.addEventListener('load', () => {
+  installProbeOn(frame.contentWindow);
+  setStatus('READY: Probe hooked before first gesture (' + W + 'x' + H + ')');
+  showJSON(summarizeProbe('fresh_load_before_gesture'));
+});
+
+document.getElementById('btn-reload').onclick = loadFresh;
+
+document.getElementById('btn-probe').onclick = () => {
+  const s = summarizeProbe('audio_probe_snapshot');
+  setStatus('Probe read: realSfx=' + s.realSfxCount + ', thump=' + s.oscillatorThumpCount + ', ctx=' + (s.contexts[0]?.currentState || 'none'));
+  showJSON(s);
+};
+
+document.getElementById('btn-reset-log').onclick = () => {
+  probe.bufferStarts.length = 0;
+  probe.oscillatorStarts.length = 0;
+  probe.resumeCalls.length = 0;
+  probe.suspendCalls.length = 0;
+  probe.mediaPlays.length = 0;
+  setStatus('Cleared event arrays (contexts preserved)');
+  showJSON(summarizeProbe('cleared_log'));
+};
+
+// S2: Browser-side 44-clip PCM AudioBuffer decode verification
+document.getElementById('btn-s2').onclick = () => {
+  const scriptEl = frame.contentDocument.querySelector('script');
+  const txt = scriptEl ? scriptEl.textContent : '';
+  const m = txt.match(/const samples=(\{.*?\});/);
+  if (!m) { showJSON({ ok: false, error: 'samples not found in iframe script' }); return; }
+  const samples = JSON.parse(m[1]);
+  const OffAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  const ctx = new OffAC(1, 1, 29400);
+  const categories = {};
+  let total = 0, decoded = 0, nanCount = 0, silentCount = 0;
+  let minDur = Infinity, maxDur = 0, minPeak = Infinity, maxPeak = 0;
+  const errors = [];
+  for (const [tag, arr] of Object.entries(samples)) {
+    categories[tag] = arr.length;
+    for (let i = 0; i < arr.length; i++) {
+      total++;
+      try {
+        const s = atob(arr[i]);
+        const n = s.length / 2;
+        const buf = ctx.createBuffer(1, n, 29400);
+        const p = buf.getChannelData(0);
+        let peak = 0;
+        for (let j = 0; j < n; j++) {
+          const a = s.charCodeAt(2 * j) + s.charCodeAt(2 * j + 1) * 256;
+          const v = (a > 32767 ? a - 65536 : a) / 32768;
+          if (!Number.isFinite(v)) nanCount++;
+          p[j] = v;
+          if (Math.abs(v) > peak) peak = Math.abs(v);
+        }
+        const durMs = (buf.duration) * 1000;
+        minDur = Math.min(minDur, durMs);
+        maxDur = Math.max(maxDur, durMs);
+        minPeak = Math.min(minPeak, peak);
+        maxPeak = Math.max(maxPeak, peak);
+        if (peak < 0.01) silentCount++;
+        decoded++;
+      } catch (err) {
+        errors.push({ clip: tag + '[' + i + ']', error: String(err) });
+      }
+    }
+  }
+  const res = {
+    suite: 'S2_browser_webaudio_44_clip_decode',
+    ok: total === 44 && decoded === 44 && nanCount === 0 && silentCount === 0 && errors.length === 0,
+    total,
+    decoded,
+    categories,
+    nanCount,
+    silentCount,
+    minDurationMs: Number(minDur.toFixed(2)),
+    maxDurationMs: Number(maxDur.toFixed(2)),
+    minPeak: Number(minPeak.toFixed(4)),
+    maxPeak: Number(maxPeak.toFixed(4)),
+    errors,
+  };
+  setStatus('S2 done: ' + decoded + '/' + total + ' decoded cleanly');
+  showJSON(res);
+};
+
+// Helper to simulate document.hidden + visibilitychange on iframe document
+function setIframeHidden(val) {
+  const doc = frame.contentDocument;
+  Object.defineProperty(doc, 'hidden', { configurable: true, get: () => val });
+  Object.defineProperty(doc, 'visibilityState', { configurable: true, get: () => (val ? 'hidden' : 'visible') });
+  doc.dispatchEvent(new Event('visibilitychange'));
+}
+
+// S4A: Standard BG -> FG simulation
+document.getElementById('btn-4a').onclick = async () => {
+  setStatus('S4A: Simulating hidden=true...');
+  const stateBefore = probe.contexts[0]?._ctx?.state || 'none';
+  setIframeHidden(true);
+  await new Promise((r) => setTimeout(r, 260));
+  const stateWhileHidden = probe.contexts[0]?._ctx?.state || 'none';
+  setStatus('S4A: Simulating hidden=false...');
+  setIframeHidden(false);
+  await new Promise((r) => setTimeout(r, 260));
+  const stateAfterReturn = probe.contexts[0]?._ctx?.state || 'none';
+  const snap = summarizeProbe('S4A_after_bg_fg');
+  snap.s4a = { stateBefore, stateWhileHidden, stateAfterReturn };
+  setStatus('S4A done: ' + stateBefore + ' -> ' + stateWhileHidden + ' -> ' + stateAfterReturn);
+  showJSON(snap);
+};
+
+// S4B: Simulate iOS strict background return where visibilitychange resume is blocked & drag occurs before touchend unlock
+document.getElementById('btn-4b-start').onclick = async () => {
+  setStatus('S4B: Simulating hidden=true...');
+  setIframeHidden(true);
+  await new Promise((r) => setTimeout(r, 240));
+  const stateWhileHidden = probe.contexts[0]?._ctx?.state || 'none';
+  iosBlockMode = 'reject';
+  setIframeHidden(false);
+  await new Promise((r) => setTimeout(r, 200));
+  const stateAfterBlockedReturn = probe.contexts[0]?._ctx?.state || 'none';
+  // Switch to 'hold' mode so dragging before touchend leaves resume pending (like iOS waiting for touchend)
+  iosBlockMode = 'hold';
+  const snap = summarizeProbe('S4B_holding_until_unlock');
+  snap.s4b = { stateWhileHidden, stateAfterBlockedReturn, iosBlockMode };
+  setStatus('S4B armed: ctx=' + stateAfterBlockedReturn + ' (now drag on #toy, then click Unlock iOS Resume)');
+  showJSON(snap);
+};
+
+document.getElementById('btn-4b-unlock').onclick = async () => {
+  iosBlockMode = false;
+  const queuedCount = pendingIosResumes.length;
+  const fns = pendingIosResumes.splice(0, pendingIosResumes.length);
+  await Promise.all(fns.map((fn) => fn().catch(() => {})));
+  if (nativeResumeFn && probe.contexts[0]?._ctx?.state !== 'running') {
+    await nativeResumeFn().catch(() => {});
+  }
+  await new Promise((r) => setTimeout(r, 250));
+  const snap = summarizeProbe('S4B_after_ios_unlock');
+  snap.s4bUnlock = { releasedPendingResumes: queuedCount, finalState: probe.contexts[0]?._ctx?.state || 'none' };
+  setStatus('S4B unlocked: released=' + queuedCount + ', realSfx=' + snap.realSfxCount + ', zeroGain=' + snap.zeroGainRealSfxCount);
+  showJSON(snap);
+};
+
+// S5: rAF frame-time sampler
+function runFrameSampler(durationMs, label) {
+  const win = frame.contentWindow;
+  const doc = frame.contentDocument;
+  const glEl = doc.getElementById('gl');
+  const deltas = [];
+  let last = win.performance.now();
+  const start = last;
+  const memStart = win.performance.memory ? win.performance.memory.usedJSHeapSize : null;
+  setStatus('S5 SAMPLING (' + label + ', ' + durationMs + 'ms)...');
+  function tick(now) {
+    const dt = now - last;
+    if (deltas.length > 0 || dt > 0) deltas.push(dt);
+    last = now;
+    if (now - start < durationMs) {
+      win.requestAnimationFrame(tick);
+    } else {
+      const sorted = deltas.slice().sort((a, b) => a - b);
+      const avg = deltas.reduce((s, x) => s + x, 0) / Math.max(1, deltas.length);
+      const pct = (p) => sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * p))] || 0;
+      const memEnd = win.performance.memory ? win.performance.memory.usedJSHeapSize : null;
+      const res = {
+        suite: label,
+        flavor: doc.getElementById('name')?.textContent || null,
+        hintText: doc.getElementById('text')?.textContent || null,
+        viewport: { w: W, h: H, dpr: win.devicePixelRatio || 1 },
+        glBuffer: glEl ? { width: glEl.width, height: glEl.height } : null,
+        frames: deltas.length,
+        elapsedMs: Math.round(now - start),
+        fps: Number((1000 / Math.max(0.1, avg)).toFixed(1)),
+        avgMs: Number(avg.toFixed(2)),
+        p50Ms: Number(pct(0.5).toFixed(2)),
+        p95Ms: Number(pct(0.95).toFixed(2)),
+        p99Ms: Number(pct(0.99).toFixed(2)),
+        maxMs: Number((sorted[sorted.length - 1] || 0).toFixed(2)),
+        jankOver33ms: deltas.filter((d) => d > 33.4).length,
+        jankOver50ms: deltas.filter((d) => d > 50.0).length,
+        heapDeltaKB: memStart != null && memEnd != null ? Math.round((memEnd - memStart) / 1024) : null,
+        errorsCount: probe.errors.length + probe.unhandledRejections.length,
+      };
+      setStatus('S5 DONE (' + res.flavor + '): fps=' + res.fps + ', p95=' + res.p95Ms + 'ms, max=' + res.maxMs + 'ms, jank>33=' + res.jankOver33ms);
+      showJSON(res);
+    }
+  }
+  win.requestAnimationFrame(tick);
+}
+
+document.getElementById('btn-idle').onclick = () => runFrameSampler(2000, 'S5_idle_2s');
+document.getElementById('btn-perf').onclick = () => runFrameSampler(3500, 'S5_knead_3.5s');
+
+loadFresh();
+</script>
+</body>
+</html>

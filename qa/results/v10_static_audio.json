@@ -1,0 +1,595 @@
+{
+  "timestamp_utc": "2026-12-30T06:00:50.391358+00:00",
+  "target_file": "index.html",
+  "title": "脆皮捏捏 · 全样式爆浆 V10",
+  "audio_integrity": {
+    "ok": true,
+    "total_clips": 44,
+    "expected_clips": 44,
+    "categories": {
+      "tap": 3,
+      "tick": 4,
+      "snap": 5,
+      "tear": 5,
+      "bit": 6,
+      "fold": 5,
+      "snow": 8,
+      "rub": 4,
+      "crush": 4
+    },
+    "samples_sha256": "73eb71a04f80bec3d214cc8eaad817c4a9a947e19c367a5b5631e585576c595d",
+    "raw_json_bytes": 1325576,
+    "decoded_pcm_bytes": 993980,
+    "total_duration_s": 16.904,
+    "min_duration_ms": 122.28,
+    "max_duration_ms": 1054.01,
+    "min_peak": 0.6645,
+    "max_peak": 0.9276,
+    "anomalies": [],
+    "clips": [
+      {
+        "id": "tap[0]",
+        "bytes": 9704,
+        "samples": 4852,
+        "duration_ms": 165.03,
+        "peak": 0.8415,
+        "rms_dbfs": -15.13,
+        "dc_offset": -0.00062,
+        "clipped_samples": 0
+      },
+      {
+        "id": "tap[1]",
+        "bytes": 11172,
+        "samples": 5586,
+        "duration_ms": 190.0,
+        "peak": 0.8415,
+        "rms_dbfs": -17.83,
+        "dc_offset": 1e-05,
+        "clipped_samples": 0
+      },
+      {
+        "id": "tap[2]",
+        "bytes": 11414,
+        "samples": 5707,
+        "duration_ms": 194.12,
+        "peak": 0.8415,
+        "rms_dbfs": -20.23,
+        "dc_offset": -4e-05,
+        "clipped_samples": 0
+      },
+      {
+        "id": "tick[0]",
+        "bytes": 9584,
+        "samples": 4792,
+        "duration_ms": 162.99,
+        "peak": 0.8415,
+        "rms_dbfs": -22.25,
+        "dc_offset": 0.00015,
+        "clipped_samples": 0
+      },
+      {
+        "id": "tick[1]",
+        "bytes": 8056,
+        "samples": 4028,
+        "duration_ms": 137.01,
+        "peak": 0.6645,
+        "rms_dbfs": -21.03,
+        "dc_offset": -1e-05,
+        "clipped_samples": 0
+      },
+      {
+        "id": "tick[2]",
+        "bytes": 9120,
+        "samples": 4560,
+        "duration_ms": 155.1,
+        "peak": 0.8415,
+        "rms_dbfs": -22.55,
+        "dc_offset": 0.00015,
+        "clipped_samples": 0
+      },
+      {
+        "id": "tick[3]",
+        "bytes": 7190,
+        "samples": 3595,
+        "duration_ms": 122.28,
+        "peak": 0.7764,
+        "rms_dbfs": -19.4,
+        "dc_offset": -6e-05,
+        "clipped_samples": 0
+      },
+      {
+        "id": "snap[0]",
+        "bytes": 21802,
+        "samples": 10901,
+        "duration_ms": 370.78,
+        "peak": 0.8415,
+        "rms_dbfs": -17.05,
+        "dc_offset": 3e-05,
+        "clipped_samples": 0
+      },
+      {
+        "id": "snap[1]",
+        "bytes": 18508,
+        "samples": 9254,
+        "duration_ms": 314.76,
+        "peak": 0.8415,
+        "rms_dbfs": -18.12,
+        "dc_offset": 7e-05,
+        "clipped_samples": 0
+      },
+      {
+        "id": "snap[2]",
+        "bytes": 19238,
+        "samples": 9619,
+        "duration_ms": 327.18,
+        "peak": 0.8415,
+        "rms_dbfs": -19.53,
+        "dc_offset": -3e-05,
+        "clipped_samples": 0
+      },
+      {
+        "id": "snap[3]",
+        "bytes": 19824,
+        "samples": 9912,
+        "duration_ms": 337.14,
+        "peak": 0.8415,
+        "rms_dbfs": -19.54,
+        "dc_offset": -0.00014,
+        "clipped_samples": 0
+      },
+      {
+        "id": "snap[4]",
+        "bytes": 20530,
+        "samples": 10265,
+        "duration_ms": 349.15,
+        "peak": 0.8415,
+        "rms_dbfs": -21.61,
+        "dc_offset": -0.0001,
+        "clipped_samples": 0
+      },
+      {
+        "id": "tear[0]",
+        "bytes": 25328,
+        "samples": 12664,
+        "duration_ms": 430.75,
+        "peak": 0.8415,
+        "rms_dbfs": -19.58,
+        "dc_offset": 0.00012,
+        "clipped_samples": 0
+      },
+      {
+        "id": "tear[1]",
+        "bytes": 22046,
+        "samples": 11023,
+        "duration_ms": 374.93,
+        "peak": 0.8415,
+        "rms_dbfs": -19.79,
+        "dc_offset": -8e-05,
+        "clipped_samples": 0
+      },
+      {
+        "id": "tear[2]",
+        "bytes": 23872,
+        "samples": 11936,
+        "duration_ms": 405.99,
+        "peak": 0.8415,
+        "rms_dbfs": -19.84,
+        "dc_offset": -2e-05,
+        "clipped_samples": 0
+      },
+      {
+        "id": "tear[3]",
+        "bytes": 23872,
+        "samples": 11936,
+        "duration_ms": 405.99,
+        "peak": 0.8415,
+        "rms_dbfs": -20.54,
+        "dc_offset": -1e-05,
+        "clipped_samples": 0
+      },
+      {
+        "id": "tear[4]",
+        "bytes": 20886,
+        "samples": 10443,
+        "duration_ms": 355.2,
+        "peak": 0.8415,
+        "rms_dbfs": -20.34,
+        "dc_offset": -0.00014,
+        "clipped_samples": 0
+      },
+      {
+        "id": "bit[0]",
+        "bytes": 8004,
+        "samples": 4002,
+        "duration_ms": 136.12,
+        "peak": 0.8415,
+        "rms_dbfs": -22.7,
+        "dc_offset": -7e-05,
+        "clipped_samples": 0
+      },
+      {
+        "id": "bit[1]",
+        "bytes": 11800,
+        "samples": 5900,
+        "duration_ms": 200.68,
+        "peak": 0.8415,
+        "rms_dbfs": -23.03,
+        "dc_offset": -0.0,
+        "clipped_samples": 0
+      },
+      {
+        "id": "bit[2]",
+        "bytes": 12786,
+        "samples": 6393,
+        "duration_ms": 217.45,
+        "peak": 0.8415,
+        "rms_dbfs": -18.3,
+        "dc_offset": 0.00016,
+        "clipped_samples": 0
+      },
+      {
+        "id": "bit[3]",
+        "bytes": 10740,
+        "samples": 5370,
+        "duration_ms": 182.65,
+        "peak": 0.6956,
+        "rms_dbfs": -21.29,
+        "dc_offset": -2e-05,
+        "clipped_samples": 0
+      },
+      {
+        "id": "bit[4]",
+        "bytes": 13878,
+        "samples": 6939,
+        "duration_ms": 236.02,
+        "peak": 0.8415,
+        "rms_dbfs": -19.91,
+        "dc_offset": -3e-05,
+        "clipped_samples": 0
+      },
+      {
+        "id": "bit[5]",
+        "bytes": 13226,
+        "samples": 6613,
+        "duration_ms": 224.93,
+        "peak": 0.8415,
+        "rms_dbfs": -22.08,
+        "dc_offset": -1e-05,
+        "clipped_samples": 0
+      },
+      {
+        "id": "fold[0]",
+        "bytes": 23246,
+        "samples": 11623,
+        "duration_ms": 395.34,
+        "peak": 0.8415,
+        "rms_dbfs": -17.66,
+        "dc_offset": 0.00012,
+        "clipped_samples": 0
+      },
+      {
+        "id": "fold[1]",
+        "bytes": 21418,
+        "samples": 10709,
+        "duration_ms": 364.25,
+        "peak": 0.8415,
+        "rms_dbfs": -17.84,
+        "dc_offset": 0.00022,
+        "clipped_samples": 0
+      },
+      {
+        "id": "fold[2]",
+        "bytes": 24324,
+        "samples": 12162,
+        "duration_ms": 413.67,
+        "peak": 0.8415,
+        "rms_dbfs": -19.02,
+        "dc_offset": 7e-05,
+        "clipped_samples": 0
+      },
+      {
+        "id": "fold[3]",
+        "bytes": 23386,
+        "samples": 11693,
+        "duration_ms": 397.72,
+        "peak": 0.8415,
+        "rms_dbfs": -21.98,
+        "dc_offset": -0.00011,
+        "clipped_samples": 0
+      },
+      {
+        "id": "fold[4]",
+        "bytes": 20672,
+        "samples": 10336,
+        "duration_ms": 351.56,
+        "peak": 0.8415,
+        "rms_dbfs": -21.13,
+        "dc_offset": -0.00011,
+        "clipped_samples": 0
+      },
+      {
+        "id": "snow[0]",
+        "bytes": 27872,
+        "samples": 13936,
+        "duration_ms": 474.01,
+        "peak": 0.8537,
+        "rms_dbfs": -14.05,
+        "dc_offset": -2e-05,
+        "clipped_samples": 0
+      },
+      {
+        "id": "snow[1]",
+        "bytes": 31048,
+        "samples": 15524,
+        "duration_ms": 528.03,
+        "peak": 0.919,
+        "rms_dbfs": -13.96,
+        "dc_offset": 1e-05,
+        "clipped_samples": 0
+      },
+      {
+        "id": "snow[2]",
+        "bytes": 25578,
+        "samples": 12789,
+        "duration_ms": 435.0,
+        "peak": 0.874,
+        "rms_dbfs": -13.86,
+        "dc_offset": -7e-05,
+        "clipped_samples": 0
+      },
+      {
+        "id": "snow[3]",
+        "bytes": 21288,
+        "samples": 10644,
+        "duration_ms": 362.04,
+        "peak": 0.9276,
+        "rms_dbfs": -14.48,
+        "dc_offset": -0.00015,
+        "clipped_samples": 0
+      },
+      {
+        "id": "snow[4]",
+        "bytes": 27636,
+        "samples": 13818,
+        "duration_ms": 470.0,
+        "peak": 0.8739,
+        "rms_dbfs": -13.76,
+        "dc_offset": -0.00022,
+        "clipped_samples": 0
+      },
+      {
+        "id": "snow[5]",
+        "bytes": 18464,
+        "samples": 9232,
+        "duration_ms": 314.01,
+        "peak": 0.8409,
+        "rms_dbfs": -14.0,
+        "dc_offset": 8e-05,
+        "clipped_samples": 0
+      },
+      {
+        "id": "snow[6]",
+        "bytes": 26460,
+        "samples": 13230,
+        "duration_ms": 450.0,
+        "peak": 0.818,
+        "rms_dbfs": -13.79,
+        "dc_offset": -0.00011,
+        "clipped_samples": 0
+      },
+      {
+        "id": "snow[7]",
+        "bytes": 22344,
+        "samples": 11172,
+        "duration_ms": 380.0,
+        "peak": 0.7705,
+        "rms_dbfs": -13.85,
+        "dc_offset": 0.00026,
+        "clipped_samples": 0
+      },
+      {
+        "id": "rub[0]",
+        "bytes": 61976,
+        "samples": 30988,
+        "duration_ms": 1054.01,
+        "peak": 0.9276,
+        "rms_dbfs": -14.06,
+        "dc_offset": -0.0,
+        "clipped_samples": 0
+      },
+      {
+        "id": "rub[1]",
+        "bytes": 57624,
+        "samples": 28812,
+        "duration_ms": 980.0,
+        "peak": 0.9276,
+        "rms_dbfs": -14.1,
+        "dc_offset": -0.0001,
+        "clipped_samples": 0
+      },
+      {
+        "id": "rub[2]",
+        "bytes": 52216,
+        "samples": 26108,
+        "duration_ms": 888.03,
+        "peak": 0.8573,
+        "rms_dbfs": -13.74,
+        "dc_offset": -8e-05,
+        "clipped_samples": 0
+      },
+      {
+        "id": "rub[3]",
+        "bytes": 56156,
+        "samples": 28078,
+        "duration_ms": 955.03,
+        "peak": 0.8193,
+        "rms_dbfs": -13.69,
+        "dc_offset": 8e-05,
+        "clipped_samples": 0
+      },
+      {
+        "id": "crush[0]",
+        "bytes": 28696,
+        "samples": 14348,
+        "duration_ms": 488.03,
+        "peak": 0.8415,
+        "rms_dbfs": -24.62,
+        "dc_offset": -2e-05,
+        "clipped_samples": 0
+      },
+      {
+        "id": "crush[1]",
+        "bytes": 16852,
+        "samples": 8426,
+        "duration_ms": 286.6,
+        "peak": 0.8415,
+        "rms_dbfs": -23.1,
+        "dc_offset": 7e-05,
+        "clipped_samples": 0
+      },
+      {
+        "id": "crush[2]",
+        "bytes": 29696,
+        "samples": 14848,
+        "duration_ms": 505.03,
+        "peak": 0.8415,
+        "rms_dbfs": -22.33,
+        "dc_offset": -0.0,
+        "clipped_samples": 0
+      },
+      {
+        "id": "crush[3]",
+        "bytes": 24448,
+        "samples": 12224,
+        "duration_ms": 415.78,
+        "peak": 0.8415,
+        "rms_dbfs": -21.6,
+        "dc_offset": -0.0,
+        "clipped_samples": 0
+      }
+    ]
+  },
+  "flavors": {
+    "ok": true,
+    "count": 7,
+    "flavors": [
+      {
+        "index": 0,
+        "kind": "drumstick",
+        "name": "爆浆炸鸡腿"
+      },
+      {
+        "index": 1,
+        "kind": "sweetpotato",
+        "name": "焦糖芝士红薯"
+      },
+      {
+        "index": 2,
+        "kind": "pokebowl",
+        "name": "三文鱼波奇饭"
+      },
+      {
+        "index": 3,
+        "kind": "tomato",
+        "name": "爆浆西红柿"
+      },
+      {
+        "index": 4,
+        "kind": "potato",
+        "name": "流心土豆"
+      },
+      {
+        "index": 5,
+        "kind": "strawberry",
+        "name": "草莓流心"
+      },
+      {
+        "index": 6,
+        "kind": "matcha",
+        "name": "抹茶流心"
+      }
+    ],
+    "has_dots_ui": true,
+    "has_prev_next_ui": true,
+    "curve_custom_kinds": [
+      "drumstick",
+      "sweetpotato",
+      "pokebowl",
+      "tomato",
+      "potato"
+    ],
+    "initFilling_custom_kinds": [
+      "drumstick",
+      "sweetpotato",
+      "pokebowl",
+      "tomato"
+    ]
+  },
+  "audio_lifecycle": {
+    "checks": {
+      "csp_allows_media_data": true,
+      "ios_audio_session_playback": true,
+      "silent_wav_unlock_el": true,
+      "weixin_jsbridge_ready": true,
+      "gesture_unlock_events": [
+        3107
+      ],
+      "visibilitychange_lines": [
+        3121
+      ],
+      "pageshow_listener_lines": [],
+      "audio_statechange_listener_lines": [],
+      "interrupted_state_check_lines": [
+        2631
+      ],
+      "thump_requires_running_lines": [
+        2614,
+        2672,
+        2696,
+        2697
+      ],
+      "play_queues_when_not_running_lines": [
+        2673
+      ],
+      "rub_sound_lines": [
+        2685,
+        2690
+      ]
+    },
+    "static_risk_findings": [
+      "No window 'pageshow' / 'focus' recovery hook (iOS Safari BFCache / WeChat return sometimes fires pageshow without visibilitychange).",
+      "No AudioContext 'statechange' listener to observe iOS 'interrupted' -> 'suspended' transitions cleanly.",
+      "thump() immediately returns when ac.state !== 'running', so the low-frequency impact thump is dropped on the very first press (and first press after background if resume is async).",
+      "rubSound() calls play('rub', 0, ...); when ac.state !== 'running', play() returns null while still queuing ac.resume().then(() => startSample('rub', 0, ...)), potentially spawning untracked 0-gain rub BufferSources until audio unlocks."
+    ]
+  },
+  "perf_static": {
+    "file_bytes": 1472862,
+    "total_lines": 3123,
+    "glsl_loop_count": 18,
+    "glsl_loops": [
+      "for(int i=0;i<7;i++)",
+      "for(int i=0;i<2;i++)",
+      "for(int y=-1;y<=1;y++)",
+      "for(int x=-1;x<=1;x++)",
+      "for(int y=-1;y<=1;y++)",
+      "for(int x=-1;x<=1;x++)",
+      "for(int y=-1;y<=1;y++)",
+      "for(int x=-1;x<=1;x++)",
+      "for(int y=-1;y<=1;y++)",
+      "for(int x=-1;x<=1;x++)",
+      "for(int y=-1;y<=1;y++)",
+      "for(int x=-1;x<=1;x++)",
+      "for(int y=-1;y<=1;y++)",
+      "for(int x=-1;x<=1;x++)",
+      "for(int y=-1;y<=1;y++)",
+      "for(int x=-1;x<=1;x++)",
+      "for(int k=0;k<2;k++)",
+      "for(int k=0;k<2;k++)"
+    ],
+    "render_scale_cap": 390,
+    "fluid_passes_multiplier": 92,
+    "mash_substep_dt": 0.01,
+    "per_frame_texSubImage2D_sites": 3
+  }
+}

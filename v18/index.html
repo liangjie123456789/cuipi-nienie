@@ -516,8 +516,8 @@ vec3 embeddedFlakes(vec2 uv,float densityScale){
    mat2 rot=mat2(cos(ang),sin(ang),-sin(ang),cos(ang));
    vec2 r=rot*d;
    float a=atan(r.y,r.x+1e-5);
-   float jag=1.+.34*sin(3.*a+h.y*6.28)+.20*cos(5.*a+h.z*6.28)+.14*sin(2.*a-h.x*6.28);
-   float sz=(.115+.095*h.x)*(.78+.28*densityScale);
+   float jag=1.+.15*sin(3.*a+h.y*6.28)+.09*cos(5.*a+h.z*6.28)+.10*sin(2.*a-h.x*6.28);
+   float sz=(.105+.085*h.x)*(.78+.24*densityScale);
    float dist=length(r/vec2(sz*1.32,sz*.72))/jag;
    float c=(1.-SS(.72,1.02,dist))*show;
    float pk=(1.-SS(.92,1.48,dist))*show*(1.-c);
@@ -536,7 +536,7 @@ vec3 embeddedFlakes(vec2 uv,float densityScale){
   if(show>.001){
    vec2 d=f2-(nb+.12+.76*h.yz);
    float a=atan(d.y,d.x+1e-5);
-   float jag=1.+.28*sin(3.*a+h.z*6.28);
+   float jag=1.+.14*sin(3.*a+h.z*6.28);
    float dist=length(d/vec2(.14,.10))/jag;
    float c=(1.-SS(.66,1.02,dist))*show*.85;
    if(c>chip){chip=c;tone=h.z;}
@@ -1532,6 +1532,9 @@ void main(){
        flakeCol=ef.z>.84?vec3(.18,.32,.14):mix(vec3(.78,.20,.10),vec3(.92,.34,.18),ef.z);
      }else if(type<4.5){
        flakeCol=mix(vec3(.72,.40,.12),vec3(.92,.62,.20),ef.z);
+     }else if(type>6.5){
+       // Clean ivory-white crushed eggshell flecks inside silky egg-white clay!
+       flakeCol=mix(vec3(.84,.80,.72),vec3(.97,.95,.89),ef.z);
      }else{
        flakeCol=mix(shadeColor,hue,.65);
      }
@@ -3090,13 +3093,13 @@ function drawTool(c,dt){
 // Thick, glossy, appetite-boosting cheese / yolk / jam pull-strands (粗拉丝) across all juicy flavors!
 function spawnStrand(u,v,du,dv,wideBoost=1){
  const k=flavors[index].kind;
- if(k==='potato'||!st.broken)return;
+ if(k==='potato'||!st.broken||st.stage>=2||!visible)return;
  const len=hypot(du,dv);
- if(len<.005&&wideBoost<=1)return;
+ if(len<.008&&wideBoost<=1)return;
  if(!onFood(u,v))return;
  const i=clamp(Math.round(u/UNIT+63.5),0,M-1),j=clamp(Math.round(v/UNIT+63.5),0,M-1);
- const hasFluid=depth[j*M+i]>.028;
- if(index<3&&!hasFluid&&wideBoost<=1)return;
+ const hasFluid=depth[j*M+i]>.085;
+ if(!hasFluid)return;
  const cheesy=(k==='drumstick'||k==='sweetpotato');
  const count=wideBoost>1.2?(cheesy?2:1):1;
  for(let n=0;n<count;n++){
@@ -3127,6 +3130,7 @@ function spawnStrand(u,v,du,dv,wideBoost=1){
 function drawStrands(c,dt){
  const k=flavors[index].kind;
  if(!strands.length||k==='potato')return;
+ if(st.stage>=2||!visible){strands.length=0;return}
  const s=st;
  const pal=k==='drumstick'?['255,206,62,','255,232,126,','168,86,12,']
   :k==='sweetpotato'?['255,134,18,','255,198,66,','156,56,8,']
@@ -3412,7 +3416,7 @@ function calcChips(dt){
  }
  vertexCount=k/8;s.left=alive;s.marked=alive?activated:0;s.exposed=clamp(exposed/PI);
  if(s.stage===1&&s.total>0&&alive===0){
-   s.stage=2;s.readyAt=s.t;s.wave=.74;
+   s.stage=2;s.readyAt=s.t;s.wave=.74;strands.length=0;
    if(gesture){for(const c of contacts.values())c.age=0;bindMash()}
    play('bit',.59,.79,.09);
    updateText('text',hint(s))
@@ -4269,7 +4273,8 @@ function move(id,p){
    // Calm, localized creamy filling push (never splashes like water, and NEVER runs during peeling!).
    const pGain=toolMode==='spoon'?.62:.32;
    pushImpulse(u,v,c.vx*pGain,c.vy*pGain,clamp(.20+dm*2.6,.20,toolMode==='spoon'?.82:.52));
-   if(index!==2&&st.delivered>.02&&dm>.007&&Math.random()<(toolMode==='spoon'?.68:.44))spawnStrand(u,v,du,dv,toolMode==='spoon'?1.55:1);
+   // Only pull glossy strands when explicitly scooping wet filling with the metal spoon (never leave 2D tape trails when hand-kneading clay!).
+   if(toolMode==='spoon'&&st.stage<2&&visible&&index!==2&&dm>.010&&Math.random()<.52)spawnStrand(u,v,du,dv,1.45);
    // Soft-clay ASMR bubble pops when folding/kneading exposed mud!
    if(index!==2&&st.broken&&(st.stage>=2||st.exposed>.34)&&dm>.016&&st.t-lastBubbleAt>.13&&Math.random()<.34){
      lastBubbleAt=st.t;slimePop(clamp(.48+dm*12,.48,1),panX);

@@ -112,16 +112,15 @@ dialog .gold{margin-top:4px;height:52px;font-size:19px}
 #name{cursor:pointer}
 .name-caret{display:inline-block;margin-left:3px;font-size:.54em;opacity:.62;transform:translateY(-1px)}
 
-/* === Visual Inline Thumbnail Strip (6 Airy Floating Big Squishy Icons) === */
-#dots{display:flex;align-items:center;justify-content:safe center;gap:6px;width:min(96vw,440px);padding:4px 8px 5px;overflow-x:auto;overflow-y:visible;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x}
+/* === Visual Inline Thumbnail Strip (6 Clear Clickable Switcher Buttons) === */
+#dots{display:flex;align-items:center;justify-content:safe center;gap:7px;width:min(96vw,440px);padding:3px 8px 5px;overflow-x:auto;overflow-y:visible;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x}
 #dots::-webkit-scrollbar{display:none}
-.dot{position:relative;width:58px;height:50px;padding:2px;border-radius:18px;background:transparent;border:none;box-shadow:none;flex:0 0 auto;overflow:visible;transition:transform .18s,background .18s}
+.dot{position:relative;width:54px;height:46px;padding:3px;border-radius:14px;background:linear-gradient(#fffef7,#faebc4);border:2px solid #713b2058;box-shadow:0 2.5px 0 #713b203a,0 4px 6px #8b4a1a16;flex:0 0 auto;overflow:visible;transition:transform .16s,border-color .16s,background .16s,box-shadow .16s}
 .dot::before{display:none}
-.dot img{width:100%;height:100%;object-fit:contain;pointer-events:none;filter:saturate(1.10) contrast(1.03) drop-shadow(0 3px 4px #6b340e36);transition:transform .18s,filter .18s}
-.dot[aria-current="true"]{background:radial-gradient(circle at 50% 52%,#ffe588cc 0%,#ffe58844 62%,transparent 82%);transform:translateY(-2px) scale(1.12);z-index:1}
-.dot[aria-current="true"] img{filter:saturate(1.16) contrast(1.05) drop-shadow(0 4px 6px #8c410d50)}
-.dot:hover{transform:translateY(-2px) scale(1.06)}
-.dot[aria-current="true"]:hover{transform:translateY(-2px) scale(1.12)}
+.dot img{width:100%;height:100%;object-fit:contain;pointer-events:none;filter:saturate(1.10) contrast(1.03) drop-shadow(0 2px 3px #6b340e34);transition:transform .16s}
+.dot[aria-current="true"]{background:linear-gradient(#fff7c6,#ffd052);border:2.3px solid var(--line);box-shadow:0 3px 0 var(--line),inset 0 1.5px 0 #fffbd0,0 5px 10px #9e521428;transform:translateY(-2px) scale(1.06);z-index:1}
+.dot:hover{border-color:#713b2099;transform:translateY(-2px)}
+.dot[aria-current="true"]:hover{transform:translateY(-2px) scale(1.06)}
 
 /* === Visual Menu Drawer (<dialog id="menu">) — Borderless Object-First 2x3 Showcase === */
 #menu{padding:18px 14px 22px;width:min(94vw,436px);max-height:86dvh;border-radius:30px;text-align:left;background:linear-gradient(180deg,#fffbf0 0%,#fff4d8 100%);border:2.5px solid #8a502c44;box-shadow:0 18px 54px #5c2a0c44}
@@ -140,7 +139,7 @@ dialog .gold{margin-top:4px;height:52px;font-size:19px}
 .mcard[aria-current="true"] .mname{background:linear-gradient(#ffe47a,#ffca42);color:#58280e;box-shadow:0 2px 6px #b565162e}
 .mnow{display:none}
 
-@media (max-width:600px){.menu-pill{height:42px;padding:0 10px 0 9px;font-size:13.5px;gap:5px}.menu-pill svg{width:15px;height:15px}.dot{width:54px;height:47px}#dots{gap:4px;padding:3px 6px 4px}.mthumb{height:112px}.mname{font-size:14.5px}}
+@media (max-width:600px){.menu-pill{height:42px;padding:0 10px 0 9px;font-size:13.5px;gap:5px}.menu-pill svg{width:15px;height:15px}.dot{width:51px;height:44px;border-radius:13px}#dots{gap:6px;padding:3px 6px 4px}.mthumb{height:112px}.mname{font-size:14.5px}}
 @media (max-width:365px){.menu-pill{padding:0 8px;font-size:12.5px}.dot{width:48px;height:42px}.mthumb{height:98px}}
 @media(max-height:580px){.menu-pill{height:36px;font-size:12.5px;padding:0 9px}.dot{width:42px;height:36px}}
 </style></head><body>
@@ -3919,7 +3918,7 @@ const flavors=[
  {kind:'tomato',name:'爆浆西红柿',dot:'#d94326',hue:[.855,.262,.138],shadeColor:[.615,.142,.075],shadowColor:[.375,.068,.038],middle:[.96,.27,.135],cream:[.98,.29,.085],pale:[.97,.76,.65],pitch:1.06,crust:'#d94326',dark:'#9b2412',crumb:'#f48a6e',ratio:.965,sxBase:1.355,syBase:1.355,cap:3.15,flowRate:1.42,viscosity:1.34,burstBoost:1.35},
  {kind:'potato',name:'流心土豆',dot:'#de9126',hue:[.952,.647,.204],shadeColor:[.708,.377,.088],shadowColor:[.462,.199,.027],middle:[1.045,.825,.288],cream:[1.08,.826,.042],pale:[1.,.947,.626],pitch:1,crust:'#de9126',dark:'#ab5914',crumb:'#ffdf89',ratio:.796,sxBase:1.404,syBase:1.373,cap:3.32,flowRate:1.13,viscosity:.96,burstBoost:1.23,
   filling:{tap:.029,press:.094,pinch:.182,opening:.10,crest:.232,width:.107,down:.2,drag:1.06}},
- {kind:'strawberry',name:'草莓流心',dot:'#f2555a',hue:[1.018,.356,.341],shadeColor:[.786,.083,.138],shadowColor:[.581,.022,.095],middle:[1.02,.76,.78],cream:[.96,.15,.24],pale:[1.,.955,.89],pitch:1.15,crust:'#f55e65',dark:'#cc3b48',crumb:'#fff0e2',ratio:1.209,sxBase:1.26,syBase:1.26,cap:3.42,flowRate:1.31,viscosity:1.23,burstBoost:1.29},
+ {kind:'strawberry',name:'草莓流心',dot:'#f2555a',hue:[1.018,.356,.341],shadeColor:[.786,.083,.138],shadowColor:[.581,.022,.095],middle:[1.02,.76,.78],cream:[.96,.15,.24],pale:[1.,.955,.89],pitch:1.15,crust:'#f55e65',dark:'#cc3b48',crumb:'#fff0e2',ratio:1.209,sxBase:1.08,syBase:1.08,cap:3.42,flowRate:1.31,viscosity:1.23,burstBoost:1.29},
  {kind:'matcha',name:'抹茶流心',dot:'#8fb23b',hue:[.727,.824,.30],shadeColor:[.335,.471,.083],shadowColor:[.261,.32,.045],middle:[.90,.96,.60],cream:[.40,.68,.14],pale:[1.,.985,.88],pitch:.87,crust:'#89ab3c',dark:'#5c7a24',crumb:'#f8f2d4',ratio:1.008,sxBase:1.36,syBase:1.36,cap:3.46,flowRate:1.23,viscosity:.90,burstBoost:1.30},
  {kind:'gooseegg',name:'爆浆大鹅蛋',dot:'#ff8b17',hue:[.97,.925,.845],shadeColor:[.72,.59,.48],shadowColor:[.64,.205,.014],middle:[1.026,1.002,.955],cream:[1.12,.48,.009],pale:[1.,.996,.954],pitch:1.15,crust:'#f2e7d3',dark:'#bd9e7e',crumb:'#fffef5',ratio:0.712,sxBase:1.68,syBase:1.68,cap:5.12,flowRate:1.56,viscosity:1.38,burstBoost:1.61,
   filling:{tap:.042,press:.134,pinch:.304,opening:.084,crest:.392,width:.145,down:.265,drag:1.36}}
@@ -4419,7 +4418,7 @@ function advance(dt){
  s.sx=f.sxBase*clamp(1+hold*force+ext-pliable*s.soft*.088-squeeze*.046,.74,1.36);
  s.sy=f.syBase*f.ratio*clamp(1-hold*force*.95-ext*.34+.028*abs(s.dy)*clayGive-pliable*s.soft*.062+squeeze*.034,.7,1.30);
  s.tx=s.dx*(.018+.038*clayGive)-hold*s.flow*.006;
- s.ty=(shortStage?(index===3||index===5||index===6?.065:0):0)+(index===2||index===7?.019:index===1?-.015:index===0?-.069:0)+s.dy*(.018+.038*clayGive)+hold*(.004+.007*clayGive);
+ s.ty=(shortStage?(index===3||index===5||index===6?.065:0):0)+(index===5?.055:index===6?.022:index===2||index===7?.019:index===1?-.015:index===0?-.069:0)+s.dy*(.018+.038*clayGive)+hold*(.004+.007*clayGive);
  const lean=restingAngle()*(1-step(.08,.85,s.fold));
  s.turn=smooth(s.turn,lean+(g?g.y*g.dx*.049:0)+s.dy*.048+s.shear*.18,14);
  // Leave a little space at both screen edges when dragging a large, long food.

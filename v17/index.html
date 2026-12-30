@@ -9,15 +9,15 @@
 <style>
 :root{--ink:#63351d;--butter:#fff9e8;--line:#713b20;--font:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;color:var(--ink);font-family:var(--font);background:#ffeec8;touch-action:none;overscroll-behavior:none}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;overflow:clip;color:var(--ink);font-family:var(--font);background:#ffeec8;touch-action:none;overscroll-behavior:none}
 button{color:inherit;font:inherit;cursor:pointer;border:none;background:none;padding:0;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;transition:transform .16s,filter .16s;outline-offset:6px;touch-action:manipulation}
-button:hover{transform:translateY(-2px);filter:brightness(1.035)}
+@media (hover:hover) and (pointer:fine){button:hover{transform:translateY(-2px);filter:brightness(1.035)}}
 button:active{transform:translateY(3px) scale(.94);transition:none}
 button:focus-visible{outline:3px solid #b15f22}
 svg{display:block;overflow:visible}
 .ico{width:54%;height:54%;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 #cloth{position:fixed;inset:0;width:100%;height:100%}
-#app{position:relative;width:100%;height:100%;height:100dvh;max-height:100%;isolation:isolate;overflow:hidden}
+#app{position:relative;width:100%;height:100%;height:100dvh;max-height:100%;isolation:isolate;overflow:hidden;overflow:clip}
 header{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;z-index:5;padding:max(env(safe-area-inset-top),clamp(18px,3.6vh,42px)) clamp(18px,3.5vw,64px) 0;pointer-events:none}
 header>*{pointer-events:auto}
 .logo{display:flex;align-items:center;gap:.16em;transform:rotate(-4deg);font-size:clamp(23px,min(3.2vw,4.4vh),40px);filter:drop-shadow(0 .07em 0 #e0a46099) drop-shadow(0 .1em .09em #a559211d)}
@@ -113,14 +113,12 @@ dialog .gold{margin-top:4px;height:52px;font-size:19px}
 .name-caret{display:inline-block;margin-left:3px;font-size:.54em;opacity:.62;transform:translateY(-1px)}
 
 /* === Visual Inline Thumbnail Strip (6 Clear Clickable Switcher Buttons) === */
-#dots{display:flex;align-items:center;justify-content:safe center;gap:7px;width:min(96vw,440px);padding:3px 8px 5px;overflow-x:auto;overflow-y:visible;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x}
-#dots::-webkit-scrollbar{display:none}
-.dot{position:relative;width:54px;height:46px;padding:3px;border-radius:14px;background:linear-gradient(#fffef7,#faebc4);border:2px solid #713b2058;box-shadow:0 2.5px 0 #713b203a,0 4px 6px #8b4a1a16;flex:0 0 auto;overflow:visible;transition:transform .16s,border-color .16s,background .16s,box-shadow .16s}
+#dots{display:flex;align-items:center;justify-content:center;gap:clamp(5px,1.5vw,8px);width:min(94vw,416px);padding:5px 4px 6px;overflow:visible}
+.dot{position:relative;flex:1 1 0;max-width:56px;min-width:0;height:clamp(40px,11.2vw,48px);padding:3px;border-radius:14px;background:linear-gradient(#fffef7,#faebc4);border:2px solid #713b2058;box-shadow:0 2.5px 0 #713b203a,0 4px 6px #8b4a1a16;overflow:visible;transition:transform .16s,border-color .16s,background .16s,box-shadow .16s}
 .dot::before{display:none}
 .dot img{width:100%;height:100%;object-fit:contain;transform:scale(var(--ds,1));pointer-events:none;filter:saturate(1.10) contrast(1.03) drop-shadow(0 2px 3px #6b340e34);transition:transform .16s}
 .dot[aria-current="true"]{background:linear-gradient(#fff7c6,#ffd052);border:2.3px solid var(--line);box-shadow:0 3px 0 var(--line),inset 0 1.5px 0 #fffbd0,0 5px 10px #9e521428;transform:translateY(-2px) scale(1.06);z-index:1}
-.dot:hover{border-color:#713b2099;transform:translateY(-2px)}
-.dot[aria-current="true"]:hover{transform:translateY(-2px) scale(1.06)}
+@media (hover:hover) and (pointer:fine){.dot:hover{border-color:#713b2099;transform:translateY(-2px)}.dot[aria-current="true"]:hover{transform:translateY(-2px) scale(1.06)}}
 
 /* === Visual Menu Drawer (<dialog id="menu">) — Borderless Object-First 2x3 Showcase === */
 #menu{padding:18px 14px 22px;width:min(94vw,436px);max-height:86dvh;border-radius:30px;text-align:left;background:linear-gradient(180deg,#fffbf0 0%,#fff4d8 100%);border:2.5px solid #8a502c44;box-shadow:0 18px 54px #5c2a0c44}
@@ -139,9 +137,9 @@ dialog .gold{margin-top:4px;height:52px;font-size:19px}
 .mcard[aria-current="true"] .mname{background:linear-gradient(#ffe47a,#ffca42);color:#58280e;box-shadow:0 2px 6px #b565162e}
 .mnow{display:none}
 
-@media (max-width:600px){.menu-pill{height:42px;padding:0 10px 0 9px;font-size:13.5px;gap:5px}.menu-pill svg{width:15px;height:15px}.dot{width:51px;height:44px;border-radius:13px}#dots{gap:6px;padding:3px 6px 4px}.mthumb{height:112px}.mname{font-size:14.5px}}
-@media (max-width:365px){.menu-pill{padding:0 8px;font-size:12.5px}.dot{width:48px;height:42px}.mthumb{height:98px}}
-@media(max-height:580px){.menu-pill{height:36px;font-size:12.5px;padding:0 9px}.dot{width:42px;height:36px}}
+@media (max-width:600px){header{padding-left:14px;padding-right:14px;gap:8px}.logo{font-size:clamp(19px,5.3vw,24px);flex-shrink:0}.tools{gap:clamp(6px,2vw,10px);flex-shrink:0}.round{width:clamp(36px,9.8vw,42px)}.menu-pill{height:clamp(36px,9.8vw,42px);padding:0 clamp(8px,2.4vw,11px);font-size:clamp(12.5px,3.4vw,13.5px);gap:4px}.menu-pill svg{width:14px;height:14px}.menu-badge{min-width:17px;height:17px;font-size:11px}.dot{border-radius:13px}#dots{padding:5px 4px 6px}.mthumb{height:112px}.mname{font-size:14.5px}}
+@media (max-width:365px){.menu-pill{padding:0 8px;font-size:12px}.mthumb{height:98px}}
+@media(max-height:580px){.menu-pill{height:34px;font-size:12px;padding:0 8px}.dot{height:36px;max-width:44px}}
 </style></head><body>
 <div id="splash" role="status" aria-live="polite" aria-label="正在加载脆皮捏捏">
 <div class="sp-stage" aria-hidden="true">
@@ -1114,11 +1112,11 @@ float thickness(vec3 d){return d.b*.56+d.g*.26+.20*d.r;}
 void syrupSurface(vec2 p,bool upper){
  if(layer<5.5){
    vec3 md=deform(p);
-   p-=md.xy*(.68-.16*MIXED)*(1.-SS(.78,1.12,length(p)));
+   p-=md.xy*(.92-.10*MIXED)*(1.-SS(.84,1.15,length(p)));
    if(type<1.5||type>6.5){
      vec2 crinkle=texture2D(tex,p*.39+vec2(.17,-.35)).rr-.5;
      crinkle.y=texture2D(tex,p.yx*.44+vec2(.72,.07)).r-.5;
-     p+=crinkle*(type>6.5?.027:type<.5?.054:.073);
+     p+=crinkle*(type>6.5?.024:type<.5?.042:.044);
    }
  }
  vec3 d=liquid(p);
@@ -1145,15 +1143,15 @@ void syrupSurface(vec2 p,bool upper){
  wave+=.34*vec2(sin(11.5*p.y+7.8*p.x),cos(8.2*p.x-13.6*p.y));
  bool isTom=(type>2.5&&type<3.5);
  bool isPoke=(type>1.5&&type<2.5);
- vec2 ripple=(layer>5.5?.012:(isTom?.072:.054))*WIGGLE*vec2(sin(TIME*(isTom?11.:8.5)-p.y*12.+p.x*5.),cos(TIME*(isTom?9.5:7.5)+10.*p.y-4.*p.x));
+ vec2 ripple=(layer>5.5?.006:(isTom?.018:.007))*WIGGLE*vec2(sin(TIME*3.6-p.y*7.+p.x*3.),cos(TIME*3.1+6.*p.y-2.5*p.x));
  vec2 tilt=vec2(.22*(p.x-TILT*.16),.19*p.y-.045);
  if(layer>5.5)tilt=vec2(.11*p.x,.22*(p.y-.08));
- vec2 tang=slope*(.42+.62*single+.68*edge)+tilt+wave*.042+ripple;
+ vec2 tang=slope*(.42+.62*single+.68*edge)+tilt+wave*.032+ripple;
  tang+=pr.xy*.48*single;
  if(type<1.5){
    vec2 skin=vec2(foam.r,pores.r)-.5;
-   vec2 melt=vec2(sin(28.*p.x+8.*p.y+2.7*density),sin(32.*p.y-6.*p.x+3.5*density));
-   tang+=single*(skin*(type<.5?.19:.34)+melt*(type<.5?.047:.078));
+   vec2 melt=vec2(sin(22.*p.x+6.*p.y+2.2*density),sin(24.*p.y-5.*p.x+2.6*density));
+   tang+=single*(skin*(type<.5?.14:.14)+melt*(type<.5?.028:.030));
  }
  vec3 N=normalize(vec3(tang,1.));
  float lgt=dot(N,light);
@@ -1260,7 +1258,7 @@ void syrupSurface(vec2 p,bool upper){
  float shine=pow(sat(dot(N,halfL)),isTom||isPoke?86.:74.);
  float pinpoint=pow(sat(dot(N,normalize(vec3(-.31,-.48,.82)))),isTom||isPoke?175.:150.);
  float windowLight=exp(-52.*sq(ref.x+.41)-10.*sq(ref.y+.09))*SS(.24,.62,ref.z);
- float glossK=type>6.5?1.08:isTom?1.:(isPoke?1.04:(type<.5?.80:(type<1.5?.97:(type>5.5?.61:.82))));
+ float glossK=type>6.5?1.02:isTom?.96:(isPoke?1.00:(type<.5?.70:(type<1.5?.58:(type>5.5?.56:.72))));
  float gleam=sat(led*(.88*glossK)+square*(.52*glossK)+fillLight*(.48*glossK)+shine*(.85*glossK)+pinpoint*(.95*glossK)+(.38*glossK)*fres+windowLight*(.56*glossK));
  col=mix(col,vec3(1.,.99,.96),gleam);
  col+=mix(rich,vec3(1.,.85,.65),.35)*.22*sat(-ref.x)*edge;
@@ -1271,7 +1269,7 @@ void syrupSurface(vec2 p,bool upper){
  }else if(type>6.5){
    aa*=mix(.51,.984,SS(.108,.32,density+.18*gleam));
  }else if(type>.5&&type<1.5){
-   aa*=.69+.31*SS(.09,.40,density+.15*gleam);
+   aa*=.90+.10*SS(.08,.34,density);
  }else if(isPoke){
    float trans=mix(.74,.97,sat(bulk*.75+edge*.25+gleam*.4));
    // Taller pieces show through shallow yolk, under the opaque shell.
@@ -1291,8 +1289,8 @@ void syrupSurface(vec2 p,bool upper){
    aa*=1.-SS(.14,.36,contact)*SS(1.01,1.14,length(p));
  }
  if(upper&&aa<.001)discard;
- if(isTom||isPoke||type>6.5||(type>.5&&type<1.5)){
-   float specBoost=gleam*(isTom?.34:.22)*SS(.06,.14,density)*mask;
+ if(isTom||isPoke||type>6.5){
+   float specBoost=gleam*(isTom?.30:.20)*SS(.06,.14,density)*mask;
    gl_FragColor=vec4(col*aa+vec3(1.,.98,.96)*specBoost,clamp(aa+specBoost*.85,0.,1.));
  }else{
    gl_FragColor=vec4(col*aa,aa);
@@ -1339,10 +1337,9 @@ void main(){
  float early=1.-SS(.29,.9,MIXED);
  if(!shell&&BROKEN>.5){
  def=deform(p);
- mat-=def.xy*(1.52-.56*MIXED);
+ mat-=def.xy*1.0;
  mat.x-=.46*GAP*sin(q.x*2.);
  mat.x*=.94+.08*abs(q.x);
- mat-=knead.xy*(.24+.14*MIXED)*exp(-lensq(p-touch1.xy)*1.89);
  mat.y+=.07*GAP*sin(q.x*7.73+fracture.w)+.034*cos(q.x*5.+q.y*7.);
  mat.y+=sin(q.x*7.+q.y*13.)*.009+cos(q.x*18.-q.y*6.)*.011;
  }
@@ -1358,20 +1355,19 @@ void main(){
    e.x+=.024*cos(8.*q.y+q.x*4.)*messy;
    e.x+=MIXED*(.034*sin(6.*q.y+2.2*q.x)+.038*cos(3.5*q.y+3.6*q.x));
    e.y+=MIXED*(.027*sin(8.*q.x+1.)+.041*cos(4.8*q.x-2.*q.y)-.018*sin(4.*q.y));
-   e.xy-=MIXED*knead.xy*.48*exp(-lensq(q-touch1.xy)*2.85);
    // Tight outer rim guard on all non-circular shapes so inner mud never peeks past the crispy shell!
    float tightRim=type<3.5?.88:.66;
    float rimGuard=1.-tightRim*SS(type<3.5?.48:.60,type<3.5?.90:.97,length(q))*early;
-   e-=def.xy*(.58*early*rimGuard+.18*MIXED);
+   e-=def.xy*(.78*early*rimGuard+.18*MIXED);
    float irregular=((n.r-.5)*.080+(grain.g-.5)*.048+(grain.a-.5)*.015)*messy;
    radius+=irregular-(type<3.5?.050:.028)*messy+.009*MIXED*(n.r-.5);
    float sd=radius-length(e);
    float edge=mix(sd,clamp((body.r-.176)*.84,-.16,.36)+.009*(grain.g-.5),MIXED);
    if(BROKEN>.5&&knead.w>=0.&&length(q)>.62){
      // Trace the moving contour back to its location in the photograph.
-     vec2 refPos=p-knead.w*vec2(.68*def.x,.68*def.y-.16*def.z);
+     vec2 refPos=p-knead.w*vec2(.82*def.x,.82*def.y-.16*def.z);
      vec3 moved=deform(refPos);
-     vec2 base=p-knead.w*vec2(.68*moved.x,.68*moved.y-.16*moved.z);
+     vec2 base=p-knead.w*vec2(.82*moved.x,.82*moved.y-.16*moved.z);
      if(textured&&edible(base).a<.45)discard;
      float border=1.-length(unbend(base));
      edge=clamp(edge,border-.043,border-.006);
@@ -1997,26 +1993,26 @@ function prepareSlope(){
    // Gentle viscous gravity on the crown so kneading direction dominates;
    // radial downhill slope only kicks in along the curved outer shoulder.
    const rim=step(.58,1.04,r);
-   let fx=.07*u+.34*s.turn+.040*sin(6.4*v+s.seed)+u*.26*rim;
-   let fy=.065+.085*v+.040*sin(6.1*u+s.seed)+(v*.22+.17)*rim;
-   if(fill)fy+=fill.down*(.52+.48*step(.04,.56,s.t-s.lastFlow))+.17*rim;
+   let fx=.04*u+.18*s.turn+.024*sin(6.4*v+s.seed)+u*.18*rim;
+   let fy=.035+.048*v+.024*sin(6.1*u+s.seed)+(v*.15+.11)*rim;
+   if(fill)fy+=fill.down*.52*(.52+.48*step(.04,.56,s.t-s.lastFlow))+.11*rim;
    let p=0;
    for(let n=0;n<2;n++){
     const a=press[n],dx=u-a.x,dy=v-a.y,d2=dx*dx+dy*dy;
     if(a.z>.04&&d2<.24){
       const w=max(0,1-4.8*d2);
       p+=a.z*w*w;
-      const push=a.z*w*.68/(sqrt(d2)+.12);
+      const push=a.z*w*.44/(sqrt(d2)+.12);
       fx+=dx*push;fy+=dy*push
     }
    }
-   // Strong directional advection along user's kneading / dragging direction.
+   // Local creamy advection directly under finger (never sloshing the whole surface like water).
    for(const imp of impulses){
      const dx=u-imp.x,dy=v-imp.y,d2=dx*dx+dy*dy;
-     if(d2>.48)continue;
-     const w=exp(-d2*3.6)*imp.strength;
-     fx+=imp.vx*w*(fill?.drag??1.38);
-     fy+=imp.vy*w*(fill?.drag??1.38);
+     if(d2>.24)continue;
+     const w=exp(-d2*8.6)*imp.strength;
+     fx+=imp.vx*w*(fill?.drag??1.15);
+     fy+=imp.vy*w*(fill?.drag??1.15);
    }
    // Bilateral squeeze: gently gather flanks toward middle without pinching the central dome skinny,
    // then bloom plumply outward from the middle!
@@ -2063,10 +2059,12 @@ function transfer(a,b,force,h,liq=1){
  const z=slope+force*(m+n)*.56;
  const src=z>0?m:n;
  if(src<.00001)return;
- // Completely isotropic viscous transfer; tomato liquid flows livelier & juicier than thick custard.
- const mobile=clamp((src-.014/liq)*2.25*liq,.04*liq,1);
- const drift=(force*z>0)?.122*liq*abs(force)*src:0;
- const f=min(src*.238,max(0,abs(z)-min(.015/liq,src*.06))*(.152*liq*mobile)+drift)*h;
+ // Thick creamy custard transfer for yam/potato/matcha/strawberry; livelier juicy burst for tomato & egg yolk.
+ const thick=index===3?.90:index===7?.78:.56;
+ const effLiq=liq*thick;
+ const mobile=clamp((src-.016/effLiq)*2.15*effLiq,.03*effLiq,1);
+ const drift=(force*z>0)?.095*effLiq*abs(force)*src:0;
+ const f=min(src*.21,max(0,abs(z)-min(.018/effLiq,src*.07))*(.142*effLiq*mobile)+drift)*h;
  const flow=z>0?f:-f;
  delta[a]-=flow;delta[b]+=flow
 }
@@ -2490,27 +2488,34 @@ function stepMash(dt){
  if(!st.broken||dt<=0)return;
  const sticky=index===2,firm=firmness[index],s=st;
  const loose=step(.05,.65,s.fold),exposed=step(.04,.75,s.exposed);
- const amount=.14*exposed+.86*loose;
+ const amount=s.stage>=2?.38+.62*loose:.16*exposed;
  const n=Math.ceil(dt/.009),h=dt/n;
  const activeContacts=[];
+ let anyPeel=false;
  for(const [id,p] of held){
-   const c=contacts.get(id),[x,y]=mapPoint(p.x,p.y);
+   const c=contacts.get(id);
+   if(c?.peel){anyPeel=true;continue}
+   const [x,y]=mapPoint(p.x,p.y);
    activeContacts.push({id,x:clamp(x,-1.32,1.32),y:clamp(y,-1.08,1.18),vx:c?.vx||0,vy:c?.vy||0})
  }
- for(const g of grips){
-   const pt=activeContacts.find(c=>c.id===g.id);
-   if(!pt)continue;
-   const x=pt.x-g.x,y=pt.y-g.y,d=hypot(x,y);
-   const reach=.48+.42*amount;
-   const carry=(.72+.30*amount)/sqrt(1+(d/reach)**2);
-   g.dx=x*carry;g.dy=y*carry;
-   g.progress=clamp(d/.44)
+ if(s.stage>=2){
+   for(const g of grips){
+     const pt=activeContacts.find(c=>c.id===g.id);
+     if(!pt)continue;
+     const x=pt.x-g.x,y=pt.y-g.y,d=hypot(x,y);
+     const reach=.48+.42*amount;
+     const carry=(.72+.30*amount)/sqrt(1+(d/reach)**2);
+     g.dx=x*carry;g.dy=y*carry;
+     g.progress=clamp(d/.44)
+   }
  }
  for(let j=0;j<n;j++){
   for(let a of mash){
    a.ox=a.x;a.oy=a.y;
-   // Heavy overdamped plastic butter-clay: holds its sculpted rest position (a.rx, a.ry) with ZERO jelly bounce!
-   const k=(118-32*amount)*firm;
+   const bi=clamp(Math.round(a.bx/UNIT+63.5),0,M-1),bj=clamp(Math.round(a.by/UNIT+63.5),0,M-1);
+   const shelled=s.stage<2&&bed[bj*M+bi]>.1;
+   // Nodes still covered by hard crispy shell stay braced; exposed clay is heavy plastic dough with ZERO rebound!
+   const k=(shelled?210:(118-32*amount))*firm;
    const drag=38+8*firm;
    a.ax=(a.rx-a.x)*k-drag*a.vx;
    a.ay=(a.ry-a.y)*k-drag*a.vy;
@@ -2519,37 +2524,36 @@ function stepMash(dt){
      const x=a.x-f.x,y=a.y-f.y,d=x*x+y*y;
      if(d>.64)continue;
      const pad=exp(-d*5.6),dip=exp(-d*18.0);
-     z+=f.z*(.24*pad-.62*dip);
-     // While shell is mostly gone, finger shoves dense clay outward/inward into sculpted walls
-     const shove=(42+46*amount)*f.z*dip;
-     a.ax+=x*shove;a.ay+=y*shove
+     z+=f.z*(.24*pad-.62*dip)*(anyPeel?.22:shelled?.28:1);
+     if(!anyPeel){
+       const shove=(shelled?4:(s.stage<2?22:42+46*amount))*f.z*dip;
+       a.ax+=x*shove;a.ay+=y*shove
+     }
    }
-   if(s.squeezePower>.02){
+   if(s.squeezePower>.02&&!anyPeel){
      const dx=a.x-s.squeezeX,dy=a.y-s.squeezeY;
      const along=dx*s.squeezeAxisX+dy*s.squeezeAxisY;
      const flank=exp(-(dx*dx+dy*dy)*3.1)*s.squeezePower;
-     z+=.34*flank*exp(-along*along*4.8);
-     a.ax-=along*flank*96*s.squeezeAxisX;
-     a.ay-=along*flank*96*s.squeezeAxisY
+     const sc=shelled?.15:1;
+     z+=.34*flank*exp(-along*along*4.8)*sc;
+     a.ax-=along*flank*96*s.squeezeAxisX*sc;
+     a.ay-=along*flank*96*s.squeezeAxisY*sc
    }
    for(const ac of activeContacts){
      const x=a.x-ac.x,y=a.y-ac.y,d=x*x+y*y;
      if(d>.64)continue;
      const w=exp(-d*6.8);
-     // Push clay smoothly along exact finger trajectory & pile up a thick ridge ahead of the thumb!
-     const pushGain=(18+28*amount);
+     const pushGain=shelled?1.6:(s.stage<2?14:18+28*amount);
      a.ax+=ac.vx*w*pushGain;a.ay+=ac.vy*w*pushGain;
-     z+=clamp((x*ac.vx+y*ac.vy)*.74,-.10,.36)*w
+     z+=clamp((x*ac.vx+y*ac.vy)*.74,-.10,.36)*w*(shelled?.18:1)
    }
-   // True plastic height memory: imprints fast while kneading, holds shape almost permanently when released!
    const target=clamp(z,-.38,.30);
-   const imprinting=held.size&&abs(target)>.012;
-   const plasticWeight=clamp(.32+.68*amount);
+   const imprinting=activeContacts.length&&abs(target)>.012;
+   const plasticWeight=shelled?.22:clamp(.48+.52*amount);
    if(imprinting){
      a.memory=mix(a.memory,clamp(a.memory*.48+target*plasticWeight*1.12,-.42,.34),1-exp(-h*7.8));
    }else{
-     // Ultra-slow relaxation (0.012/s) -> sculpted grooves & ridges stay put, NO bounce-back!
-     a.memory*=exp(-h*(amount>.3?.012:.45));
+     a.memory*=exp(-h*(shelled?.55:s.stage>=2?.012:.024));
    }
    const load=clamp(a.memory+target*.55,-.44,.34);
    const stiff=imprinting?420:145;
@@ -2564,12 +2568,14 @@ function stepMash(dt){
    a.ax+=x*k;a.ay+=y*k;b.ax-=x*k;b.ay-=y*k
   }
   separate();
-  for(const g of grips){
-   if(!held.has(g.id))continue;
-   for(let i=0;i<mash.length;i++){
-    const a=mash[i],b=g.points[i],w=b.w*(95+amount*235);
-    a.ax+=(b.x+g.dx-a.x)*w;
-    a.ay+=(b.y+g.dy-a.y)*w
+  if(s.stage>=2){
+   for(const g of grips){
+    if(!held.has(g.id))continue;
+    for(let i=0;i<mash.length;i++){
+     const a=mash[i],b=g.points[i],w=b.w*(95+amount*235);
+     a.ax+=(b.x+g.dx-a.x)*w;
+     a.ay+=(b.y+g.dy-a.y)*w
+    }
    }
   }
   for(let a of mash){
@@ -2579,16 +2585,18 @@ function stepMash(dt){
   }
   confineLinks(amount);
   for(let a of mash){
+   const bi=clamp(Math.round(a.bx/UNIT+63.5),0,M-1),bj=clamp(Math.round(a.by/UNIT+63.5),0,M-1);
+   const shelled=s.stage<2&&bed[bj*M+bi]>.1;
    const dx=a.x-a.bx,dy=a.y-a.by,d=hypot(dx,dy);
    const rim=step(.52,.95,hypot(a.bx,a.by));
-   const limit=(.18+.44*amount)*(1-rim*(.38-.12*amount));
+   const limit=shelled?.035:(s.stage<2?.22*(1-rim*.45):(.18+.44*amount)*(1-rim*(.38-.12*amount)));
    if(d>limit){a.x=a.bx+dx*limit/d;a.y=a.by+dy*limit/d}
    const pr=hypot(a.x/1.08,a.y/1.04);
    if(pr>1){a.x/=pr;a.y/=pr}
    a.vx=(a.x-a.ox)/h;a.vy=(a.y-a.oy)/h;
-   // TRUE PLASTIC REST POSITION: permanently follows finger trajectory with near-zero rebound!
-   const creep=held.size?(2.2+5.4*amount):.35;
-   const recovery=amount>.32?.005:(held.size?.28:.55)*(1-amount);
+   // Shelled nodes stay braced; exposed clay plastically holds its sculpted shape with ZERO rubber-band snap-back!
+   const creep=shelled?.25:(activeContacts.length?(s.stage>=2?2.2+5.4*amount:3.2):.30);
+   const recovery=shelled?.95:(s.stage>=2?.005:.012);
    a.rx+=((a.x-a.rx)*creep+(a.bx-a.rx)*recovery)*h;
    a.ry+=((a.y-a.ry)*creep+(a.by-a.ry)*recovery)*h
   }
@@ -3286,7 +3294,7 @@ function pullCrust(c,u,v,du,dv,dm){
  if(dm<.0001)return;
  const spacing=index===7?.151:.165;
  st.speed=clamp(st.speed+min(.24,dm)*6);
- st.wave=clamp(st.wave+dm*.85);
+ st.wave=clamp(st.wave+dm*.20);
  c.drag+=dm;
  for(let run=spacing-grip.carry;run<=dm;run+=spacing){
    const x=u-du*(1-run/dm),y=v-dv*(1-run/dm);
@@ -3318,9 +3326,8 @@ function peelOffset(b,dt){
 function calcChips(dt){
  let k=0,alive=0,activated=0,exposed=0;lipStart=vbo.length;
  const s=st;
- // Keep connected shell rigid under a tap. A deliberate drag or an exposed
- // patch lets the shell follow more of the moving filling underneath.
- const flex=.065+.42*max(step(.04,.28,hypot(s.dx,s.dy)+abs(s.fx)),step(.14,.78,s.exposed));
+ // Sync shell chip tracking 1:1 with braced displacement so shell, outline, and clay never shear apart.
+ const flex=.82;
  s.shellFlex=flex;
  for(let b of cells){
   if(b.lost){exposed+=b.area;continue}
@@ -3357,7 +3364,7 @@ function calcChips(dt){
    const lift=max(0,.66*b.size-z)*elev*rise;
    const x=b.cx+(cr*xx-sr*yy)*factor;
    const y=b.cy+(sr*xx+cr*yy)*factor-lift*.41;
-   const dx=flex*.68*displacement(x,y,0),dy=flex*(.68*displacement(x,y,1)-.16*displacement(x,y,2));
+   const dx=flex*displacement(x,y,0),dy=flex*(displacement(x,y,1)-.16*displacement(x,y,2));
    if(b.peel&&on){
      const lip=b.peel;
      const riseBy=(.066+.28*hypot(lip.dx,lip.dy))*rise;
@@ -3995,9 +4002,9 @@ function syncDots(){
  dotButtons.forEach((b,pos)=>{
    const on=pos===orderPos?'true':'false';
    b.setAttribute('aria-current',on);b.setAttribute('aria-selected',on);
-   if(pos===orderPos&&b.scrollIntoView)b.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});
  });
  menuCards.forEach((c,pos)=>c.setAttribute('aria-current',pos===orderPos?'true':'false'));
+ const appEl=$('app');if(appEl){appEl.scrollLeft=0;appEl.scrollTop=0}
 }
 function openMenu(){audioReady();play('tap',.42,1.2);if(!menuEl.open)menuEl.showModal()}
 $('menuBtn').onclick=openMenu;
@@ -4081,7 +4088,7 @@ function points(){
 function gestureStart(){
  const p=points(),old=gesture;
  gesture={...p,time:old?.time||0,travel:0,dx:0,dy:0,pinch:0,phase:st.stage,gap:st.open,startX:p.x,startY:p.y,drag:0,force:0,vel:0,pressNo:old?.pressNo||0,chipped:old?.chipped||0,pressureTime:old?.pressureTime||0,bitten:old?.bitten||false,tick:old?.tick||false};
- bindMash();
+ if(st.stage>=2)bindMash();else releaseMash();
 }
 const contacts=new Map();
 function down(id,p,isPinch=false){
@@ -4099,8 +4106,9 @@ function down(id,p,isPinch=false){
  contacts.set(id,c);held.set(id,p);gestureStart();
  toy.classList.add('grab');
  const v=press[held.size-1];
- v.x=x;v.y=y;v.z=s.soft>.24?.97:.78;
- s.pulse=max(s.pulse,s.soft>.24?.90:.74);
+ const isPeelStart=toolMode==='peel'&&s.stage<2;
+ v.x=x;v.y=y;v.z=isPeelStart?.22:(s.soft>.24?.97:.78);
+ s.pulse=max(s.pulse,isPeelStart?.24:(s.soft>.24?.90:.74));
  activeUntil=s.t+.55;
  // Tool-specific initial contact.
  if(toolMode==='spoon'){
@@ -4229,17 +4237,20 @@ function move(id,p){
    c.vx=mix(c.vx,instVx,.42);c.vy=mix(c.vy,instVy,.42);
    c.dirX=mix(c.dirX,du/dm,.46);c.dirY=mix(c.dirY,dv/dm,.46);
    c.dirPower=clamp(c.dirPower+dm*4.5,0,1.25);
-   // Directly push molten filling along the user's kneading direction!
-   pushImpulse(u,v,c.vx*.95,c.vy*.95,clamp(.45+dm*6.5,.45,1.45));
-   if(!c.peel&&index!==2&&st.delivered>.02&&dm>.007&&Math.random()<(toolMode==='spoon'?.68:.44))spawnStrand(u,v,du,dv,toolMode==='spoon'?1.55:1);
-   // Soft-clay ASMR bubble pops when folding/kneading exposed mud!
-   if(index!==2&&st.broken&&(st.stage>=2||st.exposed>.34)&&dm>.016&&st.t-lastBubbleAt>.13&&Math.random()<.34){
-     lastBubbleAt=st.t;slimePop(clamp(.48+dm*12,.48,1),panX);
-   }
  }
  if(c.peel&&st.stage<2){
    pullCrust(c,u,v,du,dv,dm);
    return
+ }
+ if(dm>.0025){
+   // Calm, localized creamy filling push (never splashes like water, and NEVER runs during peeling!).
+   const pGain=toolMode==='spoon'?.62:.32;
+   pushImpulse(u,v,c.vx*pGain,c.vy*pGain,clamp(.20+dm*2.6,.20,toolMode==='spoon'?.82:.52));
+   if(index!==2&&st.delivered>.02&&dm>.007&&Math.random()<(toolMode==='spoon'?.68:.44))spawnStrand(u,v,du,dv,toolMode==='spoon'?1.55:1);
+   // Soft-clay ASMR bubble pops when folding/kneading exposed mud!
+   if(index!==2&&st.broken&&(st.stage>=2||st.exposed>.34)&&dm>.016&&st.t-lastBubbleAt>.13&&Math.random()<.34){
+     lastBubbleAt=st.t;slimePop(clamp(.48+dm*12,.48,1),panX);
+   }
  }
  // Dedicated Spoon drag: presses cracks & scoops thick glossy cheese/yolk strands!
  if(toolMode==='spoon'){
@@ -4258,8 +4269,8 @@ function move(id,p){
  g.pinch=n.dist-g.dist;g.travel+=d;c.drag+=d;
  s.wave=min(1,s.wave+d);g.force=min(1,g.force+d*1.8);
  s.speed=clamp(s.speed+min(d,.16)*6.4);
- if((held.size<2||localCracks())&&s.stage<2&&c.drag>=.202&&s.t-c.lastStrike>=.055){
-   const count=clamp(floor(c.drag/.202),1,5);
+ if((held.size<2||localCracks())&&s.stage<2&&c.drag>=.152&&s.t-c.lastStrike>=.052){
+   const count=clamp(floor(c.drag/.152),1,5);
    for(let k=1;k<=count;k++){
     const point={x:mix(prev.x,p.x,k/count),y:mix(prev.y,p.y,k/count)};
     const b=strike(c,point.x,point.y,.48+g.force*.51,true);
@@ -4325,9 +4336,9 @@ function lipPoint(g,x,y){
 }
 function up(id,cancel=false){
  if(!held.has(id))return;
- const v=held.get(id);
+ const v=held.get(id),wasPeel=!!contacts.get(id)?.peel;
 
- if(st.broken&&!cancel){
+ if(st.broken&&!cancel&&!wasPeel){
   if(gesture.time<.13)press[held.size-1].z=max(press[held.size-1].z,.76);
   const [x,y]=mapPoint(v.x,v.y);
   const g=grips.find(e=>e.id===id);
@@ -4386,7 +4397,7 @@ function hint(s){
 function advance(dt){
  let s=st,g=gesture,f=flavors[index],smooth=(v,target,hz)=>mix(v,target,1-exp(-dt*hz));
  s.t+=dt;if(s.broken)s.age+=dt;
- for(let q of s.dents)q.z*=exp(-dt*(s.stage===1?.62:.018));
+ for(let q of s.dents)q.z*=exp(-dt*(s.stage===1?.06:.018));
  for(let q of s.pleats)q.load*=exp(-dt*.015);
  s.flux*=exp(-dt*3.8);s.wave*=exp(-dt*2.6);s.speed*=exp(-dt*8.1);
  if(s.t-s.lastHit>.55)s.combo=0;
@@ -4435,7 +4446,8 @@ function advance(dt){
  // Only a deliberate squeeze or drag changes the silhouette before kneading.
  const pliable=step(0,.106,s.fold);
  const hold=pliable*s.pulse;
- const pull=g?(s.stage>=3?1:s.stage===2?.62:.58):0;
+ const peelingNow=toolMode==='peel'&&s.stage<2;
+ const pull=g&&!peelingNow?(s.stage>=3?1:s.stage===2?.58:.14):0;
  s.dx=smooth(s.dx,pull?pull*clamp(g.dx,-.95,.95):0,23);
  s.dy=smooth(s.dy,pull?pull*clamp(g.dy,-.75,.75):0,23);
  s.fx=smooth(s.fx,pull?pull*clamp(g.pinch,-.78,1.17):0,21);
@@ -4468,7 +4480,8 @@ function advance(dt){
    p.x=clamp(u,-1.47,1.47);
    p.y=clamp(w,-1.23,1.23)
   }
-  p.z=smooth(p.z,a?max(.18,s.pulse)*(.82+.19*step(0,.18,s.gap)+.34*s.soft):0,a?33:12)
+  const pCap=peelingNow?.24:1;
+  p.z=smooth(p.z,a?min(pCap,max(.18,s.pulse)*(.82+.19*step(0,.18,s.gap)+.34*s.soft)):0,a?33:12)
  }
  stepMash(dt)
 }

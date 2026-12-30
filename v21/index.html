@@ -112,38 +112,36 @@ dialog .gold{margin-top:4px;height:52px;font-size:19px}
 #name{cursor:pointer}
 .name-caret{display:inline-block;margin-left:3px;font-size:.54em;opacity:.62;transform:translateY(-1px)}
 
-/* === Visual Inline Thumbnail Strip (Upgraded #dots) === */
-#dots{display:flex;align-items:center;justify-content:safe center;gap:6px;max-width:min(94vw,430px);padding:4px 8px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x}
+/* === Visual Inline Thumbnail Strip (Big Appetizing Scrollable Carousel) === */
+#dots{display:flex;align-items:center;justify-content:safe center;gap:8px;width:min(96vw,540px);padding:5px 12px 6px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%)}
 #dots::-webkit-scrollbar{display:none}
-.dot{position:relative;width:40px;height:40px;padding:3px;border-radius:13px;background:linear-gradient(#fffdf5,#fae8c2);border:2px solid #713b2055;box-shadow:0 2px 0 #713b2033;flex:0 0 auto;transition:transform .16s,border-color .16s,background .16s,box-shadow .16s}
+.dot{position:relative;width:62px;height:54px;padding:2px;border-radius:16px;background:radial-gradient(circle at 42% 30%,#fffef9 0%,#fcf0d4 72%,#f4dfa8 100%);border:2px solid #713b2048;box-shadow:0 2.5px 0 #713b202e,0 4px 7px #8b4a1a16;flex:0 0 auto;overflow:hidden;transition:transform .16s,border-color .16s,background .16s,box-shadow .16s}
 .dot::before{display:none}
-.dot img{width:100%;height:100%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 1px 1.5px #6b331433)}
-.dot[aria-current="true"]{background:linear-gradient(#fff6c8,#ffd666);border-color:var(--line);box-shadow:0 2.5px 0 var(--line),inset 0 1.5px 0 #fff9c4;transform:translateY(-2px) scale(1.09);z-index:1}
+.dot img{width:100%;height:100%;object-fit:contain;transform:scale(1.07);pointer-events:none;filter:saturate(1.12) contrast(1.04) drop-shadow(0 2px 3px #5c280a44)}
+.dot[aria-current="true"]{background:radial-gradient(circle at 42% 28%,#fffbe0 0%,#ffe58c 68%,#ffca4b 100%);border:2.4px solid var(--line);box-shadow:0 3px 0 var(--line),inset 0 1.5px 0 #fffbd0,0 5px 10px #9e52142e;transform:translateY(-2px) scale(1.08);z-index:1}
 .dot:hover{border-color:#713b20aa;transform:translateY(-1px)}
-.dot[aria-current="true"]:hover{transform:translateY(-2px) scale(1.09)}
+.dot[aria-current="true"]:hover{transform:translateY(-2px) scale(1.08)}
 
-/* === Visual Menu Drawer (<dialog id="menu">) === */
-#menu{padding:20px 16px 22px;width:min(94vw,448px);max-height:86dvh;border-radius:30px;text-align:left}
-.mhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;padding:0 4px}
-.mhead h2{font-size:22px;margin:0;line-height:1.2;font-weight:1000}
-.msub{font-size:12.5px;color:#8a5838;margin:3px 0 0;font-weight:650}
+/* === Visual Menu Drawer (<dialog id="menu">) — Big Appetizing Food-First Grid === */
+#menu{padding:18px 14px 20px;width:min(94vw,460px);max-height:86dvh;border-radius:30px;text-align:left}
+.mhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px;padding:0 4px}
+.mhead h2{font-size:21px;margin:0;line-height:1.2;font-weight:1000;letter-spacing:.04em}
 .mclose{width:36px;height:36px;border-radius:50%;background:linear-gradient(#fffef7,#fae6b8);border:2px solid var(--line);box-shadow:0 2px 0 var(--line)}
 .mclose svg{width:16px;height:16px}
-.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;touch-action:pan-y}
-.mcard{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:11px 8px 10px;border-radius:20px;background:linear-gradient(#fffef8,#fdf0d0);border:2.2px solid #713b2044;box-shadow:0 3px 0 #713b2024;gap:4px;touch-action:pan-y}
+.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;touch-action:pan-y}
+.mcard{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:8px 8px 10px;border-radius:22px;background:linear-gradient(180deg,#fffef9 0%,#fdf2d6 100%);border:2.2px solid #713b203a;box-shadow:0 3px 0 #713b2022,0 6px 12px #8e4c1914;gap:5px;overflow:hidden;touch-action:pan-y}
 .mcard:hover{border-color:#713b2099;transform:translateY(-2px)}
-.mcard[aria-current="true"]{background:linear-gradient(#fff9d6,#ffe084);border-color:var(--line);box-shadow:0 3px 0 var(--line),inset 0 2px 0 #fff9c9}
-.mthumb{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 38% 32%,#fffef9 0%,#fae9c5 76%,#f0d5a2 100%);box-shadow:inset 0 0 0 1.5px #e7c68b88,0 3px 6px #9152211a;padding:6px;margin-bottom:2px}
-.mthumb img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 3px #6b331438)}
-.mname{font-size:15px;font-weight:900;color:#5e2e14;line-height:1.25}
-.mtag{font-size:11.5px;font-weight:650;color:#8e5c3a;line-height:1.25}
-.mnow{position:absolute;top:7px;right:7px;padding:2px 7px;border-radius:99px;background:#e4761b;color:#fffdf6;font-size:10.5px;font-weight:900;letter-spacing:.02em;display:none}
-.mcard[aria-current="true"] .mnow{display:inline-block}
-.mrank{position:absolute;top:7px;left:8px;font-size:11px;font-weight:900;color:#b27a4d;opacity:.8}
+.mcard[aria-current="true"]{background:linear-gradient(180deg,#fffbe0 0%,#ffe38a 100%);border-color:var(--line);box-shadow:0 3.5px 0 var(--line),inset 0 2px 0 #fffbd0}
+.mthumb{width:100%;height:112px;border-radius:16px;display:grid;place-items:center;background:radial-gradient(circle at 50% 48%,#fffdf6 0%,#faebd0 66%,#f2dab0 100%);padding:4px 6px;overflow:hidden}
+.mthumb img{width:100%;height:100%;object-fit:contain;transform:scale(1.06);filter:saturate(1.12) contrast(1.04) drop-shadow(0 5px 8px #59250740)}
+.mname{font-size:15.5px;font-weight:950;color:#5c2c12;line-height:1.25;letter-spacing:.03em;padding-top:1px}
+.mnow{position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;background:#e4761b;color:#fffdf6;display:none;place-items:center;box-shadow:0 2px 4px #6b300a38}
+.mnow svg{width:13px;height:13px;stroke-width:3.2}
+.mcard[aria-current="true"] .mnow{display:grid}
 
-@media (max-width:600px){.menu-pill{height:42px;padding:0 10px 0 9px;font-size:13.5px;gap:5px}.menu-pill svg{width:15px;height:15px}.dot{width:37px;height:37px}#dots{gap:5px;padding:3px 6px}.mthumb{width:68px;height:68px}}
-@media (max-width:365px){.menu-pill{padding:0 8px;font-size:12.5px}.dot{width:34px;height:34px}}
-@media(max-height:580px){.menu-pill{height:36px;font-size:12.5px;padding:0 9px}.dot{width:30px;height:30px;border-radius:9px}}
+@media (max-width:600px){.menu-pill{height:42px;padding:0 10px 0 9px;font-size:13.5px;gap:5px}.menu-pill svg{width:15px;height:15px}.dot{width:58px;height:50px;border-radius:15px}#dots{gap:7px;padding:4px 10px 5px}.mthumb{height:104px}.mname{font-size:14.5px}}
+@media (max-width:365px){.menu-pill{padding:0 8px;font-size:12.5px}.dot{width:52px;height:46px}.mthumb{height:94px}}
+@media(max-height:580px){.menu-pill{height:36px;font-size:12.5px;padding:0 9px}.dot{width:42px;height:36px;border-radius:11px}}
 </style></head><body>
 <div id="splash" role="status" aria-live="polite" aria-label="正在加载脆皮捏捏">
 <div class="sp-stage" aria-hidden="true">
@@ -215,7 +213,7 @@ dialog .gold{margin-top:4px;height:52px;font-size:19px}
 </dialog>
 <dialog id="menu" aria-label="选择脆皮捏捏款式">
 <div class="mhead">
-<div><h2>选一款来捏</h2><p class="msub">共 8 款酥脆爆浆 · 点击直接开捏</p></div>
+<h2>选一款来捏</h2>
 <button type="button" class="mclose" id="menuClose" aria-label="关闭菜单"><svg class="ico" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
 </div>
 <div class="mgrid" id="menuGrid"></div>
@@ -3800,31 +3798,34 @@ const flavors=[
 const displayOrder=[1,6,7,3,0,2,4,5];
 let orderPos=0,index=displayOrder[0],st,gesture=null,held=new Map(),keyMode=false;
 const press=[{x:0,y:0,z:0},{x:0,y:0,z:0}],toy=$('toy');
-const flavorTags={
- 1:'黄油焦糖 · 绵密流心',
- 6:'宇治脆巧 · 浓香茶心',
- 7:'超大薄脆 · 溏心蛋黄',
- 3:'饱满蜡壳 · 鲜红爆汁',
- 0:'酥脆炸衣 · 蜂蜜芝士',
- 2:'爆珠鱼籽 · 软糯米饭',
- 4:'经典烤皮 · 黄油薯泥',
- 5:'奶霜糖壳 · 酸甜果酱'
-};
 function makePotatoThumb(){
- const c=document.createElement('canvas');c.width=c.height=128;
+ const c=document.createElement('canvas');c.width=c.height=256;
  const g=c.getContext('2d');
- g.save();g.translate(64,66);g.rotate(-.16);
- g.beginPath();g.ellipse(0,0,54,42,0,0,TAU);
- const gr=g.createRadialGradient(-16,-16,6,0,0,58);
- gr.addColorStop(0,'#f6bc52');gr.addColorStop(.55,'#d98d28');gr.addColorStop(1,'#8c4a0f');
+ g.save();g.translate(128,130);g.rotate(-.16);
+ g.beginPath();g.ellipse(0,0,112,86,0,0,TAU);
+ const gr=g.createRadialGradient(-34,-34,10,6,8,122);
+ gr.addColorStop(0,'#ffcf68');gr.addColorStop(.42,'#e59a32');gr.addColorStop(.78,'#bd6e19');gr.addColorStop(1,'#7d3e0a');
  g.fillStyle=gr;g.fill();
- g.fillStyle='#6c360b88';
- for(const [x,y,r] of [[-24,-10,2.2],[-4,-18,1.8],[20,-8,2.1],[-14,14,2],[14,12,1.9],[30,4,1.6],[-30,8,1.7]]){
-   g.beginPath();g.ellipse(x,y,r*1.3,r*.85,.3,0,TAU);g.fill();
+ // Subtle toasted crust rim glow & warm bounce
+ g.save();g.clip();
+ const rim=g.createRadialGradient(48,44,12,0,0,126);
+ rim.addColorStop(0,'#ffba5248');rim.addColorStop(.65,'#00000000');rim.addColorStop(1,'#4d1f0455');
+ g.fillStyle=rim;g.fillRect(-130,-110,260,220);
+ // Natural potato dimple eyes & golden toasted speckles
+ for(const [x,y,r,a] of [[-52,-20,4.5,.2],[-10,-36,3.8,-.1],[44,-16,4.2,.3],[-28,28,4.0,.15],[30,24,3.8,-.2],[64,8,3.2,.25],[-62,16,3.5,-.1],[8,4,3.0,.1],[-22,-4,2.6,.4],[18,-26,2.8,-.3]]){
+   g.fillStyle='#5c2a0678';g.beginPath();g.ellipse(x,y,r*1.45,r*.88,a,0,TAU);g.fill();
+   g.fillStyle='#ffe29c55';g.beginPath();g.ellipse(x-r*.5,y-r*.4,r*.7,r*.45,a,0,TAU);g.fill();
  }
- g.beginPath();g.ellipse(-18,-18,16,8,-.4,0,TAU);
- g.fillStyle='#fff4cc4a';g.fill();
- g.restore();return c.toDataURL('image/png');
+ g.fillStyle='#78390830';
+ for(let k=0;k<48;k++){
+   const px=((k*73)%210)-105,py=((k*137)%160)-80,pr=1.2+((k*19)%14)*.14;
+   g.beginPath();g.arc(px,py,pr,0,TAU);g.fill();
+ }
+ // Soft appetizing matte-gold specular highlight
+ g.beginPath();g.ellipse(-36,-34,36,16,-.38,0,TAU);
+ g.fillStyle='#fff6d458';g.fill();
+ g.restore();g.restore();
+ return c.toDataURL('image/png');
 }
 const potatoThumbUrl=makePotatoThumb();
 function thumbSrc(idx){return foodSkins[idx]?.src||potatoThumbUrl}
@@ -3842,12 +3843,11 @@ const dotButtons=displayOrder.map((idx,pos)=>{
 const menuCards=displayOrder.map((idx,pos)=>{
  const f=flavors[idx];
  const card=document.createElement('button');
- card.className='mcard';card.type='button';card.setAttribute('aria-label',f.name+'，'+(flavorTags[idx]||''));
- card.innerHTML='<span class="mrank">0'+(pos+1)+'</span><span class="mnow">正在捏</span><div class="mthumb"></div><div class="mname"></div><div class="mtag"></div>';
+ card.className='mcard';card.type='button';card.setAttribute('aria-label',f.name);
+ card.innerHTML='<span class="mnow" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><div class="mthumb"></div><div class="mname"></div>';
  const im=document.createElement('img');im.src=thumbSrc(idx);im.alt='';im.decoding='async';
  card.querySelector('.mthumb').appendChild(im);
  card.querySelector('.mname').textContent=f.name;
- card.querySelector('.mtag').textContent=flavorTags[idx]||'';
  card.onclick=()=>{
    menuEl.close();
    if(pos!==orderPos)reset(pos-orderPos);

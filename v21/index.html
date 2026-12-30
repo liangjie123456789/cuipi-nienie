@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#fff0c3">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src data:; base-uri 'none'; form-action 'none'">
-<title>脆皮捏捏 · 鲜食撕壳版 V17</title>
+<title>脆皮捏捏 · 实玩升级版 V21</title>
 <style>
 :root{--ink:#63351d;--butter:#fff9e8;--line:#713b20;--font:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -3689,7 +3689,7 @@ function buzz(ms){if(enabled&&navigator.vibrate)try{navigator.vibrate(ms)}catch{
 const flavors=[
  {kind:'drumstick',name:'爆浆炸鸡腿',dot:'#f59c14',hue:[.98,.62,.12],shadeColor:[.72,.35,.045],shadowColor:[.42,.16,.018],middle:[.99,.93,.78],cream:[1.06,.765,.21],pale:[1.,.97,.86],pitch:.94,crust:'#eb911e',dark:'#9e4a12',crumb:'#ffe085',ratio:0.848,sxBase:1.48,syBase:1.46,cap:3.8,flowRate:1.23,viscosity:.98,burstBoost:1.36,
   filling:{tap:.032,press:.099,pinch:.218,opening:.112,crest:.266,width:.115,down:.13,drag:1.00}},
- {kind:'sweetpotato',name:'焦糖芝士红薯',dot:'#d9620d',hue:[.96,.52,.06],shadeColor:[.46,.22,.09],shadowColor:[.24,.10,.04],middle:[1.04,.617,.114],cream:[1.09,.385,.012],pale:[1.,.92,.66],pitch:.92,crust:'#de7c1a',dark:'#6e2d3b',crumb:'#ffe082',ratio:0.955,sxBase:1.60,syBase:1.68,cap:3.95,flowRate:1.33,viscosity:1.12,burstBoost:1.41,
+ {kind:'sweetpotato',name:'焦糖芝士红薯',dot:'#d9620d',hue:[.96,.52,.06],shadeColor:[.46,.22,.09],shadowColor:[.24,.10,.04],middle:[1.04,.617,.114],cream:[1.09,.385,.012],pale:[1.,.92,.66],pitch:.92,crust:'#de7c1a',dark:'#6e2d3b',crumb:'#ffe082',ratio:0.861,sxBase:1.64,syBase:1.64,cap:3.95,flowRate:1.33,viscosity:1.12,burstBoost:1.41,
   filling:{tap:.031,press:.109,pinch:.246,opening:.125,crest:.29,width:.126,down:.18,drag:1.11}},
  {kind:'pokebowl',name:'三文鱼波奇饭',dot:'#7a3b1e',hue:[.56,.27,.13],shadeColor:[.36,.15,.06],shadowColor:[.20,.08,.03],middle:[.97,.95,.90],cream:[1.08,.595,.013],pale:[1.,.98,.94],pitch:1.03,crust:'#9e4d26',dark:'#5c2810',crumb:'#fff7ea',ratio:0.997,sxBase:1.36,syBase:1.36,cap:4.06,flowRate:1.49,viscosity:1.42,burstBoost:1.38,
   filling:{tap:.035,press:.097,pinch:.239,opening:.168,crest:.325,width:.136,down:.235,drag:1.30}},
@@ -3698,7 +3698,7 @@ const flavors=[
   filling:{tap:.029,press:.094,pinch:.182,opening:.10,crest:.232,width:.107,down:.2,drag:1.06}},
  {kind:'strawberry',name:'草莓流心',dot:'#f2555a',hue:[1.018,.356,.341],shadeColor:[.786,.083,.138],shadowColor:[.581,.022,.095],middle:[1.02,.76,.78],cream:[.96,.15,.24],pale:[1.,.955,.89],pitch:1.15,crust:'#f55e65',dark:'#cc3b48',crumb:'#fff0e2',ratio:1.209,sxBase:1.26,syBase:1.26,cap:3.42,flowRate:1.31,viscosity:1.23,burstBoost:1.29},
  {kind:'matcha',name:'抹茶流心',dot:'#8fb23b',hue:[.727,.824,.30],shadeColor:[.335,.471,.083],shadowColor:[.261,.32,.045],middle:[.90,.96,.60],cream:[.40,.68,.14],pale:[1.,.985,.88],pitch:.87,crust:'#89ab3c',dark:'#5c7a24',crumb:'#f8f2d4',ratio:1.008,sxBase:1.36,syBase:1.36,cap:3.46,flowRate:1.23,viscosity:.90,burstBoost:1.30},
- {kind:'gooseegg',name:'爆浆大鹅蛋',dot:'#ff8b17',hue:[.97,.925,.845],shadeColor:[.72,.59,.48],shadowColor:[.64,.205,.014],middle:[1.026,1.002,.955],cream:[1.12,.48,.009],pale:[1.,.996,.954],pitch:1.15,crust:'#f2e7d3',dark:'#bd9e7e',crumb:'#fffef5',ratio:0.768,sxBase:1.60,syBase:1.65,cap:5.12,flowRate:1.56,viscosity:1.38,burstBoost:1.61,
+ {kind:'gooseegg',name:'爆浆大鹅蛋',dot:'#ff8b17',hue:[.97,.925,.845],shadeColor:[.72,.59,.48],shadowColor:[.64,.205,.014],middle:[1.026,1.002,.955],cream:[1.12,.48,.009],pale:[1.,.996,.954],pitch:1.15,crust:'#f2e7d3',dark:'#bd9e7e',crumb:'#fffef5',ratio:0.712,sxBase:1.68,syBase:1.68,cap:5.12,flowRate:1.56,viscosity:1.38,burstBoost:1.61,
   filling:{tap:.042,press:.134,pinch:.304,opening:.084,crest:.392,width:.145,down:.265,drag:1.36}}
 ];
 const displayOrder=[3,7,1,0,2,4,5,6];
@@ -4116,10 +4116,12 @@ function advance(dt){
  const lean=restingAngle()*(1-step(.08,.85,s.fold));
  s.turn=smooth(s.turn,lean+(g?g.y*g.dx*.049:0)+s.dy*.048+s.shear*.18,14);
  // Leave a little space at both screen edges when dragging a large, long food.
- const maxHalf=deskBox?min(1.88,.5*viewportWidth/scale-((index===1||index===7)?.016:index===0?.035:.071)):1.66;
+ const maxHalf=deskBox?min(1.84,.5*viewportWidth/scale-((index===1||index===7)?.016:index===0?.035:.071)):1.66;
  const reach=(foodSkins[index]?.hx??(index===7?1.012:1.044))*(index===1?max(.92,abs(cos(s.turn))):1);
  if(s.sx*reach+abs(s.tx)>maxHalf){
-   s.sx=min(s.sx,(maxHalf-.52*abs(s.tx))/reach);
+   const nextSx=min(s.sx,(maxHalf-.52*abs(s.tx))/reach);
+   if(s.sx>1e-4)s.sy*=nextSx/s.sx;
+   s.sx=nextSx;
    const room=max(0,maxHalf-s.sx*reach);
    s.tx=clamp(s.tx,-room,room)
  }

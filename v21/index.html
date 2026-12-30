@@ -381,6 +381,9 @@ uniform vec4 extra;
 uniform vec4 dent0;
 uniform vec4 dent1;
 uniform vec4 dent2;
+uniform vec4 roll0;
+uniform vec4 roll1;
+uniform vec4 roll2;
 uniform vec4 knead;
 uniform vec3 hue;
 uniform vec3 shadeColor;
@@ -622,6 +625,20 @@ vec3 bendFold(vec2 p,vec2 offset,float w,float angle,float curl){
  float ridges=.11*sin(v*128.+sin(10.*u))*under;
  vec2 slope=vec2(2.*u*curl/w+.125*cos(5.*u-.64),1.)*(1.32*arc-.70*under+ridges);
  return vec3((slope*m)*edge,(.77*shadow+.30*under)*edge);
+}
+vec3 rolledLip(vec2 p,vec4 roll){
+ float strength=length(roll.zw);
+ if(strength<.022)return vec3(0.);
+ vec2 axis=roll.zw/strength;
+ vec2 side=vec2(-axis.y,axis.x);
+ vec2 rel=p-roll.xy;
+ float u=dot(rel,side);
+ float v=dot(rel,axis)+.84*u*u+.013*sin(14.*u+roll.x*7.);
+ float w=(1.-SS(.15,.56,abs(u)))*strength;
+ float lip=(v-.072)*7.6;
+ float crease=exp(-sq((v+.062)*20.));
+ float fold=2.15*lip*exp(-sq(lip))-.68*crease;
+ return vec3((axis+1.68*u*side)*w*fold,.95*crease*w);
 }
 vec3 pressed(vec2 p,vec4 t){
  vec2 d=p-t.xy;
@@ -1368,16 +1385,18 @@ void main(){
  vec3 N=vec3(e.x,e.y,sqrt(max(.0001,1.-dd)));
  float noiseScale=type>6.5?.017:(type>1.5&&type<3.5)?.028:.068+.028*BROKEN;
  vec2 fine=vec2(n.g-.5,grain.g-.5)+(grain.rb-.5)*.54;
- N.xy+=fine*noiseScale+(n.rb-.5)*.033+press.xy;
+ bool isCrust=(shell||BROKEN<.001);
+ vec3 cPress=isCrust?press*.16:press;
+ N.xy+=fine*noiseScale+(n.rb-.5)*.033+cPress.xy;
  if(shell){
    N.xy+=vec2(cos(C.z),sin(C.z))*(C.y*.66+C.w*1.62);
    N.z-=C.w*1.36;
  }
  N=normalize(N);
  vec3 col;
- if(shell||BROKEN<.001){
-  col=textured?finishFood(shell?UV:p,albedo.rgb,N,press):litShell(q,N,n,grain,press.z);
-  col*=1.-.25*press.z;
+ if(isCrust){
+  col=textured?finishFood(shell?UV:p,albedo.rgb,N,cPress):litShell(q,N,n,grain,cPress.z);
+  col*=1.-.065*press.z;
   if(shell){
    bool isTom=(type>2.5&&type<3.5);
    float edge=SS(.81,1.,C.x)*min(1.,C.y*3.8);
@@ -1423,15 +1442,12 @@ void main(){
    vec3 folds=vec3(0.);
    if(BROKEN>.5){
     folds=pressureFold(p,touch1)+pressureFold(p,touch2)+.68*(pressureFold(p,dent0)+pressureFold(p,dent1)+pressureFold(p,dent2));
-    float bigCrease=SS(.08,.74,MIXED);
+    float bigCrease=SS(.10,.48,MIXED);
     if(bigCrease>.001){
-     vec2 baseShift=knead.xy*.20;
-     vec2 loc=p-baseShift-.036*(lumps.rr-.5)-.019*(n.rr-.5);
-     vec3 creases=bendFold(loc,vec2(-.163,-.299),.755,-.16+knead.y*.35,.142+baseShift.y);
-     creases+=bendFold(loc,vec2(.309,.454),.654,.69+baseShift.x,-.171-baseShift.y);
-     creases+=bendFold(loc,vec2(-.635,.28),.462,2.37,-.173)*.54;
-     creases+=bendFold(loc,vec2(.579,-.28),.469,1.17,.17)*.59;
-     folds+=creases*bigCrease*(1.-.72*sat(press.z));
+     vec2 loc=p-.22*def.xy-.026*(lumps.rg-.5)-.012*(n.rg-.5);
+     vec3 creases=bendFold(loc,vec2(-.18,-.42),.63,-.38,.105)+bendFold(loc,vec2(.33,.48),.61,.66,-.11)*.78;
+     vec3 rolled=rolledLip(loc,roll0)+.78*rolledLip(loc,roll1)+.58*rolledLip(loc,roll2);
+     folds+=(creases*.34+rolled*1.85)*bigCrease*(1.-.32*sat(press.z));
     }
    }
    vec3 dome=vec3(e.xy*.73,sqrt(max(.022,1.-dd)));
@@ -1440,7 +1456,7 @@ void main(){
    vec3 normal=mix(dome,mound,MIXED);
    vec2 eps=vec2(.042,0.);
    vec2 slope=vec2(deform(p-eps).z-deform(p+eps).z,deform(p-eps.yx).z-deform(p+eps.yx).z)/.084;
-   normal.xy+=slope*(2.45*early+.72*MIXED)+press.xy*(1.52+1.82*MIXED)+folds.xy*(.62+.42*MIXED);
+   normal.xy+=slope*(2.35*early+1.85*MIXED)+press.xy*(1.35+1.45*MIXED)+folds.xy*(.72+.68*MIXED);
    normal.z+=.62*def.z*early;
    vec3 clay=normalize(normal+vec3(fibre*(.78-.34*MIXED),(.18+.26*messy)*(grain.r-.48)));
    // Soft matte velvety wrap diffuse (zero plastic sheen on dry clay!)
@@ -1469,7 +1485,10 @@ void main(){
    col+=(flake.g-.5)*vec3(.048,.040,.032)*(1.05-.40*MIXED);
    // Realistic velvety clay folds & thumb-indent warm depth shading
    col*=1.-.18*cavity-.11*messy*SS(.76,.99,dd)-.10*messy*SS(.56,.78,lumps.g*.68+lumps2.g*.32);
-   col*=1.+clamp(def.z*(1.28*early+.48*MIXED),-.30,.24)-.20*sat(press.z)-.24*sat(folds.z)*(.58+.42*MIXED)-.10*MIXED*(1.-SS(.18,.52,body.r));
+   col*=1.+clamp(def.z*(1.05*early+.92*MIXED),-.30,.24)-.14*sat(press.z)-.24*sat(folds.z)*(.62+.38*MIXED)-.13*MIXED*(1.-SS(.18,.56,body.r));
+   float ridgeLight=sat(length(folds.xy)*.78)*(1.-sat(folds.z));
+   col=mix(col,high*1.12,ridgeLight*(.20+.38*top));
+   col+=vec3(.055,.046,.026)*ridgeLight*SS(-.16,.79,dot(clay,halfL));
    if(type<.5&&MIXED<.65){
      float grainY=mat.y+.084*sin(3.7*mat.x+mat.y)+.042*(lumps.r-.5)+.057*(lumps2.r-.5);
      vec4 strand=texture2D(tex,vec2(.38*mat.x,grainY*2.1));
@@ -1528,12 +1547,12 @@ void main(){
    float shadowMask=SS(.032,.145,sh);
    float wetRim=SS(.025,.12,ct);
    bool isTom=(type>2.5&&type<3.5);
-   float wetShade=((isTom?.18:type>6.5?.115:.24)+.10*JUICE)*shadowMask+.10*wetRim;
+   float dryMud=1.-.92*SS(.14,.80,max(EXPOSED,MIXED));
+   float wetShade=dryMud*(((isTom?.18:type>6.5?.115:.24)+.10*JUICE)*shadowMask+.10*wetRim);
    col*=1.-wetShade*((type>1.5&&type<2.5&&!shell)?.26:1.);
    if(!shell){
-     // Subtle wet gloss & recessed hollow tint right where the molten lava wells up out of the matte mud!
-     col=mix(col,cream,.22*SS(.022,.088,here.b));
-     col+=vec3(.14,.11,.08)*wetRim*pow(sat(dot(halfL,N)),22.);
+     col=mix(col,cream,.20*SS(.022,.088,here.b)*dryMud);
+     col+=vec3(.13,.10,.07)*wetRim*pow(sat(dot(halfL,N)),22.)*(1.-.96*MIXED);
    }
  }
  gl_FragColor=vec4(col,1.);
@@ -1551,7 +1570,7 @@ gl.attachShader(program,shader(vs,gl.VERTEX_SHADER));gl.attachShader(program,sha
 gl.linkProgram(program);
 if(!gl.getProgramParameter(program,gl.LINK_STATUS)){console.error(gl.getProgramInfoLog(program));throw Error('link')}
 gl.useProgram(program);
-for(const s of ['riceMap','foodWidth','foodMap','foodAlbedo','foodSections','frame','motionMap','starchMap','syrup','fracture','dent0','dent1','dent2','knead','move','layer','state','touch1','touch2','other','extra','hue','shadeColor','cream','middle','pale','shadowColor','type','tex'])un[s]=gl.getUniformLocation(program,s);
+for(const s of ['riceMap','foodWidth','foodMap','foodAlbedo','foodSections','frame','motionMap','starchMap','syrup','fracture','dent0','dent1','dent2','roll0','roll1','roll2','knead','move','layer','state','touch1','touch2','other','extra','hue','shadeColor','cream','middle','pale','shadowColor','type','tex'])un[s]=gl.getUniformLocation(program,s);
 const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
 for(const [s,n,t] of [['pos',2,0],['uv',2,8],['chip',4,16]]){
  const j=gl.getAttribLocation(program,s);gl.enableVertexAttribArray(j);gl.vertexAttribPointer(j,n,gl.FLOAT,false,32,t)
@@ -2354,10 +2373,10 @@ function initMash(){
   const radius=hypot(u,v);
   if(radius>.914+.04*cos(4*atan2(v,u)+st.seed))continue;
   const x=u+.028*(r()-.5),y=v+.031*(r()-.5)-.044*sin(x*4+1);
-  const a={x,y,bx:x,by:y,rx:x,ry:y,z:0,vz:0,vx:0,vy:0,ax:0,ay:0,weight:(.87+.31*r())*(1-.51*radius*radius),r:.298+.045*r()};
+  const a={x,y,bx:x,by:y,rx:x,ry:y,memory:0,z:0,vz:0,vx:0,vy:0,ax:0,ay:0,weight:(.87+.31*r())*(1-.51*radius*radius),r:.298+.045*r()};
   for(const b of mash){
    const d=hypot(x-b.x,y-b.y);
-   if(d<.244)links.push({a,b,d})
+   if(d<.244)links.push({a,b,d,d0:d})
   }
   mash.push(a)
  }
@@ -2375,7 +2394,7 @@ function bindMash(){
    return {x:a.x,y:a.y,d}
   });
   for(let q of points)q.w=exp(-(q.d*q.d-near*near)*6.6);
-  grips.push({id,x,y,points})
+  grips.push({id,x,y,dx:0,dy:0,progress:0,points})
  }
 }
 // Keep distant parts of the mesh from collapsing into one another during a fold.
@@ -2392,86 +2411,125 @@ function separate(){
   }
  }
 }
+const firmness=[1.08,1.24,1.16,1.02,1.26,1.08,1.22,1.04];
+function confineLinks(amount){
+ for(let i=0;i<links.length;i++){
+   const lk=links[i],{a,b}=lk,dx=b.x-a.x,dy=b.y-a.y;
+   const len=max(.0001,hypot(dx,dy));
+   // Let clay neighbor distances compact & stretch plastically instead of snapping back!
+   if(held.size&&amount>.18){
+     lk.d=clamp(mix(lk.d,len,.08*amount),lk.d0*.58,lk.d0*1.42);
+   }
+   const minL=lk.d0*(.56-.06*amount),maxL=lk.d0*(1.38+.18*amount);
+   if(len<minL||len>maxL){
+     const corr=(clamp(len,minL,maxL)-len)*.44/len;
+     a.x-=dx*corr;a.y-=dy*corr;b.x+=dx*corr;b.y+=dy*corr
+   }
+ }
+}
 function stepMash(dt){
- if(!st.broken)return;
- const sticky=index===2;
- const contained=1-step(.02,.48,st.fold);
- const n=Math.ceil(dt/.010),h=n?dt/n:0,soft=step(.14,.78,st.fold);
+ if(!st.broken||dt<=0)return;
+ const sticky=index===2,firm=firmness[index],s=st;
+ const loose=step(.05,.65,s.fold),exposed=step(.04,.75,s.exposed);
+ const amount=.14*exposed+.86*loose;
+ const n=Math.ceil(dt/.009),h=dt/n;
  const activeContacts=[];
  for(const [id,p] of held){
-   const c=contacts.get(id);
-   const [x,y]=mapPoint(p.x,p.y);
-   activeContacts.push({x:clamp(x,-1.39,1.39),y:clamp(y,-1.09,1.27),vx:c?.vx||0,vy:c?.vy||0})
+   const c=contacts.get(id),[x,y]=mapPoint(p.x,p.y);
+   activeContacts.push({id,x:clamp(x,-1.32,1.32),y:clamp(y,-1.08,1.18),vx:c?.vx||0,vy:c?.vy||0})
+ }
+ for(const g of grips){
+   const pt=activeContacts.find(c=>c.id===g.id);
+   if(!pt)continue;
+   const x=pt.x-g.x,y=pt.y-g.y,d=hypot(x,y);
+   const reach=.48+.42*amount;
+   const carry=(.72+.30*amount)/sqrt(1+(d/reach)**2);
+   g.dx=x*carry;g.dy=y*carry;
+   g.progress=clamp(d/.44)
  }
  for(let j=0;j<n;j++){
   for(let a of mash){
-   const drag=sticky?23:18;
-   a.ax=(a.rx-a.x)*56-drag*a.vx;
-   a.ay=(a.ry-a.y)*56-drag*a.vy;
-   // Plush finger dimple + raised surrounding cushion ring + bilateral central heave!
-   let target=0;
-   for(const f of press)if(f.z>.006){
-     const d=(a.x-f.x)**2+(a.y-f.y)**2;
-     target+=f.z*(.21*exp(-d*4.6)-.54*exp(-d*18.5))
+   a.ox=a.x;a.oy=a.y;
+   // Heavy overdamped plastic butter-clay: holds its sculpted rest position (a.rx, a.ry) with ZERO jelly bounce!
+   const k=(118-32*amount)*firm;
+   const drag=38+8*firm;
+   a.ax=(a.rx-a.x)*k-drag*a.vx;
+   a.ay=(a.ry-a.y)*k-drag*a.vy;
+   let z=0;
+   for(const f of press)if(f.z>.01){
+     const x=a.x-f.x,y=a.y-f.y,d=x*x+y*y;
+     if(d>.64)continue;
+     const pad=exp(-d*5.6),dip=exp(-d*18.0);
+     z+=f.z*(.24*pad-.62*dip);
+     // While shell is mostly gone, finger shoves dense clay outward/inward into sculpted walls
+     const shove=(42+46*amount)*f.z*dip;
+     a.ax+=x*shove;a.ay+=y*shove
    }
-   if(st.squeezePower>.02){
-     const dm=(a.x-st.squeezeX)**2+(a.y-st.squeezeY)**2;
-     target+=st.squeezePower*.34*exp(-dm*5.2)
+   if(s.squeezePower>.02){
+     const dx=a.x-s.squeezeX,dy=a.y-s.squeezeY;
+     const along=dx*s.squeezeAxisX+dy*s.squeezeAxisY;
+     const flank=exp(-(dx*dx+dy*dy)*3.1)*s.squeezePower;
+     z+=.34*flank*exp(-along*along*4.8);
+     a.ax-=along*flank*96*s.squeezeAxisX;
+     a.ay-=along*flank*96*s.squeezeAxisY
    }
-   const clampedTarget=clamp(target,-.44,.34);
-   const k=clampedTarget<a.z?440:96;
-   a.vz+=h*((clampedTarget-a.z)*k-(k===440?28:15)*a.vz);
-   a.z+=h*a.vz
+   for(const ac of activeContacts){
+     const x=a.x-ac.x,y=a.y-ac.y,d=x*x+y*y;
+     if(d>.64)continue;
+     const w=exp(-d*6.8);
+     // Push clay smoothly along exact finger trajectory & pile up a thick ridge ahead of the thumb!
+     const pushGain=(18+28*amount);
+     a.ax+=ac.vx*w*pushGain;a.ay+=ac.vy*w*pushGain;
+     z+=clamp((x*ac.vx+y*ac.vy)*.74,-.10,.36)*w
+   }
+   // True plastic height memory: imprints fast while kneading, holds shape almost permanently when released!
+   const target=clamp(z,-.38,.30);
+   const imprinting=held.size&&abs(target)>.012;
+   const plasticWeight=clamp(.32+.68*amount);
+   if(imprinting){
+     a.memory=mix(a.memory,clamp(a.memory*.48+target*plasticWeight*1.12,-.42,.34),1-exp(-h*7.8));
+   }else{
+     // Ultra-slow relaxation (0.012/s) -> sculpted grooves & ridges stay put, NO bounce-back!
+     a.memory*=exp(-h*(amount>.3?.012:.45));
+   }
+   const load=clamp(a.memory+target*.55,-.44,.34);
+   const stiff=imprinting?420:145;
+   a.vz+=h*((load-a.z)*stiff-2.45*sqrt(stiff)*a.vz);
+   a.z=clamp(a.z+h*a.vz,-.44,.34)
   }
-  for(let {a,b,d} of links){
-   const x=b.x-a.x,y=b.y-a.y,len=max(.0001,hypot(x,y));
-   const k=(len-d)*(len<d?282:sticky?224:168)/len;
-   a.ax+=x*k;a.ay+=y*k;b.ax-=x*k;b.ay-=y*k;
+  for(const lk of links){
+   const {a,b,d}=lk,x=b.x-a.x,y=b.y-a.y,len=max(.0001,hypot(x,y));
+   const spring=(len-d)*(len<d?360:290)*firm/len;
+   const damper=((b.vx-a.vx)*x+(b.vy-a.vy)*y)*3.4/(len*len);
+   const k=spring+damper;
+   a.ax+=x*k;a.ay+=y*k;b.ax-=x*k;b.ay-=y*k
   }
   separate();
-  // Continuous viscous kneading during Stage 1 (no jump/snap when dragging across the potato).
-  if(contained>.02){
-   for(const ac of activeContacts){
-     for(let a of mash){
-       const u=a.x-ac.x,v=a.y-ac.y,d2=u*u+v*v;
-       if(d2>.68)continue;
-       const w=exp(-d2*5.4)*contained;
-       const repel=exp(-d2*11.5)*st.pulse*345*contained;
-       a.ax+=u*repel+ac.vx*w*72;
-       a.ay+=v*repel+ac.vy*w*72
-     }
-   }
-   if(st.squeezePower>.03){
-     for(let a of mash){
-       const dx=a.x-st.squeezeX,dy=a.y-st.squeezeY,d2=dx*dx+dy*dy;
-       const along=dx*st.squeezeAxisX+dy*st.squeezeAxisY;
-       const w=exp(-d2*2.0)*st.squeezePower*contained*42;
-       a.ax-=st.squeezeAxisX*along*w;
-       a.ay-=st.squeezeAxisY*along*w
-     }
-   }
-  }
-  for(let g of grips){
+  for(const g of grips){
    if(!held.has(g.id))continue;
-   let p=held.get(g.id),[x,y]=mapPoint(p.x,p.y);
-   x=clamp(x,-1.39,1.39);y=clamp(y,-1.09,1.27);
-   const dx=x-g.x,dy=y-g.y;
    for(let i=0;i<mash.length;i++){
-    const a=mash[i],b=g.points[i],u=a.x-x,v=a.y-y;
-    const repel=exp(-(u*u+v*v)*10.5)*st.pulse*76*soft;
-    const grip=b.w*(soft*(sticky?252:197)+contained*42);
-    a.ax+=u*repel+(b.x+dx*(.86-.35*contained)-a.x)*grip;
-    a.ay+=v*repel+(b.y+dy*(.86-.35*contained)-a.y)*grip
+    const a=mash[i],b=g.points[i],w=b.w*(95+amount*235);
+    a.ax+=(b.x+g.dx-a.x)*w;
+    a.ay+=(b.y+g.dy-a.y)*w
    }
   }
   for(let a of mash){
    a.vx+=h*a.ax;a.vy+=h*a.ay;
-   a.x=clamp(a.x+h*a.vx,-1.35,1.35);a.y=clamp(a.y+h*a.vy,-1.035,1.235);
-   // Slow-rising mashed-potato plasticity: yields noticeably while kneaded, then softly rebounds.
-   const creep=held.size?(sticky?1.88:1.15)-.38*contained:.24;
-   const recover=sticky?(held.size?.38:.69):(held.size?.62:1.22);
-   a.rx+=((a.x-a.rx)*creep+(a.bx-a.rx)*recover)*h;
-   a.ry+=((a.y-a.ry)*creep+(a.by-a.ry)*recover)*h
+   const speed=hypot(a.vx,a.vy),travel=h*min(1,(2.2+.75*amount)/max(.001,speed));
+   a.x+=a.vx*travel;a.y+=a.vy*travel
+  }
+  confineLinks(amount);
+  for(let a of mash){
+   const dx=a.x-a.bx,dy=a.y-a.by,d=hypot(dx,dy);
+   const rim=step(.52,.95,hypot(a.bx,a.by));
+   const limit=(.18+.44*amount)*(1-rim*(.38-.12*amount));
+   if(d>limit){a.x=a.bx+dx*limit/d;a.y=a.by+dy*limit/d}
+   a.vx=(a.x-a.ox)/h;a.vy=(a.y-a.oy)/h;
+   // TRUE PLASTIC REST POSITION: permanently follows finger trajectory with near-zero rebound!
+   const creep=held.size?(2.2+5.4*amount):.35;
+   const recovery=amount>.32?.005:(held.size?.28:.55)*(1-amount);
+   a.rx+=((a.x-a.rx)*creep+(a.bx-a.rx)*recovery)*h;
+   a.ry+=((a.y-a.ry)*creep+(a.by-a.ry)*recovery)*h
   }
  }
  if(sticky)stepRice(dt,activeContacts);
@@ -3201,7 +3259,7 @@ function calcChips(dt){
  const s=st;
  // Keep connected shell rigid under a tap. A deliberate drag or an exposed
  // patch lets the shell follow more of the moving filling underneath.
- const flex=.065+.935*max(step(.01,.21,hypot(s.dx,s.dy)+abs(s.fx)),step(.085,.69,s.exposed));
+ const flex=.065+.42*max(step(.04,.28,hypot(s.dx,s.dy)+abs(s.fx)),step(.14,.78,s.exposed));
  s.shellFlex=flex;
  for(let b of cells){
   if(b.lost){exposed+=b.area;continue}
@@ -3283,6 +3341,19 @@ function drawGL(dt){
  gl.uniform4f(un.state,s.gap,s.juice,s.soft,s.broken?1:0);
  for(let i=0;i<2;i++){const p=press[i];gl.uniform4f(un[i?'touch2':'touch1'],p.x,p.y,p.z,(s.broken?.356:.277)+s.soft*.089)}
  for(let i=0;i<3;i++){const q=s.dents[i];gl.uniform4f(un['dent'+i],q?.x??0,q?.y??0,q?.z??0,.42)}
+ let moving=0;
+ if(s.stage>1)for(const g of grips){
+   const p=held.get(g.id);
+   if(!p||!(g.progress>.07))continue;
+   const f=lipPoint(g,...mapPoint(p.x,p.y));
+   gl.uniform4f(un['roll'+moving],f.x,f.y,f.ux*f.load,f.uy*f.load);
+   moving++
+ }
+ for(let i=moving;i<3;i++){
+   const f=s.pleats[i-moving];
+   if(f)gl.uniform4f(un['roll'+i],f.x,f.y,f.ux*f.load,f.uy*f.load);
+   else gl.uniform4f(un['roll'+i],0,0,0,0)
+ }
  gl.uniform4f(un.knead,s.dx,s.dy,s.exposed,s.stage===1?s.shellFlex:-1);
  gl.uniform4f(un.other,s.t,s.seam,s.blink,s.broken?1-step(0,.132,s.age):1);
  gl.uniform4f(un.extra,s.soft,s.pulse,s.wave,s.flow);
@@ -3900,7 +3971,7 @@ function reset(add=0,initial=false){
  cells.length=0;pieces.length=0;refreshFloor=true;splits.length=0;seq++;last={};initFilling();
  for(let p of press){p.x=p.y=p.z=0}
  let f=flavors[index];
- st={t:initial?.65:0,blink:0,tx:0,ty:0,turn:restingAngle(),sx:f.sxBase,sy:f.syBase*f.ratio,age:0,broken:false,seam:0,gap:0,open:0,soft:0,fold:0,juice:0,pulse:0,wave:0,flow:0,fx:0,juiceLevel:0,pool:0,dx:0,dy:0,left:0,stage:0,strain:0,seed:Math.random()*TAU,flux:0,ix:0,iy:0,shear:0,torque:0,total:0,dents:[],hits:0,lastHit:-3,combo:0,marked:0,exposed:0,speed:0,worked:0,presses:0,hapticAt:-1,poured:0,pressure:0,delivered:0,spout:0,lastFlow:-3,squeezeX:0,squeezeY:0,squeezePower:0,squeezeAxisX:1,squeezeAxisY:0,bilateralCharge:0,lastLeftAt:-9,lastRightAt:-9,lastLeftY:0,lastRightY:0,lastBurstAt:-9};
+ st={t:initial?.65:0,blink:0,tx:0,ty:0,turn:restingAngle(),sx:f.sxBase,sy:f.syBase*f.ratio,age:0,broken:false,seam:0,gap:0,open:0,soft:0,fold:0,juice:0,pulse:0,wave:0,flow:0,fx:0,juiceLevel:0,pool:0,dx:0,dy:0,left:0,stage:0,strain:0,seed:Math.random()*TAU,flux:0,ix:0,iy:0,shear:0,torque:0,total:0,dents:[],pleats:[],hits:0,lastHit:-3,combo:0,marked:0,exposed:0,speed:0,worked:0,presses:0,hapticAt:-1,poured:0,pressure:0,delivered:0,spout:0,lastFlow:-3,squeezeX:0,squeezeY:0,squeezePower:0,squeezeAxisX:1,squeezeAxisY:0,bilateralCharge:0,lastLeftAt:-9,lastRightAt:-9,lastLeftY:0,lastRightY:0,lastBurstAt:-9};
  if(foodSkins[index]&&!foodSkins[index].ready&&!foodSkins[index].failed)loadFood(foodSkins[index],index);
  initMash();initRice();prepareCells();syncDots();applyFlavorTone();
  updateText('name',f.name);updateText('text',hint(st));
@@ -4159,6 +4230,12 @@ function move(id,p){
  }
  if(s.stage>1)s.worked=clamp(s.worked+force*.141+inward*.045)
 }
+function lipPoint(g,x,y){
+ const d=max(.0001,hypot(g.dx,g.dy)),ux=g.dx/d,uy=g.dy/d;
+ const X=x+.24*ux,Y=y+.24*uy;
+ const r=max(1,hypot(X,Y)/.74);
+ return {x:X/r,y:Y/r,ux,uy,load:step(.06,.28,g.progress)*(.52+.48*g.progress)}
+}
 function up(id,cancel=false){
  if(!held.has(id))return;
  const v=held.get(id);
@@ -4166,7 +4243,12 @@ function up(id,cancel=false){
  if(st.broken&&!cancel){
   if(gesture.time<.13)press[held.size-1].z=max(press[held.size-1].z,.76);
   const [x,y]=mapPoint(v.x,v.y);
-  st.dents.unshift({x:clamp(x,-1.13,1.13),y:clamp(y,-1.1,1.1),z:(st.stage===1?.52:.78)*max(st.pulse,.72)});
+  const g=grips.find(e=>e.id===id);
+  if(st.stage>1&&g&&g.progress>.18){
+    st.pleats.unshift(lipPoint(g,x,y));
+    st.pleats.length=min(st.pleats.length,3)
+  }
+  st.dents.unshift({x:clamp(x,-1.13,1.13),y:clamp(y,-1.1,1.1),z:(st.stage===1?.45:.86)*max(st.pulse,.78)});
   st.dents.length=min(st.dents.length,3)
  }
  // If the first finger lifts before the second, keep the remaining
@@ -4230,7 +4312,8 @@ function hint(s){
 function advance(dt){
  let s=st,g=gesture,f=flavors[index],smooth=(v,target,hz)=>mix(v,target,1-exp(-dt*hz));
  s.t+=dt;if(s.broken)s.age+=dt;
- for(let q of s.dents)q.z*=exp(-dt*.53);
+ for(let q of s.dents)q.z*=exp(-dt*(s.stage===1?.62:.018));
+ for(let q of s.pleats)q.load*=exp(-dt*.015);
  s.flux*=exp(-dt*3.8);s.wave*=exp(-dt*2.6);s.speed*=exp(-dt*8.1);
  if(s.t-s.lastHit>.55)s.combo=0;
  s.squeezePower*=exp(-dt*(held.size===2?.9:2.8));
@@ -4283,13 +4366,14 @@ function advance(dt){
  s.dy=smooth(s.dy,pull?pull*clamp(g.dy,-.75,.75):0,23);
  s.fx=smooth(s.fx,pull?pull*clamp(g.pinch,-.78,1.17):0,21);
  s.flow=smooth(s.flow,g?clamp(g.x,-1,1):0,17);
- const ext=(.081*s.fx+.049*abs(s.dx)-.057*abs(s.dy))*(1-.16*s.soft);
- const force=.065+.019*s.soft;
- const squeeze=s.squeezePower*max(pliable,step(.005,.10,abs(s.fx)));
- s.sx=f.sxBase*clamp(1+hold*force+ext-pliable*s.soft*.064-squeeze*.055,.74,1.36);
- s.sy=f.syBase*f.ratio*clamp(1-hold*force*1.15-ext*.43+.075*abs(s.dy)+pliable*s.soft*.018+squeeze*.048,.7,1.30);
- s.tx=s.dx*.115-hold*s.flow*.016;
- s.ty=(shortStage?(index===3||index===5||index===6?.065:0):0)+(index===2||index===7?.019:index===1?-.015:index===0?-.069:0)+s.dy*.127+hold*.018;
+ const clayGive=step(.12,.72,s.soft);
+ const ext=(.081*s.fx+.049*abs(s.dx)-.057*abs(s.dy))*(.16+.46*clayGive);
+ const force=.011+.024*clayGive;
+ const squeeze=s.squeezePower*max(pliable,step(.005,.10,abs(s.fx)))*(.25+.75*clayGive);
+ s.sx=f.sxBase*clamp(1+hold*force+ext-pliable*s.soft*.088-squeeze*.046,.74,1.36);
+ s.sy=f.syBase*f.ratio*clamp(1-hold*force*.95-ext*.34+.028*abs(s.dy)*clayGive-pliable*s.soft*.062+squeeze*.034,.7,1.30);
+ s.tx=s.dx*(.018+.038*clayGive)-hold*s.flow*.006;
+ s.ty=(shortStage?(index===3||index===5||index===6?.065:0):0)+(index===2||index===7?.019:index===1?-.015:index===0?-.069:0)+s.dy*(.018+.038*clayGive)+hold*(.004+.007*clayGive);
  const lean=restingAngle()*(1-step(.08,.85,s.fold));
  s.turn=smooth(s.turn,lean+(g?g.y*g.dx*.049:0)+s.dy*.048+s.shear*.18,14);
  // Leave a little space at both screen edges when dragging a large, long food.
@@ -4393,7 +4477,7 @@ function main(ms){
  requestAnimationFrame(main);
  if(document.hidden)return;
  if(foodSkins[index]&&!foodSkins[index].ready&&!foodSkins[index].failed)return;
- const hot=gesture||st.t-st.lastFlow<1.9||st.t<activeUntil||st.t<.75||st.pulse>.015||st.wave>.03||steams.length||droplets.length||shockRings.length||toolVis.fade>.02||toolVis.hover||toolVis.linger>0||st.broken&&(st.t-st.lastHit<.92||abs(st.fold-st.worked)>.003||st.stage===4&&st.dents.some(q=>q.z>.11));
+ const hot=gesture||st.t-st.lastFlow<1.9||st.t<activeUntil||st.t<.75||st.pulse>.015||st.wave>.03||steams.length||droplets.length||shockRings.length||toolVis.fade>.02||toolVis.hover||toolVis.linger>0||st.broken&&(st.t-st.lastHit<.92||abs(st.fold-st.worked)>.003||st.stage===4&&st.t-st.lastHit<1.5);
  if(!needSize&&!hot&&ms-prev<32)return;
  let dt=prev?clamp((ms-prev)*.001,.001,.052):.016;prev=ms;
  if(needSize){resize();needSize=false;paused=false}

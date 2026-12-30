@@ -1905,7 +1905,7 @@ function inject(q,amount){
  const i0=clamp(Math.round(cu/UNIT+63.5),6,M-7),j0=clamp(Math.round(cv/UNIT+63.5),6,M-7);
  const fill=flavors[index].filling;
  const rad=(fill&&q.b?fill.width*(.74+.26*step(.005,.06,q.spent)+.18*st.squeezePower):
-   q.central?.158:(q.b?.112:.118))*(isPeel?.86:1);
+   q.central?.158:(q.b?.116:.118))*(isPeel?1.34:1);
  const span=Math.ceil(rad/UNIT)+1;
  const c=cos(q.angle),s=sin(q.angle);
  const area=[];let total=0;
@@ -1913,8 +1913,8 @@ function inject(q,amount){
    const k=j*M+i;
    if(rimMask[k])continue;
    const x=(i-63.5)*UNIT-cu,y=(j-63.5)*UNIT-cv;
-   // Keep injection plump & organic; never stretch into a toothpaste sausage along peel trails!
-   let rx=rad,ry=rad*.90,ca=c,sa=s;
+   // Keep injection plump & organic; during peel, spread evenly inside the jagged torn cavity (no marbles, no sausage!).
+   let rx=rad,ry=rad*.92,ca=c,sa=s;
    if(!isPeel&&dLen>.05&&q.dirPower>.12){
      ca=q.dirX/dLen;sa=q.dirY/dLen;rx=rad*1.12;ry=rad*.90
    }else if(q.central){
@@ -1926,6 +1926,7 @@ function inject(q,amount){
    // Never inject filling onto intact unbroken shell across ANY flavor!
    const underShell=q.b&&!q.central&&bed[k]>.1;
    if(underShell)continue;
+   if(isPeel)w=.42+.58*w;
    area.push({k,w});total+=w
  }
  if(!area.length){
@@ -2167,7 +2168,7 @@ function skinFilm(){
      stamp(field,x,y,sz,sz,max(0,a-.014)*.34);
      // Keep filling cleanly framed INSIDE the broken shell cavity; only crest softly over intact
      // shell lips once genuinely plump & overflowing (never plaster a toothpaste ribbon over intact shell!).
-     const overAmt=bed[k]>.1?max(0,a-.185)*.22:(index===2?0:max(0,a-.065)*.28);
+     const overAmt=bed[k]>.1?max(0,a-.215)*.20:(index===2?0:max(0,a-.095)*.24);
      if(overAmt>.002)stamp(overField,x,y,sz*.96,sz*.96,overAmt)
    }
  }
@@ -3320,9 +3321,11 @@ function pullCrust(c,u,v,du,dv,dm){
    grip.step=run;
    const b=strike(c,pt.x,pt.y,.68+.31*st.speed,true);
    if(!b)continue;
-   // 撕脆壳 cleanly peels dry crispy crust off without stamping dotted/sausage filling trails along the drag line!
+   // Well lush molten filling organically inside the jagged torn cavity (strictly framed by crisp broken shell edges!).
    c.port=crackPort(b,x,y);
    c.dirPower=0;
+   const jitter=.74+.52*Math.random();
+   compress(c,pt,(index===7?.024:index===1?.021:.019)*jitter);
  }
  grip.carry=(grip.carry+dm)%spacing;
  grip.travel+=dm
@@ -4148,6 +4151,8 @@ function down(id,p,isPinch=false){
    c.peel={u:x,v:y,travel:0,carry:0,group:0};
    const b=strike(c,p.x,p.y,.53);
    if(b)c.port=crackPort(b,x,y);
+   c.dirPower=0;
+   compress(c,p,index===7?.022:.017);
    return true
  }
  // Flavors with a center burst respond as soon as two fingers land.

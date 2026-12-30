@@ -1,7 +1,7 @@
 {
-  "timestamp_utc": "2026-12-30T06:00:50.391358+00:00",
-  "target_file": "index.html",
-  "title": "脆皮捏捏 · 全样式爆浆 V10",
+  "timestamp_utc": "2026-12-30T06:15:45.871949+00:00",
+  "target_file": "v11_readonly.html",
+  "title": "脆皮捏捏 · 食物拟真版 V11",
   "audio_integrity": {
     "ok": true,
     "total_clips": 44,
@@ -18,6 +18,7 @@
       "crush": 4
     },
     "samples_sha256": "73eb71a04f80bec3d214cc8eaad817c4a9a947e19c367a5b5631e585576c595d",
+    "matches_v10_baseline_sha": true,
     "raw_json_bytes": 1325576,
     "decoded_pcm_bytes": 993980,
     "total_duration_s": 16.904,
@@ -469,6 +470,70 @@
       }
     ]
   },
+  "materials": {
+    "present": true,
+    "ok": true,
+    "count": 3,
+    "total_decoded_webp_bytes": 701028,
+    "total_rgba_memory_mb_est": 7.11,
+    "textures": [
+      {
+        "index": 0,
+        "hx": 1.109,
+        "map": [
+          0.4460134411632101,
+          0.5866940077466394,
+          0.49951171875,
+          0.5
+        ],
+        "profile_len": 129,
+        "src_len": 281903,
+        "valid_webp": true,
+        "chunk": "VP8X",
+        "bytes": 211408,
+        "width": 1024,
+        "height": 525,
+        "has_alpha": true
+      },
+      {
+        "index": 1,
+        "hx": 1.105,
+        "map": [
+          0.4463023190045249,
+          0.5314200544174136,
+          0.5,
+          0.5029296875
+        ],
+        "profile_len": 129,
+        "src_len": 272007,
+        "valid_webp": true,
+        "chunk": "VP8X",
+        "bytes": 203986,
+        "width": 1024,
+        "height": 512,
+        "has_alpha": true
+      },
+      {
+        "index": 2,
+        "hx": 0.996,
+        "map": [
+          0.49024221887550207,
+          0.4977227633477634,
+          0.49720982142857145,
+          0.5027901785714286
+        ],
+        "profile_len": 129,
+        "src_len": 380871,
+        "valid_webp": true,
+        "chunk": "VP8X",
+        "bytes": 285634,
+        "width": 896,
+        "height": 896,
+        "has_alpha": true
+      }
+    ],
+    "anomalies": []
+  },
   "flavors": {
     "ok": true,
     "count": 7,
@@ -508,85 +573,61 @@
         "kind": "matcha",
         "name": "抹茶流心"
       }
-    ],
-    "has_dots_ui": true,
-    "has_prev_next_ui": true,
-    "curve_custom_kinds": [
-      "drumstick",
-      "sweetpotato",
-      "pokebowl",
-      "tomato",
-      "potato"
-    ],
-    "initFilling_custom_kinds": [
-      "drumstick",
-      "sweetpotato",
-      "pokebowl",
-      "tomato"
     ]
   },
-  "audio_lifecycle": {
+  "compat_and_audio_lifecycle": {
     "checks": {
+      "csp": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src data:; base-uri 'none'; form-action 'none'",
+      "csp_allows_img_data": true,
       "csp_allows_media_data": true,
+      "has_touch_action_none": true,
+      "has_overscroll_none": true,
       "ios_audio_session_playback": true,
       "silent_wav_unlock_el": true,
       "weixin_jsbridge_ready": true,
-      "gesture_unlock_events": [
-        3107
+      "canvas_2d_filter_blur_lines": [
+        157,
+        1404
       ],
       "visibilitychange_lines": [
-        3121
+        3289
       ],
       "pageshow_listener_lines": [],
       "audio_statechange_listener_lines": [],
-      "interrupted_state_check_lines": [
-        2631
-      ],
       "thump_requires_running_lines": [
-        2614,
-        2672,
-        2696,
-        2697
-      ],
-      "play_queues_when_not_running_lines": [
-        2673
+        2779,
+        2837,
+        2861,
+        2862
       ],
       "rub_sound_lines": [
-        2685,
-        2690
+        2850,
+        2855
+      ],
+      "button_keydown_guard_lines": [
+        3254
+      ],
+      "aria_tab_uses_aria_current_lines": [
+        45,
+        71,
+        72,
+        2892
       ]
     },
-    "static_risk_findings": [
-      "No window 'pageshow' / 'focus' recovery hook (iOS Safari BFCache / WeChat return sometimes fires pageshow without visibilitychange).",
-      "No AudioContext 'statechange' listener to observe iOS 'interrupted' -> 'suspended' transitions cleanly.",
-      "thump() immediately returns when ac.state !== 'running', so the low-frequency impact thump is dropped on the very first press (and first press after background if resume is async).",
-      "rubSound() calls play('rub', 0, ...); when ac.state !== 'running', play() returns null while still queuing ac.resume().then(() => startSample('rub', 0, ...)), potentially spawning untracked 0-gain rub BufferSources until audio unlocks."
+    "static_risks": [
+      "Uses CanvasRenderingContext2D.filter='blur(...)' (unsupported in iOS Safari < 17.2; falls back to hard unblurred silhouette shadow).",
+      "No 'pageshow' recovery hook for iOS Safari BFCache / WeChat return.",
+      "No AudioContext 'statechange' listener to track iOS 'interrupted' transitions.",
+      "thump() returns early when ac.state !== 'running', dropping impact thump on async first-tap/post-BG resume.",
+      "rubSound() calls play('rub', 0, ...) even when ac.state !== 'running', queueing untracked 0-gain rub sources on delayed unlock.",
+      "keydown early-returns on e.target.tagName==='BUTTON', blocking ArrowLeft/ArrowRight after clicking #prev/#next/#dots."
     ]
   },
   "perf_static": {
-    "file_bytes": 1472862,
-    "total_lines": 3123,
+    "file_bytes": 2420385,
+    "file_mb": 2.31,
+    "total_lines": 3291,
     "glsl_loop_count": 18,
-    "glsl_loops": [
-      "for(int i=0;i<7;i++)",
-      "for(int i=0;i<2;i++)",
-      "for(int y=-1;y<=1;y++)",
-      "for(int x=-1;x<=1;x++)",
-      "for(int y=-1;y<=1;y++)",
-      "for(int x=-1;x<=1;x++)",
-      "for(int y=-1;y<=1;y++)",
-      "for(int x=-1;x<=1;x++)",
-      "for(int y=-1;y<=1;y++)",
-      "for(int x=-1;x<=1;x++)",
-      "for(int y=-1;y<=1;y++)",
-      "for(int x=-1;x<=1;x++)",
-      "for(int y=-1;y<=1;y++)",
-      "for(int x=-1;x<=1;x++)",
-      "for(int y=-1;y<=1;y++)",
-      "for(int x=-1;x<=1;x++)",
-      "for(int k=0;k<2;k++)",
-      "for(int k=0;k<2;k++)"
-    ],
     "render_scale_cap": 390,
     "fluid_passes_multiplier": 92,
     "mash_substep_dt": 0.01,

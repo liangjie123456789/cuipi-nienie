@@ -1,0 +1,122 @@
+{
+  "meta": {
+    "target_file": "脆皮捏捏-食物拟真版-v11.html (local offline copy, read-only)",
+    "base_commit_reference": "gemini/v10 (2462111)",
+    "executed_at_local": "2026-12-30T14:20:00+08:00",
+    "environment": {
+      "os": "macOS (Apple Silicon workstation)",
+      "browser": "Built-in Chromium WebView (desktop GPU, dpr=2)",
+      "real_iphone_safari_tested": false,
+      "real_iphone_wechat_tested": false,
+      "real_android_wechat_tested": false,
+      "notes": "All mobile 390x844, visibilitychange, iOS blocked-resume, and nogl=1 tests were simulated on desktop Chromium."
+    }
+  },
+  "v11_six_scenarios": {
+    "scenario1_edges_and_empty_plate": {
+      "status": "PASS",
+      "drumstick": {
+        "empty_plate_3_clicks_cracked": false,
+        "text_after_empty_plate": "捏开金黄炸衣，挤出芝士",
+        "left_thick_bulb_cracked": true,
+        "right_narrow_bone_end_cracked": true,
+        "remaining_after_both_ends": 133,
+        "untouched_center_remained_intact": true
+      },
+      "sweetpotato": {
+        "empty_plate_2_clicks_cracked": false,
+        "text_after_empty_plate": "按碎焦糖薄壳，慢慢挤出红薯泥",
+        "left_tip_cracked": true,
+        "right_tip_cracked": true,
+        "remaining_after_both_tips": 132,
+        "untouched_center_remained_intact": true
+      }
+    },
+    "scenario2_pokebowl_texture_and_rice_mud": {
+      "status": "PASS",
+      "intact_texture_crisp": true,
+      "cracked_exposes_matte_white_rice_mud": true,
+      "remaining_after_crack": 123
+    },
+    "scenario3_bilateral_local_cracks_and_lift_first": {
+      "status": "PASS_WITH_SYNTHETIC_CAPTURE_NOTE",
+      "untouched_middle_stayed_intact_on_all_4": true,
+      "drumstick": { "before": "捏开金黄炸衣，挤出芝士", "after2Finger": "沿裂口慢慢挤，还剩 127 片", "afterLift1st": "沿裂口慢慢挤，还剩 125 片" },
+      "sweetpotato": { "before": "按碎焦糖薄壳，慢慢挤出红薯泥", "after2Finger": "沿裂口慢慢挤，还剩 128 片", "afterLift1st": "沿裂口慢慢挤，还剩 125 片" },
+      "pokebowl": { "before": "从三文鱼开始，捏开脆壳", "after2Finger": "沿裂口慢慢挤，还剩 127 片", "afterLift1st": "沿裂口慢慢挤，还剩 124 片" },
+      "potato": { "before": "捏开两处，看看流心从哪儿冒出来", "after2Finger": "按住裂口挤流心，还剩 130 片皮", "afterLift1st": "按住裂口挤流心，还剩 127 片皮" },
+      "setPointerCapture_uncaught_on_synthetic_pointer": {
+        "line": 3236,
+        "error": "NotFoundError: Failed to execute 'setPointerCapture' on 'Element': No active pointer with the given id is found."
+      }
+    },
+    "scenario5_webgl_disabled_2d_fallback": {
+      "status": "PASS_WITH_MINOR_VISUAL_AND_DOM_NOTES",
+      "js_errors": 0,
+      "gl_hidden_when_getContext_null": false,
+      "drumstick_intact_webp_rendered": true,
+      "drumstick_cracked_remaining": 119,
+      "drumstick_cracked_minor_mud_rim_peek_under_neck": true,
+      "pokebowl_intact_webp_rendered": true,
+      "pokebowl_cracked_remaining": 124
+    },
+    "scenario6_rapid_reset_and_cleanup": {
+      "status": "PASS",
+      "rapid_15x_reset_elapsed_ms": 603,
+      "errors_during_rapid_reset": 0,
+      "real_sfx_count": 62,
+      "scrollY": 0
+    }
+  },
+  "audio_and_decode": {
+    "s2_browser_44_clip_decode": {
+      "ok": true,
+      "total": 44,
+      "decoded": 44,
+      "nanCount": 0,
+      "silentCount": 0,
+      "minDurationMs": 122.28,
+      "maxDurationMs": 1054.01,
+      "minPeak": 0.6645,
+      "maxPeak": 0.9276
+    },
+    "s3_first_tap_desktop": {
+      "initialState": "running",
+      "mediaPlaysCount": 1,
+      "mediaPlayDtMs": 39,
+      "realSfxCount": 2,
+      "firstRealSfxLatencyAfterCtxMs": 5,
+      "oscillatorThumpCount": 1,
+      "errors": []
+    },
+    "s4b_simulated_ios_blocked_resume_and_drag": {
+      "resumeCallsCount": 16,
+      "releasedPendingResumes": 15,
+      "realSfxBurstOnUnlockCount": 13,
+      "zeroGainOrphanedRubSfxCount": 4,
+      "oscillatorThumpCount": 0,
+      "finalState": "running",
+      "reproduces_QA_02": true
+    }
+  },
+  "performance": {
+    "input_to_paint_latency_ms": {
+      "samplesMs": [29.1, 15.7, 12.3, 12.2, 10.7],
+      "avgMs": 16.0,
+      "maxMs": 29.1
+    },
+    "desktop_960x680": {
+      "glBuffer": { "width": 1237, "height": 974 },
+      "drumstick_knead_3.5s": { "remainingPieces": 97, "frames": 211, "fps": 60.2, "avgMs": 16.61, "p50Ms": 16.7, "p95Ms": 17.2, "p99Ms": 17.5, "maxMs": 17.7, "jankOver33ms": 0, "jankOver50ms": 0, "heapDeltaKB": 18073, "errorsCount": 0 },
+      "sweetpotato_knead_3.5s": { "remainingPieces": 81, "frames": 211, "fps": 60.1, "avgMs": 16.65, "p50Ms": 16.7, "p95Ms": 17.0, "p99Ms": 17.3, "maxMs": 17.7, "jankOver33ms": 0, "jankOver50ms": 0, "heapDeltaKB": -10912, "errorsCount": 0 },
+      "pokebowl_knead_3.5s": { "remainingPieces": 91, "frames": 211, "fps": 60.1, "avgMs": 16.63, "p50Ms": 16.7, "p95Ms": 17.3, "p99Ms": 17.6, "maxMs": 17.6, "jankOver33ms": 0, "jankOver50ms": 0, "heapDeltaKB": -10634, "errorsCount": 0 },
+      "potato_knead_3.5s": { "remainingPieces": 88, "frames": 211, "fps": 60.1, "avgMs": 16.65, "p50Ms": 16.7, "p95Ms": 17.6, "p99Ms": 17.6, "maxMs": 17.7, "jankOver33ms": 0, "jankOver50ms": 0, "heapDeltaKB": 15705, "errorsCount": 0 }
+    },
+    "mobile_emulated_390x844": {
+      "scrollY_after_kneading": 0,
+      "glBuffer": { "width": 890, "height": 701 },
+      "drumstick_knead_3.5s": { "remainingPieces": 69, "frames": 211, "fps": 60.1, "avgMs": 16.65, "p50Ms": 16.7, "p95Ms": 17.0, "p99Ms": 17.5, "maxMs": 17.6, "jankOver33ms": 0, "jankOver50ms": 0, "heapDeltaKB": 13983, "errorsCount": 0 },
+      "pokebowl_knead_3.5s": { "remainingPieces": 85, "frames": 211, "fps": 60.2, "avgMs": 16.61, "p50Ms": 16.7, "p95Ms": 17.0, "p99Ms": 17.6, "maxMs": 17.6, "jankOver33ms": 0, "jankOver50ms": 0, "heapDeltaKB": 11728, "errorsCount": 0 }
+    }
+  }
+}

@@ -1136,7 +1136,7 @@ void syrupSurface(vec2 p,bool upper){
  vec3 l=liquid(p-off),r=liquid(p+off),u=liquid(p-off.yx),v=liquid(p+off.yx);
  vec2 diff=vec2(thickness(l)-thickness(r),thickness(u)-thickness(v));
  vec2 coarse=vec2(thickness(liquid(p-off*2.55))-thickness(liquid(p+off*2.55)),thickness(liquid(p-off.yx*2.55))-thickness(liquid(p+off.yx*2.55)));
- vec2 slope=(diff*4.4+coarse*1.95)*(1.+.72*edge);
+ vec2 slope=(diff*4.4+coarse*1.95)*(1.+.72*edge)*(type>4.5&&type<6.5?.76:1.);
  vec3 pr=layer>5.5?vec3(0.):bump(p);
  float single=SS(.03,.24,density);
  vec2 wave=vec2(cos(7.2*p.x-2.8*p.y+fracture.w),sin(6.4*p.y+2.9*p.x+fracture.w));
@@ -1305,21 +1305,25 @@ void main(){
    if(albedo.a<.42)discard;
  }
  if(layer==1.){
-   // Richer recessed cavity shadow under intact & cracked shell lips so the mud sits authentically INSIDE!
-   float ao=clamp(C.y*1.25+C.w*5.2+SS(.54,.96,-C.x)*1.38,0.,1.)*.52;
-   gl_FragColor=vec4(vec3(.20,.075,.015)*ao,ao);return;
+   // Soft natural recessed contact shadow under intact & cracked shell lips (never muddy brown!).
+   float ao=clamp(C.y*1.08+C.w*4.2+SS(.56,.96,-C.x)*1.22,0.,1.)*.38;
+   vec3 aoCol=(type>4.5&&type<5.5)?vec3(.42,.08,.14):(type>5.5&&type<6.5)?vec3(.12,.22,.04):(type>6.5)?vec3(.32,.28,.22):vec3(.24,.09,.02);
+   gl_FragColor=vec4(aoCol*ao,ao);return;
  }
  if(layer==2.){
    bool isTom=(type>2.5&&type<3.5);
-   vec3 edgeDark=isTom?vec3(.76,.11,.035):(type<1.5&&type>.5?vec3(.30,.14,.06):shadeColor*.60);
-   vec3 edgeLight=isTom?vec3(1.,.64,.48):(type<2.5&&type>1.5?vec3(.96,.93,.88):pale*.98);
+   bool isStraw=(type>4.5&&type<5.5);
+   bool isMat=(type>5.5&&type<6.5);
+   bool isEgg=(type>6.5);
+   vec3 edgeDark=isTom?vec3(.76,.11,.035):isStraw?vec3(.76,.28,.36):isMat?vec3(.30,.46,.14):isEgg?vec3(.64,.58,.50):(type<1.5&&type>.5?vec3(.30,.14,.06):shadeColor*.62);
+   vec3 edgeLight=isTom?vec3(1.,.64,.48):isStraw?vec3(1.,.92,.93):isMat?vec3(.92,.96,.80):isEgg?vec3(.99,.98,.94):(type<2.5&&type>1.5?vec3(.96,.93,.88):pale*.98);
    if(type<.5){
      float toast=texture2D(tex,UV*1.13).g;
      edgeLight=mix(vec3(.95,.54,.095),vec3(1.,.79,.39),toast);
      edgeDark=vec3(.43,.17,.032);
    }
-   if(C.y<.028){if(C.x>-.60)discard;gl_FragColor=vec4(mix(edgeDark,edgeLight,.30+.20*sin(C.z)),1.);return;}
-   gl_FragColor=vec4(mix(edgeDark,edgeLight,.46+.33*sin(C.z)+.16*UV.y),1.);return;
+   if(C.y<.028){if(C.x>-.60)discard;gl_FragColor=vec4(mix(edgeDark,edgeLight,.36+.22*sin(C.z)),1.);return;}
+   gl_FragColor=vec4(mix(edgeDark,edgeLight,.52+.28*sin(C.z)+.14*UV.y),1.);return;
  }
  if(layer>=4.){syrupSurface(p,layer==4.);return;}
  bool shell=layer>2.5;
@@ -1397,19 +1401,24 @@ void main(){
   col*=1.-.065*press.z;
   if(shell){
    bool isTom=(type>2.5&&type<3.5);
-   float edge=SS(.81,1.,C.x)*min(1.,C.y*3.8);
+   bool isStraw=(type>4.5&&type<5.5);
+   bool isMat=(type>5.5&&type<6.5);
+   bool isEgg=(type>6.5);
+   vec3 crackLine=isTom?vec3(.48,.06,.02):isStraw?vec3(.62,.16,.24):isMat?vec3(.22,.36,.09):isEgg?vec3(.52,.47,.40):vec3(.34,.14,.04);
+   vec3 crackLip=isTom?vec3(1.,.66,.52):isStraw?vec3(1.,.90,.92):isMat?vec3(.92,.96,.80):isEgg?vec3(.99,.98,.94):(type<.5?vec3(1.,.708,.26):pale);
+   float edge=SS(.83,1.,C.x)*min(1.,C.y*3.4);
    if(C.x<0.){
      float rag=-C.x+.055*(grain.g-.5);
-     col*=1.-.183*SS(.745,.812,rag);
-     col=mix(col,isTom?vec3(.42,.04,.01):vec3(.34,.14,.04),.286*SS(.759,.827,rag));
-     col=mix(col,isTom?vec3(1.,.66,.52):(type<.5?vec3(1.,.708,.26):pale),.68*SS(.827,.94,rag));
-     col=mix(col,shadeColor*.69,(type<.5?.36:.53)*SS(.962,1.,rag));
+     col*=1.-.14*SS(.76,.83,rag);
+     col=mix(col,crackLine,.22*SS(.77,.84,rag));
+     col=mix(col,crackLip,.58*SS(.84,.95,rag));
+     col=mix(col,isStraw?vec3(.78,.32,.40):isMat?vec3(.34,.50,.16):isEgg?vec3(.68,.62,.54):shadeColor*.69,(type<.5?.34:.40)*SS(.962,1.,rag));
    }
    col*=1.-.11*SS(.045,.29,GAP)*(1.-SS(.011,.08,abs(q.x-SEAM*(1.-sq(q.y)))));
-   col*=1.-C.y*(.043+.13*max(0.,sin(C.z)));
-   col=mix(col,isTom?vec3(1.,.68,.54):pale,edge*.69);
+   col*=1.-C.y*(.043+.12*max(0.,sin(C.z)));
+   col=mix(col,crackLip,edge*.62);
    col+=vec3(.14,.105,.058)*SS(.032,.22,C.w)*max(0.,dot(N,light));
-   col=mix(col,middle*.84,.65*(1.-SS(-.25,.04,N.z)));
+   col=mix(col,middle*.86,.58*(1.-SS(-.25,.04,N.z)));
   }
  }else{
    // === PHOTOREALISTIC VELVET-MATTE CLOUD-CLAY / BUTTER-CLAY MUD SHADER ===
@@ -1881,14 +1890,15 @@ function openChannel(b){
 }
 // Inject plump, directional filling directly out of the active crack or bilateral middle.
 function inject(q,amount){
- const dLen=hypot(q.dirX,q.dirY);
- const ox=dLen>.05?(q.dirX/dLen)*.048*clamp(q.dirPower):0;
- const oy=dLen>.05?(q.dirY/dLen)*.048*clamp(q.dirPower):0;
+ const isPeel=toolMode==='peel'&&st.stage<2;
+ const dLen=isPeel?0:hypot(q.dirX,q.dirY);
+ const ox=dLen>.05?(q.dirX/dLen)*.032*clamp(q.dirPower):0;
+ const oy=dLen>.05?(q.dirY/dLen)*.032*clamp(q.dirPower):0;
  const cu=clamp(q.u+ox,-.94,.94),cv=clamp(q.v+oy,-.94,.94);
  const i0=clamp(Math.round(cu/UNIT+63.5),6,M-7),j0=clamp(Math.round(cv/UNIT+63.5),6,M-7);
  const fill=flavors[index].filling;
- const rad=fill&&q.b?fill.width*(.74+.26*step(.005,.06,q.spent)+.18*st.squeezePower):
-   q.central?.158:(q.b?.116:.118);
+ const rad=(fill&&q.b?fill.width*(.74+.26*step(.005,.06,q.spent)+.18*st.squeezePower):
+   q.central?.158:(q.b?.112:.118))*(isPeel?.86:1);
  const span=Math.ceil(rad/UNIT)+1;
  const c=cos(q.angle),s=sin(q.angle);
  const area=[];let total=0;
@@ -1896,25 +1906,25 @@ function inject(q,amount){
    const k=j*M+i;
    if(rimMask[k])continue;
    const x=(i-63.5)*UNIT-cu,y=(j-63.5)*UNIT-cv;
-   // Elongate subtly along knead direction if active, otherwise plump luscious dome.
-   let rx=rad,ry=rad*.88,ca=c,sa=s;
-   if(dLen>.05&&q.dirPower>.12){
-     ca=q.dirX/dLen;sa=q.dirY/dLen;rx=rad*1.28;ry=rad*.86
+   // Keep injection plump & organic; never stretch into a toothpaste sausage along peel trails!
+   let rx=rad,ry=rad*.90,ca=c,sa=s;
+   if(!isPeel&&dLen>.05&&q.dirPower>.12){
+     ca=q.dirX/dLen;sa=q.dirY/dLen;rx=rad*1.12;ry=rad*.90
    }else if(q.central){
      rx=rad*1.12;ry=rad*1.06
    }
    const xr=(x*ca+y*sa)/rx,yr=(y*ca-x*sa)/ry;
    let w=1-xr*xr-yr*yr;
    if(w<=0)continue;
+   // Never inject filling onto intact unbroken shell across ANY flavor!
    const underShell=q.b&&!q.central&&bed[k]>.1;
-   if(underShell&&localCracks())continue;
-   if(underShell)w*=.32;
+   if(underShell)continue;
    area.push({k,w});total+=w
  }
  if(!area.length){
-   // If the torn corner is sub-pixel, keep the outlet on the lifted flake.
+   // If the torn corner is sub-pixel, keep the outlet strictly inside the lifted flake.
    let k=j0*M+i0;
-   if(q.b&&localCracks()){
+   if(q.b){
      const i=clamp(Math.round(q.b.cx/UNIT+63.5),6,M-7);
      const j=clamp(Math.round(q.b.cy/UNIT+63.5),6,M-7);
      k=j*M+i
@@ -1926,9 +1936,9 @@ function inject(q,amount){
    depth[a.k]+=amount*AMOUNT*share;
    if(q.b&&!q.central)holdFilm[a.k]=max(holdFilm[a.k],min(.12,.95*share))
  }
- if(dLen>.05&&q.dirPower>.08){
-   const boost=q.central?1.25:1.18;
-   pushImpulse(cu,cv,(q.dirX/dLen)*boost*clamp(q.dirPower,.35,1.1),(q.dirY/dLen)*boost*clamp(q.dirPower,.35,1.1),.84)
+ if(!isPeel&&dLen>.05&&q.dirPower>.08){
+   const boost=q.central?.78:.44;
+   pushImpulse(cu,cv,(q.dirX/dLen)*boost*clamp(q.dirPower,.25,.85),(q.dirY/dLen)*boost*clamp(q.dirPower,.25,.85),.52)
  }
 }
 function express(dt){
@@ -2146,13 +2156,12 @@ function skinFilm(){
      const ux=r>.01?u/r:0,uy=r>.01?v/r:1;
      const x=u+ux*edgeDrape*.048;
      const y=v+(uy*edgeDrape*.048+(v>0?edgeDrape*.032:0));
-     const sz=(index===1?.071:.068)+.016*min(1,a*.85);
+     const sz=(index===1?.074:.076)+.018*min(1,a*.85);
      stamp(field,x,y,sz,sz,max(0,a-.014)*.34);
-     // Continuous, hole-free over-shell layer: thin initial peek stays inside the crack (layer 5),
-     // while plump lava seamlessly crests over the crispy edges (layer 4) with ZERO internal holes!
-     // Bare rice gets the lower layer only. Double coverage hides the toppings.
-     const overAmt=max(0,a-.046)*(bed[k]>.1?.37:index===2?0:.35);
-     if(overAmt>.002)stamp(overField,x,y,sz*.98,sz*.98,overAmt)
+     // Keep filling cleanly framed INSIDE the broken shell cavity; only crest softly over intact
+     // shell lips once genuinely plump & overflowing (never plaster a toothpaste ribbon over intact shell!).
+     const overAmt=bed[k]>.1?max(0,a-.185)*.22:(index===2?0:max(0,a-.065)*.28);
+     if(overAmt>.002)stamp(overField,x,y,sz*.96,sz*.96,overAmt)
    }
  }
  visible=peak>.035
@@ -2821,17 +2830,19 @@ function scoreCracks(c,dt){
  if(!s.broken||s.stage>1)return;
  c.save();c.translate(s.tx,s.ty);c.rotate(s.turn);c.scale(s.sx,s.sy);c.lineCap='round';c.lineJoin='round';
  const kind=flavors[index].kind;
- const hi=kind==='gooseegg'?'#fffef6':kind==='tomato'?'#ffb094':kind==='sweetpotato'?'#ffbd66':kind==='pokebowl'?'#f8f1e1':'#ffe9a2';
- const lo=kind==='gooseegg'?'#785841':kind==='tomato'?'#6a0b02':kind==='sweetpotato'?'#3b1808':kind==='pokebowl'?'#451c0a':'#643010';
+ const hi=kind==='gooseegg'?'#fffef6':kind==='tomato'?'#ffb89c':kind==='sweetpotato'?'#ffbd66':kind==='strawberry'?'#ffe0e6':kind==='matcha'?'#e4f4b6':kind==='pokebowl'?'#f8f1e1':'#ffe9a2';
+ const lo=kind==='gooseegg'?'#785841':kind==='tomato'?'#750e04':kind==='sweetpotato'?'#3b1808':kind==='strawberry'?'#8f1b32':kind==='matcha'?'#2c4d11':kind==='pokebowl'?'#451c0a':'#643010';
  for(let a of splits){
-  a.age+=dt;if(a.age>.67)continue;
+  a.age+=dt;if(a.age>.42)continue;
   const k=(a.path.length-1)*(.58+.42*step(0,.028,a.age));
-  c.globalAlpha=(1-step(.14,.42,a.age))*.96;
+  c.globalAlpha=(1-step(.07,.32,a.age))*.72;
   for(let j=0;j<Math.ceil(k);j++){
-    const [x,y]=a.path[j],[X,Y]=a.path[j+1],f=min(1,k-j),r=(a.bold?.016:.009)*(1-.78*j/(k+.001));
-    // A crowning pool hides the crack below it.
-    if(localCracks()&&field[clamp(floor(y*invUnit+128),0,N-1)*N+clamp(floor(x*invUnit+128),0,N-1)]>.115)continue;
-    c.beginPath();c.moveTo(x,y+.006);c.lineTo(mix(x,X,f),mix(y,Y,f)+.006);stroke(c,hi,r*1.5);
+    const [x,y]=a.path[j],[X,Y]=a.path[j+1],f=min(1,k-j),r=(a.bold?.010:.0058)*(1-.78*j/(k+.001));
+    // Only etch delicate micro-hairlines on STILL-INTACT dry shell (never over open cavities, lifted chips, or filling!).
+    const bi=clamp(Math.round(x/UNIT+63.5),0,M-1),bj=clamp(Math.round(y/UNIT+63.5),0,M-1);
+    if(bed[bj*M+bi]<=.1)continue;
+    if(field[clamp(floor(y*invUnit+128),0,N-1)*N+clamp(floor(x*invUnit+128),0,N-1)]>.055)continue;
+    c.beginPath();c.moveTo(x,y+.004);c.lineTo(mix(x,X,f),mix(y,Y,f)+.004);stroke(c,hi,r*1.35);
     c.beginPath();c.moveTo(x,y);c.lineTo(mix(x,X,f),mix(y,Y,f));stroke(c,lo,r)
   }
  }
@@ -3303,9 +3314,9 @@ function pullCrust(c,u,v,du,dv,dm){
    const b=strike(c,pt.x,pt.y,.68+.31*st.speed,true);
    if(!b)continue;
    c.port=crackPort(b,x,y);
-   compress(c,pt,.029);
-   if(index!==2&&st.delivered>.02&&grip.group%2===0)
-      spawnStrand(x,y,du/dm*.08,dv/dm*.08,1.26)
+   // Gently reveal soft filling inside the freshly peeled cavity without piping a drag-trail sausage!
+   c.dirPower=0;
+   if(grip.group%2===1)compress(c,pt,.009);
  }
  grip.carry=(grip.carry+dm)%spacing;
  grip.travel+=dm
@@ -3314,14 +3325,15 @@ function peelOffset(b,dt){
  const f=b.peel,g=f.grip;
  if(!f.detached){
    const x=g.u-f.ox,y=g.v-f.oy;
-   const d=hypot(x,y),k=.84*min(1,.33/max(.001,d));
+   const d=hypot(x,y),k=.44*min(1,.14/max(.001,d));
    f.dx=x*k;f.dy=y*k;
-   if(g.released||g.travel-f.at>.40||d>.393){
+   // Crisp short peel-lift then clean snap-off (prevents piles of overlapping polygons sliding over intact shell!).
+   if(g.released||g.travel-f.at>.17||d>.165){
      f.detached=true;
-     if(d>.095){play('crush',.39,1.02+.22*b.weak,.071);st.wave=max(.28,st.wave)}
+     if(d>.065){play('crush',.39,1.02+.22*b.weak,.071);st.wave=max(.18,st.wave)}
    }
  }else f.fadeAge+=dt;
- b.fade=step(.008,.123+.061*b.weak,f.fadeAge)
+ b.fade=step(.006,.086+.042*b.weak,f.fadeAge)
 }
 function calcChips(dt){
  let k=0,alive=0,activated=0,exposed=0;lipStart=vbo.length;
@@ -3367,7 +3379,7 @@ function calcChips(dt){
    const dx=flex*displacement(x,y,0),dy=flex*(displacement(x,y,1)-.16*displacement(x,y,2));
    if(b.peel&&on){
      const lip=b.peel;
-     const riseBy=(.066+.28*hypot(lip.dx,lip.dy))*rise;
+     const riseBy=(.042+.18*hypot(lip.dx,lip.dy))*rise;
      const bend=clamp(.89+.22*(du*lip.dx+dv*lip.dy)/max(.006,b.size*.25),.68,1.13);
      p.tx=x+dx+lip.dx*bend;p.ty=y+dy+lip.dy*bend-riseBy*bend;
      p.lift=lift+riseBy*.58
@@ -4130,7 +4142,7 @@ function down(id,p,isPinch=false){
    c.peel={u:x,v:y,travel:0,carry:0,group:0};
    const b=strike(c,p.x,p.y,.53);
    if(b)c.port=crackPort(b,x,y);
-   compress(c,p,.019);
+   compress(c,p,.008);
    return true
  }
  // Flavors with a center burst respond as soon as two fingers land.
@@ -4428,6 +4440,8 @@ function advance(dt){
    if(held.size!==2||localCracks()||toolMode==='peel'){
      for(const [id,p] of held){
        const c=contacts.get(id);c.age+=dt;
+       // Never continuously hose filling out along the finger path while dragging in 撕脆壳 mode!
+       if(c.peel&&s.stage<2)continue;
        const sustained=1-step(.48,1.35,c.age);
        const rate=s.stage===1?(f.filling?.press??.092)*(c.drag>.045?.76:1):.185;
        if(sustained>0)compress(c,p,dt*sustained*rate*(localCracks()&&held.size===2?.81:1))

@@ -3247,13 +3247,13 @@ function strike(g,x,y,energy,brush=false){
  // Pressure through a bare opening cannot crack a remote island of shell,
  // but make the last few edge pieces easy and satisfying to clean up.
  const peeling=!!g.peel;
- const pickRadius=peeling&&alive.length>10?.032:alive.length<=10?.135:(brush?.068:.086);
+ const pickRadius=alive.length<=14?.165:peeling?(brush?.078:.105):(brush?.072:.092);
  if(b.rank>pickRadius)return false;
  const first=g.pressNo<3;
- const limit=peeling?32:first?13:Infinity;
+ const limit=peeling?Infinity:first?13:Infinity;
  if(g.chipped>=limit)return false;
- const n=peeling?min(limit-g.chipped,brush?(g.peel.group%3===1?3:2):2):min(limit-g.chipped,brush?(first?2:3+floor(hit*1.65)):first?(wasIntact?(index===7?4:3):(index===7?3:2)):4+floor(hit*2));
- const nearby=alive.filter(h=>h.rank<(alive.length<=10?.135:.102)&&hypot(h.x-b.x,h.y-b.y)<(brush?.255:.305));
+ const n=peeling?min(limit-g.chipped,brush?(g.peel.group%2===0?3:2):3):min(limit-g.chipped,brush?(first?2:3+floor(hit*1.65)):first?(wasIntact?(index===7?4:3):(index===7?3:2)):4+floor(hit*2));
+ const nearby=alive.filter(h=>h.rank<max(pickRadius*1.15,.118)&&hypot(h.x-b.x,h.y-b.y)<(brush?.275:.325));
  nearby.sort((a,h)=>a.rank-h.rank);
  let num=0,largest=0;
  for(const h of nearby.slice(0,n)){
@@ -3311,7 +3311,7 @@ function pullCrust(c,u,v,du,dv,dm){
  const grip=c.peel;
  grip.u=u;grip.v=v;
  if(dm<.0001)return;
- const spacing=index===7?.151:.165;
+ const spacing=index===7?.112:.118;
  st.speed=clamp(st.speed+min(.24,dm)*6);
  st.wave=clamp(st.wave+dm*.20);
  c.drag+=dm;
@@ -3324,8 +3324,8 @@ function pullCrust(c,u,v,du,dv,dm){
    // Well lush molten filling organically inside the jagged torn cavity (strictly framed by crisp broken shell edges!).
    c.port=crackPort(b,x,y);
    c.dirPower=0;
-   const jitter=.74+.52*Math.random();
-   compress(c,pt,(index===7?.024:index===1?.021:.019)*jitter);
+   const jitter=.76+.48*Math.random();
+   compress(c,pt,(index===7?.018:index===1?.016:.0145)*jitter);
  }
  grip.carry=(grip.carry+dm)%spacing;
  grip.travel+=dm
@@ -4148,11 +4148,12 @@ function down(id,p,isPinch=false){
    return true
  }
  if(toolMode==='peel'&&s.stage<2){
-   c.peel={u:x,v:y,travel:0,carry:0,group:0};
-   const b=strike(c,p.x,p.y,.53);
+   c.peel={u:x,v:y,travel:0,carry:.072,group:0};
+   const b=strike(c,p.x,p.y,.64);
    if(b)c.port=crackPort(b,x,y);
+   else play('snow',.15,1.04,.08);
    c.dirPower=0;
-   compress(c,p,index===7?.022:.017);
+   compress(c,p,b?(index===7?.022:.017):.012);
    return true
  }
  // Flavors with a center burst respond as soon as two fingers land.

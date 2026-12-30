@@ -117,7 +117,7 @@ dialog .gold{margin-top:4px;height:52px;font-size:19px}
 #dots::-webkit-scrollbar{display:none}
 .dot{position:relative;width:54px;height:46px;padding:3px;border-radius:14px;background:linear-gradient(#fffef7,#faebc4);border:2px solid #713b2058;box-shadow:0 2.5px 0 #713b203a,0 4px 6px #8b4a1a16;flex:0 0 auto;overflow:visible;transition:transform .16s,border-color .16s,background .16s,box-shadow .16s}
 .dot::before{display:none}
-.dot img{width:100%;height:100%;object-fit:contain;pointer-events:none;filter:saturate(1.10) contrast(1.03) drop-shadow(0 2px 3px #6b340e34);transition:transform .16s}
+.dot img{width:100%;height:100%;object-fit:contain;transform:scale(var(--ds,1));pointer-events:none;filter:saturate(1.10) contrast(1.03) drop-shadow(0 2px 3px #6b340e34);transition:transform .16s}
 .dot[aria-current="true"]{background:linear-gradient(#fff7c6,#ffd052);border:2.3px solid var(--line);box-shadow:0 3px 0 var(--line),inset 0 1.5px 0 #fffbd0,0 5px 10px #9e521428;transform:translateY(-2px) scale(1.06);z-index:1}
 .dot:hover{border-color:#713b2099;transform:translateY(-2px)}
 .dot[aria-current="true"]:hover{transform:translateY(-2px) scale(1.06)}
@@ -133,8 +133,8 @@ dialog .gold{margin-top:4px;height:52px;font-size:19px}
 .mcard:hover{transform:translateY(-3px)}
 .mcard[aria-current="true"]{background:radial-gradient(circle at 50% 44%,#ffe99c80 0%,#ffefba36 58%,transparent 86%)}
 .mthumb{width:100%;height:112px;display:flex;align-items:center;justify-content:center;background:transparent;padding:2px 6px;overflow:visible}
-.mthumb img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;filter:saturate(1.12) contrast(1.03) drop-shadow(0 8px 12px #6b340e32);transition:transform .18s}
-.mcard[aria-current="true"] .mthumb img{transform:scale(1.04);filter:saturate(1.16) contrast(1.04) drop-shadow(0 10px 14px #823f0d44)}
+.mthumb img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;transform:scale(var(--ms,1));filter:saturate(1.12) contrast(1.03) drop-shadow(0 8px 12px #6b340e32);transition:transform .18s}
+.mcard[aria-current="true"] .mthumb img{transform:scale(calc(var(--ms,1) * 1.04));filter:saturate(1.16) contrast(1.04) drop-shadow(0 10px 14px #823f0d44)}
 .mname{position:relative;z-index:2;font-size:15px;font-weight:900;color:#633318;line-height:1.25;letter-spacing:.03em;padding:3px 12px;border-radius:99px;transition:background .16s}
 .mcard[aria-current="true"] .mname{background:linear-gradient(#ffe47a,#ffca42);color:#58280e;box-shadow:0 2px 6px #b565162e}
 .mnow{display:none}
@@ -3957,13 +3957,16 @@ function makePotatoThumb(){
 }
 const potatoThumbUrl=makePotatoThumb();
 function thumbSrc(idx){return foodSkins[idx]?.src||potatoThumbUrl}
+// Exact optical-area equalization factors so wide ovals (yam/egg/potato), circles (matcha/tomato), and tall hearts (strawberry) look uniform in size!
+const menuOpticalScale={1:.91,6:.96,7:1.14,3:.89,4:1.14,5:1.03};
+const dockOpticalScale={1:1.02,6:.95,7:1.16,3:.92,4:1.12,5:1.00};
 const dotsEl=$('dots'),menuEl=$('menu'),menuGrid=$('menuGrid');
 const dotButtons=displayOrder.map((idx,pos)=>{
  const f=flavors[idx];
  const b=document.createElement('button');
  b.className='dot';b.type='button';b.setAttribute('role','tab');
  b.title=f.name;b.setAttribute('aria-label',f.name);
- const im=document.createElement('img');im.src=thumbSrc(idx);im.alt='';im.decoding='async';
+ const im=document.createElement('img');im.src=thumbSrc(idx);im.alt='';im.decoding='async';im.style.setProperty('--ds',dockOpticalScale[idx]||1);
  b.appendChild(im);
  b.onclick=()=>{if(pos!==orderPos)reset(pos-orderPos)};
  dotsEl.appendChild(b);return b
@@ -3973,7 +3976,7 @@ const menuCards=displayOrder.map((idx,pos)=>{
  const card=document.createElement('button');
  card.className='mcard';card.type='button';card.setAttribute('aria-label',f.name);
  card.innerHTML='<span class="mnow" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><div class="mthumb"></div><div class="mname"></div>';
- const im=document.createElement('img');im.src=thumbSrc(idx);im.alt='';im.decoding='async';
+ const im=document.createElement('img');im.src=thumbSrc(idx);im.alt='';im.decoding='async';im.style.setProperty('--ms',menuOpticalScale[idx]||1);
  card.querySelector('.mthumb').appendChild(im);
  card.querySelector('.mname').textContent=f.name;
  card.onclick=()=>{

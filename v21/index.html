@@ -82,7 +82,91 @@ dialog .gold{margin-top:4px;height:52px;font-size:19px}
 @media(max-height:580px){header{padding:11px 14px}.logo{font-size:19px}.round{width:36px}#name{font-size:20px}.nav{gap:12px}#select .round{width:30px}#select{gap:0}.dot{height:26px}.gold{height:40px;padding-inline:24px;font-size:16px}.tip{font-size:12.5px}#bottom{gap:7px}.mbtn{height:26px;padding:0 9px;font-size:11.5px}.step p{font-size:13px}}
 @media (max-width:410px){.tip{font-size:clamp(11px,3.53vw,14px);letter-spacing:.02em}.nav{gap:13px}#name{font-size:min(7vw,26px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* === Streaming Loading Splash === */
+#splash{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:repeating-linear-gradient(0deg,#ffeec8 0 26px,#fce4b2 26px 52px),repeating-linear-gradient(90deg,#ffeec8 0 26px,#fce4b2 26px 52px);background-blend-mode:multiply;transition:opacity .36s ease,transform .36s ease}
+#splash.out{opacity:0;transform:scale(1.03);pointer-events:none}
+.sp-stage{position:relative;width:118px;height:112px;display:grid;place-items:center}
+.sp-shadow{position:absolute;bottom:8px;width:78px;height:18px;border-radius:50%;background:#b96e2c44;filter:blur(3px);animation:spShadow 1.05s ease-in-out infinite}
+.sp-bun{width:92px;height:86px;transform-origin:50% 82%;animation:spBounce 1.05s cubic-bezier(.45,.05,.55,.95) infinite;filter:drop-shadow(0 6px 10px #a6571b2e)}
+.sp-spark{position:absolute;width:16px;height:16px;animation:spSpark 1.4s ease-in-out infinite}
+.sp-spark.s1{top:6px;left:4px;animation-delay:0s}
+.sp-spark.s2{top:10px;right:2px;width:13px;height:13px;animation-delay:.45s}
+.sp-spark.s3{bottom:24px;right:0;width:11px;height:11px;animation-delay:.85s}
+.sp-title{font-size:26px;font-weight:1000;letter-spacing:.08em;color:#663215;text-shadow:0 2px 0 #fffdf3;margin-top:2px}
+.sp-bar{width:214px;height:13px;padding:2px;border-radius:99px;background:#fff8e6;border:2.2px solid var(--line);box-shadow:0 2.5px 0 var(--line),inset 0 2px 3px #e5c38b66;overflow:hidden}
+.sp-fill{height:100%;width:18%;border-radius:99px;background:linear-gradient(90deg,#ffae24,#ffd659,#ffbe33);box-shadow:inset 0 2px 0 #fff4a6;animation:spGlide 3.2s cubic-bezier(.2,.75,.35,1) forwards;transition:width .24s ease}
+.sp-fill.js{animation:none}
+.sp-msg{font-size:13.5px;font-weight:750;color:#824b29;letter-spacing:.04em;min-height:20px}
+@keyframes spBounce{0%,100%{transform:translateY(0) scaleX(1.08) scaleY(.88)}38%{transform:translateY(-16px) scaleX(.94) scaleY(1.08)}70%{transform:translateY(2px) scaleX(1.06) scaleY(.92)}}
+@keyframes spShadow{0%,100%{transform:scale(1.08);opacity:.78}38%{transform:scale(.72);opacity:.35}70%{transform:scale(1.02);opacity:.7}}
+@keyframes spSpark{0%,100%{transform:scale(.6) rotate(0deg);opacity:.35}50%{transform:scale(1.18) rotate(22deg);opacity:1}}
+@keyframes spGlide{0%{width:14%}35%{width:44%}70%{width:68%}100%{width:80%}}
+
+/* === Top Menu Pill Button === */
+.menu-pill{height:clamp(44px,min(6.7vh,5vw),58px);padding:0 13px 0 11px;gap:6px;border-radius:99px;background:linear-gradient(#fffef6,#ffe8ac);border:2.5px solid var(--line);box-shadow:0 3px 0 var(--line),inset 0 -4px 0 #f2c977,0 6px 8px #94552f22;font-size:14.5px;font-weight:900;color:#633216;letter-spacing:.03em;white-space:nowrap}
+.menu-pill svg{width:17px;height:17px;flex-shrink:0}
+.menu-badge{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:#e67a1e;color:#fffdf6;font-size:11.5px;font-weight:900;line-height:1}
+
+/* === Clickable Title Hint === */
+#name{cursor:pointer}
+.name-caret{display:inline-block;margin-left:3px;font-size:.54em;opacity:.62;transform:translateY(-1px)}
+
+/* === Visual Inline Thumbnail Strip (Upgraded #dots) === */
+#dots{display:flex;align-items:center;justify-content:safe center;gap:6px;max-width:min(94vw,430px);padding:4px 8px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x}
+#dots::-webkit-scrollbar{display:none}
+.dot{position:relative;width:40px;height:40px;padding:3px;border-radius:13px;background:linear-gradient(#fffdf5,#fae8c2);border:2px solid #713b2055;box-shadow:0 2px 0 #713b2033;flex:0 0 auto;transition:transform .16s,border-color .16s,background .16s,box-shadow .16s}
+.dot::before{display:none}
+.dot img{width:100%;height:100%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 1px 1.5px #6b331433)}
+.dot[aria-current="true"]{background:linear-gradient(#fff6c8,#ffd666);border-color:var(--line);box-shadow:0 2.5px 0 var(--line),inset 0 1.5px 0 #fff9c4;transform:translateY(-2px) scale(1.09);z-index:1}
+.dot:hover{border-color:#713b20aa;transform:translateY(-1px)}
+.dot[aria-current="true"]:hover{transform:translateY(-2px) scale(1.09)}
+
+/* === Visual Menu Drawer (<dialog id="menu">) === */
+#menu{padding:20px 16px 22px;width:min(94vw,448px);max-height:86dvh;border-radius:30px;text-align:left}
+.mhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;padding:0 4px}
+.mhead h2{font-size:22px;margin:0;line-height:1.2;font-weight:1000}
+.msub{font-size:12.5px;color:#8a5838;margin:3px 0 0;font-weight:650}
+.mclose{width:36px;height:36px;border-radius:50%;background:linear-gradient(#fffef7,#fae6b8);border:2px solid var(--line);box-shadow:0 2px 0 var(--line)}
+.mclose svg{width:16px;height:16px}
+.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;touch-action:pan-y}
+.mcard{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:11px 8px 10px;border-radius:20px;background:linear-gradient(#fffef8,#fdf0d0);border:2.2px solid #713b2044;box-shadow:0 3px 0 #713b2024;gap:4px;touch-action:pan-y}
+.mcard:hover{border-color:#713b2099;transform:translateY(-2px)}
+.mcard[aria-current="true"]{background:linear-gradient(#fff9d6,#ffe084);border-color:var(--line);box-shadow:0 3px 0 var(--line),inset 0 2px 0 #fff9c9}
+.mthumb{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 38% 32%,#fffef9 0%,#fae9c5 76%,#f0d5a2 100%);box-shadow:inset 0 0 0 1.5px #e7c68b88,0 3px 6px #9152211a;padding:6px;margin-bottom:2px}
+.mthumb img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 3px #6b331438)}
+.mname{font-size:15px;font-weight:900;color:#5e2e14;line-height:1.25}
+.mtag{font-size:11.5px;font-weight:650;color:#8e5c3a;line-height:1.25}
+.mnow{position:absolute;top:7px;right:7px;padding:2px 7px;border-radius:99px;background:#e4761b;color:#fffdf6;font-size:10.5px;font-weight:900;letter-spacing:.02em;display:none}
+.mcard[aria-current="true"] .mnow{display:inline-block}
+.mrank{position:absolute;top:7px;left:8px;font-size:11px;font-weight:900;color:#b27a4d;opacity:.8}
+
+@media (max-width:600px){.menu-pill{height:42px;padding:0 10px 0 9px;font-size:13.5px;gap:5px}.menu-pill svg{width:15px;height:15px}.dot{width:37px;height:37px}#dots{gap:5px;padding:3px 6px}.mthumb{width:68px;height:68px}}
+@media (max-width:365px){.menu-pill{padding:0 8px;font-size:12.5px}.dot{width:34px;height:34px}}
+@media(max-height:580px){.menu-pill{height:36px;font-size:12.5px;padding:0 9px}.dot{width:30px;height:30px;border-radius:9px}}
 </style></head><body>
+<div id="splash" role="status" aria-live="polite" aria-label="正在加载脆皮捏捏">
+<div class="sp-stage" aria-hidden="true">
+<div class="sp-shadow"></div>
+<svg class="sp-spark s1" viewBox="0 0 24 24"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4Z" fill="#ffbe26" stroke="#713b20" stroke-width="1.6" stroke-linejoin="round"/></svg>
+<svg class="sp-spark s2" viewBox="0 0 24 24"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4Z" fill="#ff8f3a" stroke="#713b20" stroke-width="1.6" stroke-linejoin="round"/></svg>
+<svg class="sp-spark s3" viewBox="0 0 24 24"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4Z" fill="#ffe169" stroke="#713b20" stroke-width="1.6" stroke-linejoin="round"/></svg>
+<svg class="sp-bun" viewBox="0 0 72 66">
+<g stroke-linejoin="round" stroke-linecap="round">
+<path d="M5 39Q3 22 22 16l2-10 13 7 12-7-1 10Q67 20 66 40Q66 60 37 61Q7 61 5 39Z" stroke="#fffdf0" stroke-width="11" fill="#fffdf0"/>
+<path d="M6 40C4 26 13 17 30 17S64 13 66 39Q69 59 37 60Q7 61 6 40Z" stroke="#633518" stroke-width="4.4" fill="#ffb51b"/>
+<path d="M10 42Q5 20 31 19Q61 14 63 37Q57 49 36 49T10 42" fill="#ffdb49"/>
+<path d="M16 31Q18 26 24 25" stroke="#fffac9" stroke-width="5"/>
+<path d="M22 38v3m26-3v3M31 41q4 6 8 0" stroke="#5e2f18" stroke-width="4" fill="none"/>
+<path d="M15 45h6m28 0h6" stroke="#ff9062" stroke-width="4"/>
+<path d="M28 17l7 7-3 6 11-5" stroke="#633518" stroke-width="3.5" fill="none"/>
+<path d="M24 5l3 5m12-7-1 6m13-3-5 5" stroke="#653016" stroke-width="4.2"/>
+</g></svg>
+</div>
+<div class="sp-title">脆皮捏捏</div>
+<div class="sp-bar"><div class="sp-fill" id="spFill"></div></div>
+<div class="sp-msg" id="spMsg">正在烤制焦糖红薯脆壳…</div>
+</div>
 <main id="app">
 <canvas id="cloth" aria-hidden="true"></canvas>
 <header>
@@ -100,18 +184,22 @@ dialog .gold{margin-top:4px;height:52px;font-size:19px}
 </g></svg>
 <div class="logotext" aria-hidden="true"><span data-letter="脆">脆</span><span data-letter="皮">皮</span><span data-letter="捏">捏</span><span data-letter="捏">捏</span></div></div>
 <div class="tools">
+<button class="menu-pill" id="menuBtn" type="button" aria-label="打开选款菜单" title="查看全部 8 款脆皮捏捏">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="2" fill="#ffe17c"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2" fill="#fffdf3"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2" fill="#fffdf3"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2" fill="#ffe17c"/></svg>
+<span>选款</span><span class="menu-badge">8</span>
+</button>
 <button class="round" id="sound" aria-label="声音" aria-pressed="true" title="开关声音">
 <svg class="ico" viewBox="0 0 24 24"><path d="M3.5 8.6H7l5-4.2v15.2l-5-4H3.5q-1 0-1-1v-5q0-1 1-1Z" fill="currentColor" stroke-width="1.8"/><path id="loud" d="M15.8 8.5q3.1 3.5 0 7M19 5q5.8 7 0 14"/><path id="silent" d="m16 9 6 6m0-6-6 6"/></svg>
 </button>
 <button class="round" id="help" aria-label="怎么玩" title="怎么玩"><svg class="ico" viewBox="0 0 24 24"><path d="M7 8a5 4.8 0 1 1 8.1 3.6C14 12.6 12 13 12 15" stroke-width="3.2"/><circle fill="currentColor" stroke="none" cx="12" cy="20" r="1.75"/></svg></button>
 </div>
 </header>
-<div id="select" aria-label="选择款式"><div class="nav"><button id="prev" class="round" aria-label="上一种款式"><svg class="ico" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><h1 aria-live="polite" id="name">爆浆西红柿</h1><button id="next" class="round" aria-label="下一种款式"><svg class="ico" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div><div id="dots" role="tablist" aria-label="快速切换款式"></div></div>
+<div id="select" aria-label="选择款式"><div class="nav"><button id="prev" class="round" aria-label="上一种款式"><svg class="ico" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><h1 aria-live="polite" id="name" role="button" tabindex="0" title="点击打开选款菜单">焦糖芝士红薯</h1><button id="next" class="round" aria-label="下一种款式"><svg class="ico" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div><div id="dots" role="tablist" aria-label="快速切换款式"></div></div>
 <div id="desk">
 <canvas class="scene" id="plate"></canvas><canvas class="scene" id="resting"></canvas><canvas class="scene" id="shade"></canvas><canvas class="scene" id="gl"></canvas><canvas class="scene" id="fx"></canvas>
 <div id="toy" role="button" tabindex="0" aria-label="点按捏碎脆皮，流心会随按压从裂口渗出。按住划动，继续揉捏。可用空格键操作。"></div>
 </div>
-<div id="bottom"><div class="tip"><svg id="finger" class="ico" viewBox="0 0 26 26"><path d="M3 10a6.5 6.5 0 1 1 12.8-.6M8 15V7.7C8 5 11.5 5 11.5 7.6V13c.2-2 3.3-2 3.7.3.6-1.6 3.4-1.2 3.7.6 1.1-1.4 3.7-.6 3.5 1.6l-.4 4Q21.4 25 16 24.6h-3.4a6 6 0 0 1-5-2.5l-4-5.6c-1.5-2.4 1.1-4.2 2.8-2.3L8 16Z" fill="#fffbdf"/></svg><span id="text" aria-live="polite">轻压果蒂，挤出鲜红果浆</span></div>
+<div id="bottom"><div class="tip"><svg id="finger" class="ico" viewBox="0 0 26 26"><path d="M3 10a6.5 6.5 0 1 1 12.8-.6M8 15V7.7C8 5 11.5 5 11.5 7.6V13c.2-2 3.3-2 3.7.3.6-1.6 3.4-1.2 3.7.6 1.1-1.4 3.7-.6 3.5 1.6l-.4 4Q21.4 25 16 24.6h-3.4a6 6 0 0 1-5-2.5l-4-5.6c-1.5-2.4 1.1-4.2 2.8-2.3L8 16Z" fill="#fffbdf"/></svg><span id="text" aria-live="polite">按碎焦糖薄壳，挤出蜜薯流心</span></div>
 <div id="modebar" role="group" aria-label="玩法工具">
 <button type="button" class="mbtn" data-tool="hand" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 13V6.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V12m0-1a1.5 1.5 0 0 1 3 0v3.5c0 4-2.6 6.5-6.5 6.5-2.6 0-4.4-1.2-5.6-3.3L4.2 14a1.5 1.5 0 0 1 2.4-1.8L9 14.5"/></svg>手捏</button>
 <button type="button" class="mbtn" data-tool="spoon" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="16.5" cy="7.5" rx="3.4" ry="4.8" transform="rotate(42 16.5 7.5)" fill="#fff7dd"/><path d="M13.5 10.5 4.8 19.2"/></svg>铁勺敲壳</button>
@@ -120,10 +208,17 @@ dialog .gold{margin-top:4px;height:52px;font-size:19px}
 <button id="again" class="gold"><svg class="ico" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 .7 6M3 4v6h6"/></svg>再捏一个</button></div>
 <dialog id="guide">
 <h2>怎么玩？</h2>
-<div class="step"><div class="mini"><svg class="ico" viewBox="0 0 32 32"><ellipse cx="16" cy="21" rx="13" ry="7" fill="#ffbe20"/><path d="M16 3v14m-5-5 5 5 5-5M6 5l2 3m18-3-2 3"/></svg></div><div><b>8 款脆皮捏捏随时切换</b><p>点箭头或彩色圆点换口味。西红柿可以从两侧往中间挤，大鹅蛋可以沿着裂口慢慢剥。</p></div></div>
+<div class="step"><div class="mini"><svg class="ico" viewBox="0 0 32 32"><ellipse cx="16" cy="21" rx="13" ry="7" fill="#ffbe20"/><path d="M16 3v14m-5-5 5 5 5-5M6 5l2 3m18-3-2 3"/></svg></div><div><b>8 款脆皮捏捏随时切换</b><p>点右上角「选款」菜单、点顶部缩略图或左右箭头，随时切换 8 款：焦糖芝士红薯、抹茶流心、爆浆大鹅蛋、爆浆西红柿、爆浆炸鸡腿、三文鱼波奇饭、流心土豆、草莓流心。</p></div></div>
 <div class="step"><div class="mini"><svg class="ico" viewBox="0 0 32 32"><path d="M10 16H2m5-5-5 5 5 5m15-5h8m-5-5 5 5-5 5M17 4l-5 9 7 3-5 12"/></svg></div><div><b>试试三种手感</b><p>轻点捏碎薄壳，长按挤出流心。用铁勺敲开脆壳，或选「撕脆壳」，按住往外拖。慢拉能掀起薄片，快拉会咔嚓连碎。</p></div></div>
 <div class="step"><div class="mini"><svg class="ico" viewBox="0 0 32 32"><path d="M16 3C13 10 6 13 6 19a10 10 0 0 0 20 0c0-6-7-9-10-16Z" fill="#ffbe20"/><path d="M11 19q0 5 5 5" stroke="white"/></svg></div><div><b>三文鱼饭里藏着鱼籽</b><p>揉动米饭，把毛豆和鱼丁推到一起。按住橙红色鱼籽，戴上耳机听它在指下爆开。</p></div></div>
 <button class="gold" id="close">开始捏捏</button>
+</dialog>
+<dialog id="menu" aria-label="选择脆皮捏捏款式">
+<div class="mhead">
+<div><h2>选一款来捏</h2><p class="msub">共 8 款酥脆爆浆 · 点击直接开捏</p></div>
+<button type="button" class="mclose" id="menuClose" aria-label="关闭菜单"><svg class="ico" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+</div>
+<div class="mgrid" id="menuGrid"></div>
 </dialog>
 <div id="notice" hidden>当前浏览器无法显示 3D 画面。请在开启硬件加速的 Safari 或 Chrome 中打开。</div>
 </main>
@@ -1522,7 +1617,8 @@ function skinQuad(c,f){
  c.drawImage(f.image,-x/a,-y/b,1/a,1/b)
 }
 function loadFood(f,i){
- if(!f||!/^data:image\/webp;base64,[a-zA-Z0-9+/]+=*$/.test(f.src)||f.src.length>750000||f.profile.length!==129)return;
+ if(!f||f.loading||f.ready||f.failed||!/^data:image\/webp;base64,[a-zA-Z0-9+/]+=*$/.test(f.src)||f.src.length>750000||f.profile.length!==129)return;
+ f.loading=true;
  const img=new Image();
  img.onload=()=>{
   f.image=img;
@@ -3701,19 +3797,99 @@ const flavors=[
  {kind:'gooseegg',name:'爆浆大鹅蛋',dot:'#ff8b17',hue:[.97,.925,.845],shadeColor:[.72,.59,.48],shadowColor:[.64,.205,.014],middle:[1.026,1.002,.955],cream:[1.12,.48,.009],pale:[1.,.996,.954],pitch:1.15,crust:'#f2e7d3',dark:'#bd9e7e',crumb:'#fffef5',ratio:0.712,sxBase:1.68,syBase:1.68,cap:5.12,flowRate:1.56,viscosity:1.38,burstBoost:1.61,
   filling:{tap:.042,press:.134,pinch:.304,opening:.084,crest:.392,width:.145,down:.265,drag:1.36}}
 ];
-const displayOrder=[3,7,1,0,2,4,5,6];
+const displayOrder=[1,6,7,3,0,2,4,5];
 let orderPos=0,index=displayOrder[0],st,gesture=null,held=new Map(),keyMode=false;
 const press=[{x:0,y:0,z:0},{x:0,y:0,z:0}],toy=$('toy');
-const dotsEl=$('dots');
+const flavorTags={
+ 1:'黄油焦糖 · 绵密流心',
+ 6:'宇治脆巧 · 浓香茶心',
+ 7:'超大薄脆 · 溏心蛋黄',
+ 3:'饱满蜡壳 · 鲜红爆汁',
+ 0:'酥脆炸衣 · 蜂蜜芝士',
+ 2:'爆珠鱼籽 · 软糯米饭',
+ 4:'经典烤皮 · 黄油薯泥',
+ 5:'奶霜糖壳 · 酸甜果酱'
+};
+function makePotatoThumb(){
+ const c=document.createElement('canvas');c.width=c.height=128;
+ const g=c.getContext('2d');
+ g.save();g.translate(64,66);g.rotate(-.16);
+ g.beginPath();g.ellipse(0,0,54,42,0,0,TAU);
+ const gr=g.createRadialGradient(-16,-16,6,0,0,58);
+ gr.addColorStop(0,'#f6bc52');gr.addColorStop(.55,'#d98d28');gr.addColorStop(1,'#8c4a0f');
+ g.fillStyle=gr;g.fill();
+ g.fillStyle='#6c360b88';
+ for(const [x,y,r] of [[-24,-10,2.2],[-4,-18,1.8],[20,-8,2.1],[-14,14,2],[14,12,1.9],[30,4,1.6],[-30,8,1.7]]){
+   g.beginPath();g.ellipse(x,y,r*1.3,r*.85,.3,0,TAU);g.fill();
+ }
+ g.beginPath();g.ellipse(-18,-18,16,8,-.4,0,TAU);
+ g.fillStyle='#fff4cc4a';g.fill();
+ g.restore();return c.toDataURL('image/png');
+}
+const potatoThumbUrl=makePotatoThumb();
+function thumbSrc(idx){return foodSkins[idx]?.src||potatoThumbUrl}
+const dotsEl=$('dots'),menuEl=$('menu'),menuGrid=$('menuGrid');
 const dotButtons=displayOrder.map((idx,pos)=>{
  const f=flavors[idx];
  const b=document.createElement('button');
  b.className='dot';b.type='button';b.setAttribute('role','tab');
- b.style.setProperty('--swatch',f.dot);b.title=f.name;b.setAttribute('aria-label',f.name);
+ b.title=f.name;b.setAttribute('aria-label',f.name);
+ const im=document.createElement('img');im.src=thumbSrc(idx);im.alt='';im.decoding='async';
+ b.appendChild(im);
  b.onclick=()=>{if(pos!==orderPos)reset(pos-orderPos)};
  dotsEl.appendChild(b);return b
 });
-function syncDots(){dotButtons.forEach((b,pos)=>{const on=pos===orderPos?'true':'false';b.setAttribute('aria-current',on);b.setAttribute('aria-selected',on)})}
+const menuCards=displayOrder.map((idx,pos)=>{
+ const f=flavors[idx];
+ const card=document.createElement('button');
+ card.className='mcard';card.type='button';card.setAttribute('aria-label',f.name+'，'+(flavorTags[idx]||''));
+ card.innerHTML='<span class="mrank">0'+(pos+1)+'</span><span class="mnow">正在捏</span><div class="mthumb"></div><div class="mname"></div><div class="mtag"></div>';
+ const im=document.createElement('img');im.src=thumbSrc(idx);im.alt='';im.decoding='async';
+ card.querySelector('.mthumb').appendChild(im);
+ card.querySelector('.mname').textContent=f.name;
+ card.querySelector('.mtag').textContent=flavorTags[idx]||'';
+ card.onclick=()=>{
+   menuEl.close();
+   if(pos!==orderPos)reset(pos-orderPos);
+   else{audioReady();play('tap',.42,1.25)}
+ };
+ menuGrid.appendChild(card);return card
+});
+function syncDots(){
+ dotButtons.forEach((b,pos)=>{
+   const on=pos===orderPos?'true':'false';
+   b.setAttribute('aria-current',on);b.setAttribute('aria-selected',on);
+   if(pos===orderPos&&b.scrollIntoView)b.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});
+ });
+ menuCards.forEach((c,pos)=>c.setAttribute('aria-current',pos===orderPos?'true':'false'));
+}
+function openMenu(){audioReady();play('tap',.42,1.2);if(!menuEl.open)menuEl.showModal()}
+$('menuBtn').onclick=openMenu;
+$('name').onclick=openMenu;
+$('name').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openMenu()}};
+$('menuClose').onclick=()=>menuEl.close();
+menuEl.addEventListener('click',e=>{if(e.target===menuEl){const r=menuEl.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)menuEl.close()}});
+let splashGone=false,bgQueued=false;
+function setSplash(pct,msg){
+ const f=$('spFill'),m=$('spMsg');
+ if(f){f.classList.add('js');f.style.width=pct+'%'}
+ if(m&&msg)m.textContent=msg;
+}
+function queueBgSkins(){
+ if(bgQueued)return;bgQueued=true;
+ const rest=displayOrder.filter(i=>i!==index&&foodSkins[i]&&!foodSkins[i].ready&&!foodSkins[i].loading);
+ let k=0;
+ const next=()=>{if(k>=rest.length)return;const idx=rest[k++];loadFood(foodSkins[idx],idx);setTimeout(next,95)};
+ setTimeout(next,120);
+}
+function hideSplash(){
+ if(splashGone)return;splashGone=true;
+ setSplash(100,'准备好了，开捏！');
+ const sp=$('splash');
+ if(sp){setTimeout(()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),420)},120)}
+ queueBgSkins();
+}
+setTimeout(hideSplash,4500);
 function updateText(el,message){
  const o=$(el);if(o.textContent===message)return;
  o.textContent=message;if(el==='name'){o.classList.add('pop');o.onanimationend=()=>o.classList.remove('pop')}
@@ -3725,6 +3901,7 @@ function reset(add=0,initial=false){
  for(let p of press){p.x=p.y=p.z=0}
  let f=flavors[index];
  st={t:initial?.65:0,blink:0,tx:0,ty:0,turn:restingAngle(),sx:f.sxBase,sy:f.syBase*f.ratio,age:0,broken:false,seam:0,gap:0,open:0,soft:0,fold:0,juice:0,pulse:0,wave:0,flow:0,fx:0,juiceLevel:0,pool:0,dx:0,dy:0,left:0,stage:0,strain:0,seed:Math.random()*TAU,flux:0,ix:0,iy:0,shear:0,torque:0,total:0,dents:[],hits:0,lastHit:-3,combo:0,marked:0,exposed:0,speed:0,worked:0,presses:0,hapticAt:-1,poured:0,pressure:0,delivered:0,spout:0,lastFlow:-3,squeezeX:0,squeezeY:0,squeezePower:0,squeezeAxisX:1,squeezeAxisY:0,bilateralCharge:0,lastLeftAt:-9,lastRightAt:-9,lastLeftY:0,lastRightY:0,lastBurstAt:-9};
+ if(foodSkins[index]&&!foodSkins[index].ready&&!foodSkins[index].failed)loadFood(foodSkins[index],index);
  initMash();initRice();prepareCells();syncDots();applyFlavorTone();
  updateText('name',f.name);updateText('text',hint(st));
  if(!initial){audioReady();play('tap',.44,1.31)}
@@ -4220,15 +4397,17 @@ function main(ms){
  if(!needSize&&!hot&&ms-prev<32)return;
  let dt=prev?clamp((ms-prev)*.001,.001,.052):.016;prev=ms;
  if(needSize){resize();needSize=false;paused=false}
- if($('guide').open){if(!paused){drawGL(0);decorate(0);paused=true}return}paused=false;
- advance(dt);drawGL(dt);decorate(dt)
+ if($('guide').open||$('menu').open){if(!paused){drawGL(0);decorate(0);paused=true}return}paused=false;
+ advance(dt);drawGL(dt);decorate(dt);
+ if(!splashGone)hideSplash();
 }
 window.addEventListener('resize',()=>{needSize=true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelGesture();if(ac)ac.suspend().catch(()=>{})}else{prev=0;lastUnlockAt=0;audioPrimed=false;unlockPending=false;if(ac&&enabled&&audioUsed)ac.resume().catch(()=>{})}});
 window.addEventListener('pageshow',()=>{prev=0;lastUnlockAt=0;audioPrimed=false;unlockPending=false;if(ac&&enabled&&audioUsed)ac.resume().catch(()=>{})});
 // Start decoding the chosen food first.
 if(location.hash==='#peel'){toolMode='peel';toolButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tool===toolMode)))}
-const lead=location.hash==='#drumstick'?0:(location.hash==='#peel'||location.hash==='#yam')?1:(location.hash==='#rice'||location.hash==='#poke')?2:location.hash==='#potato'?4:location.hash==='#strawberry'?5:location.hash==='#matcha'?6:location.hash==='#egg'?7:3;
+const lead=location.hash==='#drumstick'?0:(location.hash==='#peel'||location.hash==='#yam')?1:(location.hash==='#rice'||location.hash==='#poke')?2:location.hash==='#tomato'?3:location.hash==='#potato'?4:location.hash==='#strawberry'?5:location.hash==='#matcha'?6:location.hash==='#egg'?7:1;
+setSplash(86,'正在烤制「'+flavors[lead].name+'」…');
 loadFood(foodSkins[lead],lead);
-foodSkins.forEach((f,i)=>{if(i!==lead)loadFood(f,i)});reset(displayOrder.indexOf(lead),true);requestAnimationFrame(main);
+reset(displayOrder.indexOf(lead),true);requestAnimationFrame(main);
 </script></body></html>

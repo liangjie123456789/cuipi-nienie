@@ -657,25 +657,30 @@ vec3 rolledLip(vec2 p,vec4 roll){
  float fold=2.45*lip*exp(-sq(lip))-.76*crease;
  return vec3((axis+1.68*u*side)*w*fold,1.02*crease*w);
 }
-// Real trapped air pockets formed by folding thick clay over itself (w>0: plump dome, w<0: popped crater).
-vec4 clayBubble(vec2 p,vec4 b){
+// Real trapped air pockets formed by folding thick clay over itself (w>0: plump organic pillow dome, w<0: popped crater).
+vec4 clayBubble(vec2 p,vec4 b,vec2 warp){
  if(abs(b.w)<.005||b.z<.01)return vec4(0.);
  vec2 d=p-b.xy;
  float r=max(.04,b.z);
- float rn=length(d)/r;
- if(rn>1.38)return vec4(0.);
+ vec2 wd=d+warp*r*.16;
+ float rn=length(wd)/r;
+ if(rn>1.36)return vec4(0.);
  if(b.w>0.){
-   float env=pow(sat(1.-rn*rn),1.36);
-   vec2 nxy=(d/r)*(3.25*env*b.w);
-   float groove=exp(-sq((rn-.97)*7.2))*b.w;
-   float crown=pow(env,1.52)*b.w;
-   return vec4(nxy,crown,groove);
+   // Smooth plump pillowy blister dome with organic contour & directional underside shadow (NO drawn ring outline!).
+   float env=pow(sat(1.-rn*rn),1.25);
+   vec2 dir=wd/max(.001,r);
+   vec2 nxy=dir*(3.85*env*b.w);
+   // Subtle shadow ONLY on the bottom-right shaded side facing away from top-left studio light!
+   float shadeSide=sat(dot(normalize(wd+vec2(.0001)),vec2(.56,.82)));
+   float underAO=exp(-sq((rn-.92)*4.6))*shadeSide*b.w;
+   float crown=pow(env,1.35)*b.w;
+   return vec4(nxy,crown,underAO);
  }
  float k=-b.w;
- float env=pow(sat(1.-rn*rn),1.25);
- vec2 nxy=-(d/r)*(2.65*env*k);
- float ring=exp(-sq((rn-.82)*8.5))*k;
- return vec4(nxy,-env*k,ring*.65);
+ float env=pow(sat(1.-rn*rn),1.22);
+ vec2 nxy=-(wd/r)*(2.75*env*k);
+ float ring=exp(-sq((rn-.78)*7.5))*k;
+ return vec4(nxy,-env*k,ring*.42);
 }
 // Independent per-lobe plumpness / taut swell / post-burst deflation for the 6-lobed Tomato!
 vec3 lobeContrib(vec2 q,float ang,float val){
@@ -1519,7 +1524,8 @@ void main(){
      folds+=rolled*rollGain*bigCrease*(1.-.28*sat(press.z));
     }
    }
-   vec4 bubSum=clayBubble(p,bub0)+clayBubble(p,bub1)+clayBubble(p,bub2)+clayBubble(p,bub3);
+   vec2 bWarp=(lumps.rg-.5)*1.1+(n.rg-.5)*.5;
+   vec4 bubSum=clayBubble(p,bub0,bWarp)+clayBubble(p,bub1,bWarp)+clayBubble(p,bub2,bWarp)+clayBubble(p,bub3,bWarp);
    vec3 dome=vec3(e.xy*.64,sqrt(max(.04,1.-dd)));
    dome.x+=.62*(p.x-SEAM)*exp(-sq((p.x-SEAM)*2.6))*GAP;
    vec3 mound=vec3((body.gb-.50196)*4.6+p*.22,.94);
@@ -1602,12 +1608,12 @@ void main(){
    col+=high*velvetRim*.11;
    if(isPot&&potCream>.01)col+=vec3(.09,.08,.04)*potCream*pow(sat(dot(clay,halfL)),22.);
    if(isTom)col*=1.+.07*clamp(tomW.z,-.75,1.1);
-   // Plump trapped air-bubble domes: luminous taut crown, subtle specular sheen, soft base tuck crease!
+   // Plump trapped air-bubble domes: luminous sunlit crown, silky stretched sheen, directional underside shadow!
    if(abs(bubSum.z)>.005||bubSum.w>.005){
      float bUp=sat(bubSum.z);
-     col=mix(col,high*1.08,bUp*.28);
-     col+=vec3(.11,.095,.075)*bUp*pow(sat(dot(clay,halfL)),16.);
-     col*=1.-.12*sat(bubSum.w)-.095*sat(-bubSum.z);
+     col=mix(col,high*1.10,bUp*.32);
+     col+=vec3(.14,.12,.095)*bUp*pow(sat(dot(clay,halfL)),14.);
+     col*=1.-.16*sat(bubSum.w)-.11*sat(-bubSum.z);
    }
    // Embedded organic jagged crispy shell flakes & crumbs folded right into the kneading clay!
    float chipAmt=sat(.28+.72*SS(.03,.50,max(EXPOSED,MIXED)));
@@ -4783,8 +4789,8 @@ function compressPort(port,amount,dirX=0,dirY=0,dirPower=0){
  if(!s.broken||!port||amount<=0)return;
  if(s.stage===2){s.stage=3;bindMash()}
  if(s.stage>=2)return;
- // While Goose Egg yolk membrane is still intact, hold the golden flood inside the dome (only a tiny glistening trickle)!
- if(index===7&&s.yolk?.intact)amount*=.08;
+ // While Goose Egg yolk membrane is still intact, keep ALL golden yolk sealed cleanly inside the gleaming dome!
+ if(index===7&&s.yolk?.intact)return;
  // On Tomato, once a lobe is already deflated, suppress excess spraying from that deflated sector!
  if(index===3&&s.lobes){
    const lb=nearestTomatoLobe(port.u,port.v);

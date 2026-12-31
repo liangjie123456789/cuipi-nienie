@@ -1339,7 +1339,9 @@ void main(){
  bool shell=layer>2.5;
  if(!shell&&MIXED<.001&&(abs(p.x)>1.24+GAP*.63||abs(p.y)>1.24))discard;
  vec2 q=unbend(shell?UV:p);
- vec3 body=MIXED>.001?texture2D(starchMap,p/3.4+.5).rgb:vec3(0.);
+ vec4 body4=MIXED>.001?texture2D(starchMap,p/3.4+.5):vec4(0.);
+ vec3 body=body4.rgb;
+ float localDye=body4.a;
  if(!shell&&BROKEN<.5){
   vec3 load=bump(q);
   q+=load.xy*.108;
@@ -1431,81 +1433,106 @@ void main(){
    col=mix(col,middle*.86,.58*(1.-SS(-.25,.04,N.z)));
   }
  }else{
-   // === PHOTOREALISTIC VELVET-MATTE CLOUD-CLAY / BUTTER-CLAY MUD SHADER ===
-   // Multi-scale sculpted soft clay pillows, torn spongy craters, directional knead fibers,
-   // warm subsurface crevice shading, and embedded broken crispy shell bits that move with the clay!
-   vec4 flake=texture2D(tex,mat*2.35+grain.r*.018);
-   vec4 lumps=texture2D(tex,mat*.42+vec2(.028*n.g,.036*n.r));
-   vec4 lumps2=texture2D(tex,mat*.85+vec2(-.04*lumps.g,.03*lumps.r));
-   // Billowing 3D clay mound normal + torn spongy ridge normal (replaces flat sandpaper noise!)
-   vec2 grad=vec2(lumps.r-lumps2.g,lumps.g-lumps2.r)*1.45+vec2(n.r-.5,n.g-.5)*.92;
+   // === PHOTOREALISTIC VELVET-MATTE BUTTER-CLAY / MARSHMALLOW-CLAY SHADER ===
+   // Bright, luminous subsurface clay lighting (ZERO gloomy idle shadows!), rich multi-scale whipped
+   // butter-clay fibers & velvety micro-grain that stay sharp during kneading, AND authentic marbled
+   // lava-to-clay color fusion as molten filling absorbs and swirls into the clay!
+   vec4 flake=texture2D(tex,mat*2.45+grain.r*.018);
+   vec4 micro=texture2D(tex,mat*5.6+vec2(flake.g*.04,-flake.r*.04));
+   vec4 lumps=texture2D(tex,mat*.45+vec2(.026*n.g,.034*n.r));
+   vec4 lumps2=texture2D(tex,mat*.92+vec2(-.038*lumps.g,.028*lumps.r));
+   // Plump butter-clay pillow puffs + silky micro-grain normal (stays detailed through full kneading!)
+   vec2 grad=vec2(lumps.r-lumps2.g,lumps.g-lumps2.r)*1.28+vec2(n.r-.5,n.g-.5)*.82;
    float tornRidge=1.-abs(n.r*2.-1.);
-   float tornCrater=SS(.58,.86,lumps2.r*.55+flake.g*.45);
-   vec2 fibre=(grain.gr-.5)*.34+(flake.gb-.5)*.24+grad*1.18;
-   // Directional stretchy cloud-clay pull fibers aligned with real finger drag/knead!
+   float microPore=SS(.56,.84,micro.r*.62+flake.g*.38);
+   vec2 fibre=(grain.gr-.5)*.32+(flake.gb-.5)*.26+(micro.rg-.5)*.20+grad*1.08;
+   // Directional stretchy butter-clay pull fibers aligned with real finger drag/knead!
    vec2 pullVec=def.xy*1.65+knead.xy*.65;
    float pullAmt=clamp(length(pullVec)*2.6,0.,1.);
    vec2 pDir=pullAmt>.05?normalize(pullVec):normalize(q+vec2(.002,-.001));
    vec2 pPerp=vec2(-pDir.y,pDir.x);
-   vec2 fibUV=vec2(dot(mat,pDir)*.62,dot(mat,pPerp)*3.25);
+   vec2 fibUV=vec2(dot(mat,pDir)*.62,dot(mat,pPerp)*3.45);
    vec4 ft1=texture2D(tex,fibUV+vec2(.17,.31));
-   vec4 ft2=texture2D(tex,fibUV*vec2(1.45,2.2)+grain.rg*.04);
-   float stringyStyle=(type<.5||(type>1.5&&type<3.5))?1.:.55;
-   float fibStrand=SS(.44,.79,ft1.r*.58+ft2.g*.42)*(.34+.66*pullAmt)*stringyStyle;
-   float fibSlope=((ft1.g-.5)*1.05+(ft2.r-.5)*.70)*(.55+.65*pullAmt)*stringyStyle;
+   vec4 ft2=texture2D(tex,fibUV*vec2(1.55,2.35)+grain.rg*.04);
+   float stringyStyle=(type<.5||(type>1.5&&type<3.5))?1.:.72;
+   float fibStrand=SS(.42,.78,ft1.r*.56+ft2.g*.44)*(.44+.56*pullAmt)*stringyStyle;
+   float fibSlope=((ft1.g-.5)*1.05+(ft2.r-.5)*.72)*(.58+.62*pullAmt)*stringyStyle;
    fibre+=pPerp*fibSlope;
    float depth=abs(p.x-SEAM*.76);
    float cavity=messy*(1.-SS(.0,.57,depth))*SS(.047,.39,GAP);
    vec3 folds=vec3(0.);
    if(BROKEN>.5){
-    folds=pressureFold(p,touch1)+pressureFold(p,touch2)+.68*(pressureFold(p,dent0)+pressureFold(p,dent1)+pressureFold(p,dent2));
+    // Only live finger presses + gentle fading recent dimples (ZERO fake hardcoded static crease shadows!)
+    folds=pressureFold(p,touch1)+pressureFold(p,touch2)+.32*(pressureFold(p,dent0)+pressureFold(p,dent1)+pressureFold(p,dent2));
     float bigCrease=SS(.10,.48,MIXED);
     if(bigCrease>.001){
-     vec2 loc=p-.22*def.xy-.026*(lumps.rg-.5)-.012*(n.rg-.5);
-     vec3 creases=bendFold(loc,vec2(-.18,-.42),.63,-.38,.105)+bendFold(loc,vec2(.33,.48),.61,.66,-.11)*.78;
-     vec3 rolled=rolledLip(loc,roll0)+.78*rolledLip(loc,roll1)+.58*rolledLip(loc,roll2);
-     folds+=(creases*.34+rolled*1.85)*bigCrease*(1.-.32*sat(press.z));
+     vec2 loc=p-.22*def.xy-.022*(lumps.rg-.5)-.010*(n.rg-.5);
+     vec3 rolled=rolledLip(loc,roll0)+.72*rolledLip(loc,roll1)+.50*rolledLip(loc,roll2);
+     folds+=rolled*1.35*bigCrease*(1.-.32*sat(press.z));
     }
    }
-   vec3 dome=vec3(e.xy*.73,sqrt(max(.022,1.-dd)));
-   dome.x+=.75*(p.x-SEAM)*exp(-sq((p.x-SEAM)*2.6))*GAP;
-   vec3 mound=vec3((body.gb-.50196)*9.1+p*.314,.88);
+   vec3 dome=vec3(e.xy*.64,sqrt(max(.04,1.-dd)));
+   dome.x+=.62*(p.x-SEAM)*exp(-sq((p.x-SEAM)*2.6))*GAP;
+   vec3 mound=vec3((body.gb-.50196)*4.6+p*.22,.94);
    vec3 normal=mix(dome,mound,MIXED);
    vec2 eps=vec2(.042,0.);
    vec2 slope=vec2(deform(p-eps).z-deform(p+eps).z,deform(p-eps.yx).z-deform(p+eps.yx).z)/.084;
-   normal.xy+=slope*(2.35*early+1.85*MIXED)+press.xy*(1.35+1.45*MIXED)+folds.xy*(.72+.68*MIXED);
-   normal.z+=.62*def.z*early;
-   vec3 clay=normalize(normal+vec3(fibre*(.78-.34*MIXED),(.18+.26*messy)*(grain.r-.48)));
-   // Soft matte velvety wrap diffuse (zero plastic sheen on dry clay!)
+   normal.xy+=slope*(1.35*early+.95*MIXED)+press.xy*(.98+.88*MIXED)+folds.xy*(.46+.40*MIXED);
+   normal.z+=.42*def.z*early;
+   vec3 clay=normalize(normal+vec3(fibre*(.70-.10*MIXED),(.16+.18*messy)*(grain.r-.48)));
+   // Soft bright studio subsurface-wrap diffuse (eliminates harsh dark idle shadows!)
    float diffuse=dot(clay,light);
-   float top=SS(-.64,1.02,diffuse);
+   float top=SS(-.84,.96,diffuse);
    bool isTom=(type>2.5&&type<3.5);
    bool isPot=(type>3.5&&type<4.5);
    bool isPoke=(type>1.5&&type<2.5);
-   vec3 flesh=isTom?mix(vec3(.96,.27,.13),vec3(.94,.23,.105),MIXED):(isPot?mix(vec3(1.06,.84,.29),vec3(1.05,.85,.22),MIXED):middle);
-   vec3 high=mix(flesh,isTom?vec3(1.02,.56,.40):(isPoke?vec3(1.,.99,.97):pale),.24-.10*MIXED);
-   // Warm subsurface clay shadow color per flavor (never dull muddy grey!)
-   vec3 warmShadow=vec3(.82,.64,.34);
-   if(type<.5)warmShadow=vec3(.84,.74,.56);
-   else if(type<1.5)warmShadow=vec3(.86,.54,.12);
-   else if(type<2.5)warmShadow=vec3(.80,.77,.72);
-   else if(type<3.5)warmShadow=vec3(.68,.24,.18);
-   else if(type>4.5&&type<5.5)warmShadow=vec3(.82,.54,.58);
-   else if(type>6.5)warmShadow=vec3(.83,.78,.693);
-   else if(type>5.5)warmShadow=vec3(.62,.76,.36);
+   vec3 flesh=isTom?mix(vec3(.97,.30,.15),vec3(.96,.27,.13),MIXED):(isPot?mix(vec3(1.06,.86,.34),vec3(1.05,.86,.27),MIXED):middle);
+   // === MARBLED LAVA-TO-CLAY COLOR FUSION (as molten filling absorbs into the clay!) ===
+   float mixTint=move.z;
+   float mixEven=move.w;
+   float dyeField=clamp(localDye*.88+mixTint*.34,0.,1.);
+   vec3 lavaTint=cream;
+   vec3 lavaDeep=cream*.82;
+   if(type<1.5&&type>.5){lavaTint=vec3(1.05,.48,.06);lavaDeep=vec3(.94,.30,.02);}
+   else if(isTom){lavaTint=vec3(1.0,.21,.08);lavaDeep=vec3(.84,.08,.03);}
+   else if(isPot){lavaTint=vec3(1.06,.75,.12);lavaDeep=vec3(.96,.55,.04);}
+   else if(type>4.5&&type<5.5){lavaTint=vec3(.99,.30,.40);lavaDeep=vec3(.85,.12,.24);}
+   else if(type>5.5&&type<6.5){lavaTint=vec3(.45,.72,.15);lavaDeep=vec3(.25,.50,.07);}
+   else if(type>6.5){lavaTint=vec3(1.05,.74,.14);lavaDeep=vec3(.98,.50,.03);}
+   float dyeAmt=0.;
+   if(dyeField>.004){
+     float swirl=sin(dot(mat,pPerp)*10.5+dot(mat,pDir)*3.0+(lumps.r-.5)*6.2+(lumps2.g-.5)*4.0+def.x*4.2-def.y*4.2);
+     float ribbon=SS(-.32,.66,swirl*.56+(ft1.r-.44)*.95);
+     float fineVein=SS(.40,.84,sin(dot(mat,pPerp)*21.+(lumps2.r-.5)*7.5+(n.g-.5)*3.4));
+     float baseMix=dyeField*mix(.32,.76,mixEven);
+     float marbleMix=dyeField*(1.-.50*mixEven)*(.54*ribbon+.32*fineVein);
+     dyeAmt=clamp(baseMix+marbleMix,0.,.90);
+     vec3 blendedLava=mix(lavaTint,lavaDeep,fineVein*.48*(1.-.55*mixEven));
+     flesh=mix(flesh,blendedLava,dyeAmt);
+   }
+   vec3 high=mix(flesh,isTom?vec3(1.03,.58,.42):(isPoke?vec3(1.,.99,.97):pale),.24-.08*MIXED);
+   // Luminous warm pastel subsurface shadows per flavor (NEVER gloomy dark grey!)
+   vec3 warmShadow=vec3(.91,.78,.52);
+   if(type<.5)warmShadow=vec3(.91,.83,.68);
+   else if(type<1.5)warmShadow=vec3(.92,.68,.30);
+   else if(type<2.5)warmShadow=vec3(.88,.86,.82);
+   else if(type<3.5)warmShadow=vec3(.82,.42,.34);
+   else if(type>4.5&&type<5.5)warmShadow=vec3(.91,.70,.74);
+   else if(type>6.5)warmShadow=mix(vec3(.92,.895,.845),vec3(.95,.76,.40),dyeAmt);
+   else if(type>5.5)warmShadow=vec3(.74,.85,.50);
    vec3 low=flesh*warmShadow;
-   col=mix(low,high,.10+.90*top);
-   // Soft velvety butter-clay / cloud-slime tufts + delicate pulled fibers (silky, never porous Swiss cheese!)
-   float tuft=SS(.46,.76,tornRidge*.56+lumps.r*.44);
-   col=mix(col,high,(.28*tuft+.34*fibStrand)*(.35+.65*messy));
-   col=mix(col,low*.95,tornCrater*.10*(.35+.65*messy));
-   col+=(flake.g-.5)*vec3(.048,.040,.032)*(1.05-.40*MIXED);
-   // Realistic velvety clay folds & thumb-indent warm depth shading
-   col*=1.-.18*cavity-.11*messy*SS(.76,.99,dd)-.10*messy*SS(.56,.78,lumps.g*.68+lumps2.g*.32);
-   col*=1.+clamp(def.z*(1.05*early+.92*MIXED),-.30,.24)-.14*sat(press.z)-.24*sat(folds.z)*(.62+.38*MIXED)-.13*MIXED*(1.-SS(.18,.56,body.r));
-   float ridgeLight=sat(length(folds.xy)*.78)*(1.-sat(folds.z));
-   col=mix(col,high*1.12,ridgeLight*(.20+.38*top));
-   col+=vec3(.055,.046,.026)*ridgeLight*SS(-.16,.79,dot(clay,halfL));
+   col=mix(low,high,.24+.76*top);
+   // Rich tactile butter-clay tufts, whipped silky striations & velvety micro-grain (vivid even when MIXED=1!)
+   float tuft=SS(.45,.76,tornRidge*.54+lumps.r*.46);
+   col=mix(col,high,(.22*tuft+.30*fibStrand)*(.58+.42*messy));
+   col=mix(col,low*.97,microPore*.065*(.65+.35*messy));
+   col+=(flake.g-.5)*vec3(.044,.038,.030)+(micro.g-.5)*vec3(.026,.022,.018);
+   // Clean, soft sculpted clay depth shading (ZERO harsh blackening when idle!)
+   col*=1.-.10*cavity-.06*messy*SS(.78,.99,dd)-.045*messy*SS(.58,.80,lumps.g*.68+lumps2.g*.32);
+   col*=1.+clamp(def.z*(.40*early+.32*MIXED),-.10,.14)-.055*sat(press.z)-.08*sat(folds.z)*(.55+.45*MIXED)-.045*MIXED*(1.-SS(.14,.48,body.r));
+   float ridgeLight=sat(length(folds.xy)*.82)*(1.-sat(folds.z));
+   col=mix(col,high*1.08,ridgeLight*(.24+.36*top));
+   col+=vec3(.055,.046,.028)*ridgeLight*SS(-.16,.79,dot(clay,halfL));
    if(type<.5&&MIXED<.65){
      float grainY=mat.y+.084*sin(3.7*mat.x+mat.y)+.042*(lumps.r-.5)+.057*(lumps2.r-.5);
      vec4 strand=texture2D(tex,vec2(.38*mat.x,grainY*2.1));
@@ -1514,16 +1541,16 @@ void main(){
      col=mix(col,meat*(.80+.21*top),.34*(1.-SS(.21,.65,MIXED)));
    }
    if(type>6.5){
-     // Moist white under the fractured shell, with a narrow albumen highlight.
+     // Luminous pillowy egg-white under fractured shell — naturally gives way to golden yolk marbling as egg yolk absorbs!
      vec3 albumen=normalize(normal+vec3(fibre*.10,0.));
      float spec=pow(sat(dot(albumen,halfL)),47.);
-     vec3 whites=mix(vec3(.77,.718,.646),vec3(1.02,1.,.967),top);
-     whites+=spec*.19;
-     col=mix(col,whites,.64*(1.-.58*MIXED));
+     vec3 whites=mix(vec3(.92,.895,.845),vec3(1.01,1.,.975),top);
+     whites+=spec*.14;
+     col=mix(col,whites,.52*(1.-.55*MIXED)*(1.-.84*dyeAmt));
    }
-   // Delicate powdery-velvet rim bloom (NOT shiny plastic specular!)
-   float velvetRim=pow(1.-sat(clay.z),2.3);
-   col+=high*velvetRim*.085;
+   // Delicate creamy-velvet subsurface rim glow!
+   float velvetRim=pow(1.-sat(clay.z),2.2);
+   col+=high*velvetRim*.11;
    // Embedded organic jagged crispy shell flakes & crumbs folded right into the kneading clay!
    float chipAmt=sat(.28+.72*SS(.03,.50,max(EXPOSED,MIXED)));
    if(chipAmt>.01){
@@ -2199,8 +2226,8 @@ function absorbFilling(dt){
    mPts.push([u,v]);
    dPts.push([p.x,p.y]);
  }
- let changed=false;
- // 1. Absorb surface molten filling right into the kneading clay (fastest under finger + smooth whole-mass fold-in!)
+ let changed=false,sumTaken=0,plateTaken=0;
+ // 1. Absorb surface molten filling right into the kneading clay & transfer its color directly into nearby clay nodes!
  for(let j=16;j<112;j++){
    const v=(j-63.5)*UNIT;
    for(let i=16;i<112;i++){
@@ -2210,7 +2237,19 @@ function absorbFilling(dt){
      let w=0;
      for(const [fu,fv] of mPts){const d2=(u-fu)**2+(v-fv)**2;if(d2<1.2)w=max(w,exp(-d2*2.6))}
      const next=a*exp(-dt*(1.85+6.2*w)*kneadBoost);
-     depth[k]=next<.015?0:next;
+     const clamped=next<.015?0:next;
+     const taken=a-clamped;
+     depth[k]=clamped;
+     if(taken>0){
+       sumTaken+=taken;
+       // Dye nearby clay mesh nodes spatially so the absorbed color physically moves & swirls with the clay!
+       if(((i+j)&1)===0){
+         for(let m=0;m<mash.length;m++){
+           const nd=mash[m],d2=(nd.x-u)**2+(nd.y-v)**2;
+           if(d2<.34)nd.dye=min(1,nd.dye+taken*.012*exp(-d2*7.2))
+         }
+       }
+     }
      changed=true
    }
  }
@@ -2228,15 +2267,30 @@ function absorbFilling(dt){
    }
    let rem=0;
    for(let i=landings.length-1;i>=0;i--){
-     const p=landings[i];
+     const p=landings[i],oldM=p.m;
      let w=0;
      for(const [dx,dy] of dPts){const d2=(p.x-dx)**2+(p.y-dy)**2;if(d2<2.2)w=max(w,exp(-d2*1.4))}
      p.m*=exp(-dt*(1.65+4.8*w)*kneadBoost);
-     if(p.m<.004)landings.splice(i,1);
-     else rem+=p.m
+     if(p.m<.004){plateTaken+=oldM;landings.splice(i,1)}
+     else{plateTaken+=oldM-p.m;rem+=p.m}
    }
    poolMass=rem;s.poured=rem;dirtyPlate=false;changed=true;
    if(rem===0){for(let i=0;i<basin.length;i++)basin[i]=0}
+ }
+ if(sumTaken>0||plateTaken>0){
+   const normGain=sumTaken/(curCap()*AMOUNT*.28)+plateTaken*.95;
+   s.mixTint=clamp(s.mixTint+normGain,0,1);
+   if(plateTaken>0){
+     for(let m=0;m<mash.length;m++){
+       const nd=mash[m];
+       let w=.22;
+       for(const [fu,fv] of mPts){const d2=(nd.x-fu)**2+(nd.y-fv)**2;if(d2<.72)w=max(w,exp(-d2*3.2))}
+       nd.dye=min(1,nd.dye+plateTaken*1.1*w)
+     }
+   }
+ }
+ if(s.stage>=2&&s.mixTint>.05){
+   s.mixEven=clamp(s.mixEven+dt*(.14+.26*s.speed),0,1)
  }
  if(droplets.length&&s.stage>=3)droplets.length=0;
  return changed
@@ -2450,17 +2504,17 @@ function paintRice(){
  gl.activeTexture(gl.TEXTURE0)
 }
 
-const mash=[],links=[],grips=[],density=new Float32Array(N*N),mashData=new Uint8Array(N*N*4);
+const mash=[],links=[],grips=[],density=new Float32Array(N*N),rawDensity=new Float32Array(N*N),dyeDensity=new Float32Array(N*N),mashData=new Uint8Array(N*N*4);
 let mashTex=null;
 function initMash(){
- mash.length=links.length=grips.length=0;density.fill(0);motionGrid.fill(0);
+ mash.length=links.length=grips.length=0;density.fill(0);rawDensity.fill(0);dyeDensity.fill(0);motionGrid.fill(0);
  const r=rng(720476+floor(st.seed*237));
  for(let j=-6;j<=6;j++)for(let i=-6;i<=6;i++){
   const u=(i+(j%2)*.5)*.168,v=j*.155;
   const radius=hypot(u,v);
   if(radius>.914+.04*cos(4*atan2(v,u)+st.seed))continue;
   const x=u+.028*(r()-.5),y=v+.031*(r()-.5)-.044*sin(x*4+1);
-  const a={x,y,bx:x,by:y,rx:x,ry:y,memory:0,z:0,vz:0,vx:0,vy:0,ax:0,ay:0,weight:(.87+.31*r())*(1-.51*radius*radius),r:.298+.045*r()};
+  const a={x,y,bx:x,by:y,rx:x,ry:y,memory:0,dye:0,z:0,vz:0,vx:0,vy:0,ax:0,ay:0,weight:(.87+.31*r())*(1-.51*radius*radius),r:.298+.045*r()};
   for(const b of mash){
    const d=hypot(x-b.x,y-b.y);
    if(d<.244)links.push({a,b,d,d0:d})
@@ -2581,9 +2635,10 @@ function stepMash(dt){
    const imprinting=activeContacts.length&&abs(target)>.012;
    const plasticWeight=shelled?.22:clamp(.48+.52*amount);
    if(imprinting){
-     a.memory=mix(a.memory,clamp(a.memory*.48+target*plasticWeight*1.12,-.42,.34),1-exp(-h*7.8));
+     a.memory=mix(a.memory,clamp(a.memory*.48+target*plasticWeight*1.12,-.36,.32),1-exp(-h*7.8));
    }else{
-     a.memory*=exp(-h*(shelled?.55:s.stage>=2?.012:.024));
+     // Gently relax deep vertical shadow craters when idle while lateral clay shape (a.rx, a.ry) stays sculpted!
+     a.memory*=exp(-h*(shelled?.55:s.stage>=2?.09:.09));
    }
    const load=clamp(a.memory+target*.55,-.44,.34);
    const stiff=imprinting?420:145;
@@ -2595,7 +2650,12 @@ function stepMash(dt){
    const spring=(len-d)*(len<d?360:290)*firm/len;
    const damper=((b.vx-a.vx)*x+(b.vy-a.vy)*y)*3.4/(len*len);
    const k=spring+damper;
-   a.ax+=x*k;a.ay+=y*k;b.ax-=x*k;b.ay-=y*k
+   a.ax+=x*k;a.ay+=y*k;b.ax-=x*k;b.ay-=y*k;
+   // Swirl & blend absorbed lava color smoothly between neighboring clay nodes as you knead!
+   if(s.stage>=2&&activeContacts.length&&abs(a.dye-b.dye)>.005){
+     const avg=(a.dye+b.dye)*.5,rate=h*(.42+.85*s.speed);
+     a.dye=mix(a.dye,avg,rate);b.dye=mix(b.dye,avg,rate)
+   }
   }
   separate();
   if(s.stage>=2){
@@ -2688,11 +2748,14 @@ function displacement(x,y,component){
 
 function bakeMash(){
  if(st.soft<.001)return;
- density.fill(0);
- for(let a of mash)stamp(density,a.x,a.y,a.r*1.015,a.r,a.weight);
- // Shape of the mounds and smaller, irregular folds atop the bulk.
+ density.fill(0);dyeDensity.fill(0);
+ for(let a of mash){
+  stamp(density,a.x,a.y,a.r*1.015,a.r,a.weight);
+  if(a.dye>.002)stamp(dyeDensity,a.x,a.y,a.r*1.06,a.r*1.06,a.weight*a.dye)
+ }
  for(let i=0;i<density.length;i++){
-  let x=density[i];density[i]=x/(1+.48*x)
+  const raw=density[i];rawDensity[i]=raw;
+  density[i]=raw/(1+.48*raw)
  }
  for(let i=0;i<mash.length;i++){
   let a=mash[i];
@@ -2704,7 +2767,7 @@ function bakeMash(){
   mashData[j]=clamp(198*a,0,255);
   mashData[j+1]=clamp(128+245*((density[i-1]||0)-(density[i+1]||0)),0,255);
   mashData[j+2]=clamp(128+245*((density[i-N]||0)-(density[i+N]||0)),0,255);
-  mashData[j+3]=255
+  mashData[j+3]=rawDensity[i]>.04?clamp(Math.round(255*(dyeDensity[i]/rawDensity[i])),0,255):0
  }
  gl.activeTexture(gl.TEXTURE2);
  if(!mashTex){
@@ -3440,7 +3503,7 @@ function drawGL(dt){
  gl.viewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight);
  gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
  gl.uniform4f(un.frame,s.sx,s.sy,s.tx,s.ty);
- gl.uniform4f(un.move,sin(s.turn),cos(s.turn),0,0);
+ gl.uniform4f(un.move,sin(s.turn),cos(s.turn),s.mixTint,s.mixEven);
  gl.uniform4f(un.state,s.gap,s.juice,s.soft,s.broken?1:0);
  for(let i=0;i<2;i++){const p=press[i];gl.uniform4f(un[i?'touch2':'touch1'],p.x,p.y,p.z,(s.broken?.356:.277)+s.soft*.089)}
  for(let i=0;i<3;i++){const q=s.dents[i];gl.uniform4f(un['dent'+i],q?.x??0,q?.y??0,q?.z??0,.42)}
@@ -3480,7 +3543,7 @@ function drawGL(dt){
    gl.uniform4f(un.move,0,1,0,0);
    pass(6,quad);
    gl.uniform4f(un.frame,s.sx,s.sy,s.tx,s.ty);
-   gl.uniform4f(un.move,sin(s.turn),cos(s.turn),0,0)
+   gl.uniform4f(un.move,sin(s.turn),cos(s.turn),s.mixTint,s.mixEven)
  }
  pass(0,quad);
  if(visible)pass(5,quad);
@@ -4125,7 +4188,7 @@ function reset(add=0,initial=false){
  cells.length=0;pieces.length=0;refreshFloor=true;splits.length=0;seq++;last={};initFilling();
  for(let p of press){p.x=p.y=p.z=0}
  let f=flavors[index];
- st={t:initial?.65:0,blink:0,tx:0,ty:0,turn:restingAngle(),sx:f.sxBase,sy:f.syBase*f.ratio,age:0,broken:false,seam:0,gap:0,open:0,soft:0,fold:0,juice:0,pulse:0,wave:0,flow:0,fx:0,juiceLevel:0,pool:0,dx:0,dy:0,left:0,stage:0,strain:0,seed:Math.random()*TAU,flux:0,ix:0,iy:0,shear:0,torque:0,total:0,dents:[],pleats:[],hits:0,lastHit:-3,combo:0,marked:0,exposed:0,speed:0,worked:0,presses:0,hapticAt:-1,poured:0,pressure:0,delivered:0,spout:0,lastFlow:-3,squeezeX:0,squeezeY:0,squeezePower:0,squeezeAxisX:1,squeezeAxisY:0,bilateralCharge:0,lastLeftAt:-9,lastRightAt:-9,lastLeftY:0,lastRightY:0,lastBurstAt:-9};
+ st={t:initial?.65:0,blink:0,tx:0,ty:0,turn:restingAngle(),sx:f.sxBase,sy:f.syBase*f.ratio,age:0,broken:false,seam:0,gap:0,open:0,soft:0,fold:0,juice:0,pulse:0,wave:0,flow:0,fx:0,juiceLevel:0,pool:0,dx:0,dy:0,left:0,stage:0,strain:0,seed:Math.random()*TAU,flux:0,ix:0,iy:0,shear:0,torque:0,total:0,dents:[],pleats:[],hits:0,lastHit:-3,combo:0,marked:0,exposed:0,speed:0,worked:0,presses:0,hapticAt:-1,poured:0,pressure:0,delivered:0,spout:0,lastFlow:-3,mixTint:0,mixEven:0,squeezeX:0,squeezeY:0,squeezePower:0,squeezeAxisX:1,squeezeAxisY:0,bilateralCharge:0,lastLeftAt:-9,lastRightAt:-9,lastLeftY:0,lastRightY:0,lastBurstAt:-9};
  if(foodSkins[index]&&!foodSkins[index].ready&&!foodSkins[index].failed)loadFood(foodSkins[index],index);
  initMash();initRice();prepareCells();syncDots();applyFlavorTone();
  updateText('name',f.name);updateText('text',hint(st));syncProgress(st);
@@ -4486,8 +4549,8 @@ function hint(s){
 function advance(dt){
  let s=st,g=gesture,f=flavors[index],smooth=(v,target,hz)=>mix(v,target,1-exp(-dt*hz));
  s.t+=dt;if(s.broken)s.age+=dt;
- for(let q of s.dents)q.z*=exp(-dt*(s.stage===1?.06:.018));
- for(let q of s.pleats)q.load*=exp(-dt*.015);
+ for(let q of s.dents)q.z*=exp(-dt*(s.stage===1?.18:.42));
+ for(let q of s.pleats)q.load*=exp(-dt*.12);
  s.flux*=exp(-dt*3.8);s.wave*=exp(-dt*2.6);s.speed*=exp(-dt*8.1);
  if(s.t-s.lastHit>.55)s.combo=0;
  s.squeezePower*=exp(-dt*(held.size===2?.9:2.8));

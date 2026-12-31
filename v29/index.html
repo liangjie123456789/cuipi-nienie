@@ -9,11 +9,8 @@
 <script>
 // Start the selected full-size shell before the game and its shaders finish parsing.
 // Hashes only select an entry in a fixed list. They never become asset paths.
-const localAssets=new URL('./assets/',location.href).href;
+const localAssets=new URL(/\/(?:v\d+|play)(?:\/|$)/.test(location.pathname)?'../v29/assets/':'./v29/assets/',location.href).href;
 const artFiles=Object.freeze({"1":localAssets+'yam.webp',"3":localAssets+'tomato.webp',"5":localAssets+'strawberry.webp',"6":localAssets+'matcha.webp',"7":localAssets+'egg.webp',"8":localAssets+'bun.webp',"9":localAssets+'shumai.webp',"10":localAssets+'rice.webp',"11":localAssets+'eclair.webp',"12":localAssets+'peach.webp',"13":localAssets+'tart.webp'});
-if(window===window.top&&(location.search==='?v=29'||location.search==='?v=29.1')){
- try{history.replaceState(null,'',location.search==='?v=29'?'../?v=29':'../?v=29.1')}catch{}
-}
 const plateLinks=new Map([
  ['#yam',1],['#sweetpotato',1],['#peel',1],['#tomato',3],['#potato',4],['#strawberry',5],
  ['#matcha',6],['#gooseegg',7],['#egg',7],['#bun',8],['#shumai',9],['#rice',10],

@@ -15,7 +15,7 @@ const plateLinks=new Map([
  ['#matcha',6],['#gooseegg',7],['#egg',7],['#bun',8],['#shumai',9],['#rice',10],
  ['#eclair',11],['#peach',12],['#tart',13]
 ]);
-const lead=plateLinks.get(location.hash)??12;
+const lead=plateLinks.get(location.hash)??1;
 if(artFiles[lead]){
  const warm=document.createElement('link');
  warm.rel='preload';warm.as='image';warm.fetchPriority='high';warm.href=artFiles[lead];
@@ -4136,7 +4136,7 @@ const flavors=[
  {kind:'gooseegg',name:'爆浆大鹅蛋',dot:'#ff8b17',hue:[.97,.925,.845],shadeColor:[.72,.59,.48],shadowColor:[.64,.205,.014],middle:[1.026,1.002,.955],cream:[1.12,.48,.009],pale:[1.,.996,.954],pitch:1.15,crust:'#f2e7d3',dark:'#bd9e7e',crumb:'#fffef5',ratio:0.712,sxBase:1.68,syBase:1.68,cap:5.12,flowRate:1.56,viscosity:1.38,burstBoost:1.61,
   filling:{tap:.042,press:.134,pinch:.304,opening:.084,crest:.392,width:.145,down:.265,drag:1.36}}
 ];
-// New tasting tray followed by all six original recipes.
+// Keep the six originals first. Append new recipes at the end of displayOrder.
 flavors.push(
  {"kind":"bun","name":"奶黄菠萝包","hint":"捏碎格子酥皮，挤出金黄奶馅","core":"奶黄","dot":"#e29122","crust":"#e29122","dark":"#91440b","crumb":"#ffe08a","hue":[0.8863,0.5686,0.1333],"shadeColor":[0.5686,0.2667,0.0431],"shadowColor":[0.8627,0.4392,0.0235],"middle":[1.0,0.902,0.6745],"cream":[1.0,0.7412,0.1098],"pale":[1.0,0.9843,0.8784],"family":4,"sxBase":1.456,"syBase":1.49,"ratio":1,"angle":-0.132,"pitch":0.93,"firm":1.19,"relief":0.085,"cap":4.18,"flowRate":1.34,"viscosity":1.04,"burstBoost":1.42,"filling":{"tap":0.033,"press":0.114,"pinch":0.255,"opening":0.128,"crest":0.31,"width":0.142,"down":0.16,"drag":1.16}},
  {"kind":"shumai","name":"咸蛋黄烧麦","hint":"捏开褶边，把咸蛋黄揉进糯米","core":"咸蛋黄","dot":"#efbd69","crust":"#efbd69","dark":"#914411","crumb":"#fff1b9","hue":[0.9373,0.7412,0.4118],"shadeColor":[0.5686,0.2667,0.0667],"shadowColor":[0.7686,0.2706,0.0157],"middle":[0.9608,0.8353,0.5961],"cream":[1.0,0.5294,0.0196],"pale":[1.0,0.9529,0.8078],"family":2,"sxBase":1.303,"syBase":1.303,"ratio":1,"angle":-0.045,"pitch":0.98,"firm":1.25,"relief":0.061,"cap":4.38,"flowRate":1.43,"viscosity":1.19,"burstBoost":1.51,"filling":{"tap":0.036,"press":0.123,"pinch":0.261,"opening":0.13,"crest":0.352,"width":0.139,"down":0.2,"drag":1.23}},
@@ -4145,7 +4145,7 @@ flavors.push(
  {"kind":"peach","name":"蜜桃流心","hint":"捏开桃粉脆壳，挤出蜜桃果浆","core":"蜜桃果浆","dot":"#ff7578","crust":"#ff7578","dark":"#aa2536","crumb":"#ffe2c0","hue":[1.0,0.4588,0.4706],"shadeColor":[0.6667,0.1451,0.2118],"shadowColor":[0.7804,0.1255,0.2588],"middle":[1.0,0.8863,0.8118],"cream":[1.0,0.4078,0.4275],"pale":[1.0,0.9725,0.8706],"family":5,"sxBase":1.338,"syBase":1.338,"ratio":1,"angle":0.026,"pitch":1.12,"firm":1.065,"relief":0.022,"cap":4.56,"flowRate":1.52,"viscosity":1.36,"burstBoost":1.5,"filling":{"tap":0.038,"press":0.129,"pinch":0.277,"opening":0.096,"crest":0.357,"width":0.14,"down":0.242,"drag":1.27}},
  {"kind":"tart","name":"焦糖蛋挞","hint":"先捏花边脆壳，再按焦糖挞心","core":"焦糖蛋奶","dot":"#d47d1a","crust":"#d47d1a","dark":"#773711","crumb":"#ffe2a3","hue":[0.8314,0.4902,0.102],"shadeColor":[0.4667,0.2157,0.0667],"shadowColor":[0.6392,0.2118,0.0235],"middle":[1.0,0.9412,0.651],"cream":[1.0,0.5961,0.1255],"pale":[1.0,0.9804,0.8471],"family":4,"sxBase":1.382,"syBase":1.382,"ratio":1,"angle":-0.055,"pitch":1.01,"firm":1.22,"relief":0.068,"cap":3.96,"flowRate":1.27,"viscosity":1.01,"burstBoost":1.4,"filling":{"tap":0.031,"press":0.105,"pinch":0.237,"opening":0.121,"crest":0.294,"width":0.13,"down":0.18,"drag":1.12}}
 );
-const displayOrder=[8,9,10,11,12,13,1,6,7,3,4,5];
+const displayOrder=[1,6,7,3,4,5,8,9,10,11,12,13];
 let orderPos=0,index=displayOrder[0],st,gesture=null,held=new Map(),keyMode=false;
 const press=[{x:0,y:0,z:0},{x:0,y:0,z:0}],toy=$('toy');
 function makePotatoThumb(){

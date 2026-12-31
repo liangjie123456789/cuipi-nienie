@@ -154,10 +154,10 @@ body.version-reader > :not(#versionGame){display:none!important}
 </style></head><body>
 <script>
 // Explicit opt-in links only. All other URLs keep the original homepage.
-if(location.search==='?v=28'||location.search==='?v=27'){
+if(location.search==='?v=29'||location.search==='?v=28'||location.search==='?v=27'){
  const versionFrame=document.createElement('iframe');
  versionFrame.id='versionGame';versionFrame.title='脆皮捏捏';
- versionFrame.src=location.search==='?v=28'?'./v28/':'./v27/';
+ versionFrame.src=location.search==='?v=29'?'./v29/':location.search==='?v=28'?'./v28/':'./v27/';
  document.body.className='version-reader';
  document.body.appendChild(versionFrame);
  window.__cpReady=true

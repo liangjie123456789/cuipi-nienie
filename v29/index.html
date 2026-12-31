@@ -5,11 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#fff0c3">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: 'self'; media-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
-<title>脆皮捏捏 · V29 戳泡泡与卷花</title>
+<title>脆皮捏捏 · V29.1 戳泡泡与卷花</title>
 <script>
 // Start the selected full-size shell before the game and its shaders finish parsing.
 // Hashes only select an entry in a fixed list. They never become asset paths.
-const artFiles=Object.freeze({"1":"./assets/yam.webp","3":"./assets/tomato.webp","5":"./assets/strawberry.webp","6":"./assets/matcha.webp","7":"./assets/egg.webp","8":"./assets/bun.webp","9":"./assets/shumai.webp","10":"./assets/rice.webp","11":"./assets/eclair.webp","12":"./assets/peach.webp","13":"./assets/tart.webp"});
+const localAssets=new URL('./assets/',location.href).href;
+const artFiles=Object.freeze({"1":localAssets+'yam.webp',"3":localAssets+'tomato.webp',"5":localAssets+'strawberry.webp',"6":localAssets+'matcha.webp',"7":localAssets+'egg.webp',"8":localAssets+'bun.webp',"9":localAssets+'shumai.webp',"10":localAssets+'rice.webp',"11":localAssets+'eclair.webp',"12":localAssets+'peach.webp',"13":localAssets+'tart.webp'});
+if(window===window.top&&(location.search==='?v=29'||location.search==='?v=29.1')){
+ try{history.replaceState(null,'',location.search==='?v=29'?'../?v=29':'../?v=29.1')}catch{}
+}
 const plateLinks=new Map([
  ['#yam',1],['#sweetpotato',1],['#peel',1],['#tomato',3],['#potato',4],['#strawberry',5],
  ['#matcha',6],['#gooseegg',7],['#egg',7],['#bun',8],['#shumai',9],['#rice',10],
@@ -47,6 +51,14 @@ header>*{pointer-events:auto}
 .tools{display:flex;gap:clamp(10px,1.2vw,17px)}
 .round{width:clamp(44px,min(6.7vh,5vw),58px);aspect-ratio:1;background:linear-gradient(#fffef7,#fff5d9);border:2.5px solid var(--line);border-radius:50%;box-shadow:0 3px 0 var(--line),inset 0 -4px 0 #f3d69a,0 6px 8px #94552f22}
 #silent,[aria-pressed=false] #loud{display:none}
+#sound{position:relative}
+#sound[data-waiting=yes]:after{content:"";position:absolute;width:9px;height:9px;right:-1px;top:-2px;border-radius:50%;border:1.5px solid #fff8e5;background:#ef9113}
+.testSound{border-radius:19px;background:#f8e6c3;padding:11px;text-align:center;margin:-5px 0 16px}
+.testSound p{margin:0 0 7px;font-size:14px;font-weight:700}
+.testSound button,#audioNote{background:#fff9ea;color:var(--ink);padding:8px 12px;border:1.5px solid var(--line);border-radius:30px;font-size:13px;box-shadow:0 2px var(--line)}
+#audioTry{background:#ffce4c;margin-right:3px}
+#audioNote{position:fixed;z-index:10;top:calc(env(safe-area-inset-top,0px) + 74px);right:22px}
+#audioNote[hidden]{display:none}
 [aria-pressed=false] #silent{display:block}
 #desk{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:900px;height:670px;z-index:1;touch-action:none}
 canvas.scene{width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
@@ -226,7 +238,7 @@ dialog .gold{margin-top:4px;height:52px;font-size:19px}
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="2" fill="#ffe17c"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2" fill="#fffdf3"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2" fill="#fffdf3"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2" fill="#ffe17c"/></svg>
 <span>选款</span><span class="menu-badge">12</span>
 </button>
-<button class="round" id="sound" aria-label="声音" aria-pressed="true" title="开关声音">
+<button class="round" id="sound" aria-label="开启并试听" aria-pressed="false" title="开关声音">
 <svg class="ico" viewBox="0 0 24 24"><path d="M3.5 8.6H7l5-4.2v15.2l-5-4H3.5q-1 0-1-1v-5q0-1 1-1Z" fill="currentColor" stroke-width="1.8"/><path id="loud" d="M15.8 8.5q3.1 3.5 0 7M19 5q5.8 7 0 14"/><path id="silent" d="m16 9 6 6m0-6-6 6"/></svg>
 </button>
 <button class="round" id="help" aria-label="怎么玩" title="怎么玩"><svg class="ico" viewBox="0 0 24 24"><path d="M7 8a5 4.8 0 1 1 8.1 3.6C14 12.6 12 13 12 15" stroke-width="3.2"/><circle fill="currentColor" stroke="none" cx="12" cy="20" r="1.75"/></svg></button>
@@ -247,8 +259,14 @@ dialog .gold{margin-top:4px;height:52px;font-size:19px}
 <button type="button" class="mbtn" data-tool="twirl" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M20 18a10 10 0 1 0-8 4 8 8 0 1 0-7.6-8 5.9 5.9 0 1 0 5.9-6 3.6 3.6 0 1 0 3.5 4"/></svg>卷奶油</button>
 </div>
 <button id="again" class="gold"><svg class="ico" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 .7 6M3 4v6h6"/></svg>再捏一个</button></div>
+<button type="button" id="audioNote" role="status" hidden>点按试音</button>
 <dialog id="guide">
 <h2>怎么玩？</h2>
+<div class="testSound">
+<p id="audioStatus" aria-live="polite">点「试音」听一声脆响</p>
+<button type="button" id="audioTry">试音</button>
+<button type="button" id="audioSwitch">换用兼容声音</button>
+</div>
 <div class="step"><div class="mini"><svg class="ico" viewBox="0 0 32 32"><ellipse cx="16" cy="21" rx="13" ry="7" fill="#ffbe20"/><path d="M16 3v14m-5-5 5 5 5-5M6 5l2 3m18-3-2 3"/></svg></div><div><b>12 款脆皮捏捏随时切换</b><p>点右上角「选款」查看全部，或左右滑动顶部的小食物，点一下换口味。</p></div></div>
 <div class="step"><div class="mini"><svg class="ico" viewBox="0 0 32 32"><path d="M10 16H2m5-5-5 5 5 5m15-5h8m-5-5 5 5-5 5M17 4l-5 9 7 3-5 12"/></svg></div><div><b>试试三种手感</b><p>轻点捏碎薄壳，长按挤出流心。用铁勺敲开脆壳，或选「撕脆壳」，按住往外拖。慢拉能掀起薄片，快拉会咔嚓连碎。</p></div></div>
 <div class="step"><div class="mini"><svg class="ico" viewBox="0 0 32 32"><path d="M16 3C13 10 6 13 6 19a10 10 0 0 0 20 0c0-6-7-9-10-16Z" fill="#ffbe20"/><path d="M11 19q0 5 5 5" stroke="white"/></svg></div><div><b>壳碎了，再玩三种泥</b><p>用手把流心揉进去。选「戳泡泡」一路按爆，戳完会再鼓起一批。选「卷奶油」绕圈堆出螺旋，反向揉开。</p></div></div>
@@ -4180,70 +4198,181 @@ function decorate(dt){
  drawPieces(fx,dt,false);drawTool(fx,dt);
 }
 let ac,master,toneFilter,noiseBuf,bank={},last={},enabled=true,choices={},seq=0;
-let audioUsed=false,unlockEl=null,lastUnlockAt=0,audioPrimed=false;
-function makeSilentWav(){
- const sr=8000,n=960,buf=new Uint8Array(44+n);
- const w=(o,s)=>{for(let i=0;i<s.length;i++)buf[o+i]=s.charCodeAt(i)};
- const u32=(o,v)=>{buf[o]=v&255;buf[o+1]=(v>>8)&255;buf[o+2]=(v>>16)&255;buf[o+3]=(v>>24)&255};
- const u16=(o,v)=>{buf[o]=v&255;buf[o+1]=(v>>8)&255};
- w(0,'RIFF');u32(4,36+n);w(8,'WAVE');
- w(12,'fmt ');u32(16,16);u16(20,1);u16(22,1);u32(24,sr);u32(28,sr);u16(32,1);u16(34,8);
- w(36,'data');u32(40,n);buf.fill(128,44);
- let bin='';for(let i=0;i<buf.length;i++)bin+=String.fromCharCode(buf[i]);
- return 'data:audio/wav;base64,'+btoa(bin);
-}
-function ensureUnlockAudio(){
- if(unlockEl)return unlockEl;
- unlockEl=document.createElement('audio');
- unlockEl.setAttribute('playsinline','');
- unlockEl.setAttribute('webkit-playsinline','');
- unlockEl.playsInline=true;
- unlockEl.preload='auto';
- unlockEl.volume=.01;
- unlockEl.src=makeSilentWav();
- return unlockEl;
-}
-let unlockPending=false,pendingPlays=[],resumePromise=null;
-function audioReady(){
- if(!enabled)return;
- audioUsed=true;
- // Switch iOS 17+ Safari AudioSession to playback so sound plays even with the silent switch on.
- if(navigator.audioSession){try{navigator.audioSession.type='playback'}catch{}}
- // Play a tiny silent WAV inside the user gesture to switch iOS/WeChat AVAudioSession to playback.
- const now=Date.now();
- if(!unlockPending&&(now-lastUnlockAt>3500||!ac||ac.state!=='running')){
-   try{
-     const el=ensureUnlockAudio();
-     el.currentTime=0;
-     unlockPending=true;
-     const p=el.play();
-     if(p&&p.then)p.then(()=>{lastUnlockAt=Date.now();unlockPending=false}).catch(()=>{unlockPending=false});
-     else{lastUnlockAt=now;unlockPending=false}
-   }catch{unlockPending=false}
+// A gesture starts a real sample. Keep a single, reusable media element for
+// iOS WeChat and for browsers where the Web Audio context cannot run.
+const iphoneWechat=/MicroMessenger/i.test(navigator.userAgent)&&(/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1));
+let useMedia=iphoneWechat,hasSound=false,attempt=0,mediaEl=null,retryClip=null;
+let lastClipTime=-Infinity,watch=0,everTried=false,alternateTried=false,noticeTimer=0;
+const waveCache=new Map();
+function soundState(ready,message=''){
+ hasSound=enabled&&ready;
+ const b=$('sound'),on=hasSound?'关闭声音':enabled?'点按开启并试听':'开启声音并试听';
+ b.setAttribute('aria-pressed',String(hasSound));
+ b.setAttribute('aria-label',on);b.title=on;
+ b.dataset.waiting=enabled&&!hasSound?'yes':'no';
+ $('audioSwitch').textContent=useMedia?'换用标准声音':'换用兼容声音';
+ $('audioStatus').textContent=message||(hasSound?(useMedia?'兼容声音 · 已播放':'标准声音 · 已启动'):enabled?'点「试音」听一声脆响':'已静音');
+ clearTimeout(noticeTimer);
+ const note=$('audioNote');
+ note.hidden=!message;
+ if(message){
+  note.textContent=message;
+  noticeTimer=setTimeout(()=>{note.hidden=true},4600)
  }
+}
+function silenceMedia(){
+ attempt++;clearTimeout(watch);retryClip=null;lastClipTime=-Infinity;
+ if(mediaEl){mediaEl.pause();mediaEl.onplaying=mediaEl.onerror=null}
+}
+function setGain(){
+ if(!master||!ac||ac.state==='closed')return;
+ const t=ac.currentTime;
+ master.gain.cancelScheduledValues(t);
+ master.gain.setTargetAtTime(enabled&&!useMedia?.82:0,t,.008)
+}
+function blockNotice(){
+ silenceMedia();soundState(false,'声音未启动，点右上角喇叭重试')
+}
+function playClip(job){
+ if(!enabled||document.hidden)return;
+ if(job.effect)claySound(job.tag,job.gain,job.pan);
+ else startSample(job.tag,job.gain,job.rate,0,job.pan)
+}
+function tryOther(job){
+ if(!enabled||document.hidden)return;
+ if(alternateTried){blockNotice();return}
+ alternateTried=true;
+ silenceMedia();useMedia=!useMedia;
+ setGain();soundState(false);
+ if(useMedia)mediaPlay(job,true);
+ else{
+   audioReady();
+   if(ac?.state==='running')playClip(job);
+   else if(ac)waitForAudio(job);
+   else blockNotice()
+ }
+}
+// Small PCM WAVs are made locally from the game's own samples, including the
+// embedded startup crack. No remote audio request is required for the first tap.
+function makeClip(job){
+ let pcm,rate,cacheKey;
+ if(job.effect){
+   const n=floor(Math.random()*3);
+   cacheKey='effect:'+job.tag+n;
+   if(waveCache.has(cacheKey))return waveCache.get(cacheKey);
+   const buf=contactBuffer(job.tag,n);
+   pcm=buf.getChannelData(0);rate=buf.sampleRate;
+ }else{
+   const tag=job.tag==='tick'?'snap':job.tag;
+   const list=samples[tag]||samples.snap;
+   const i=floor(Math.random()*list.length);
+   cacheKey=tag+i;
+   if(waveCache.has(cacheKey))return waveCache.get(cacheKey);
+   const raw=atob(list[i]);
+   pcm=new Float32Array(raw.length/2);
+   for(let j=0;j<pcm.length;j++){
+     const x=raw.charCodeAt(j*2)+raw.charCodeAt(j*2+1)*256;
+     pcm[j]=(x>32767?x-65536:x)/32768
+   }
+   rate=29400;
+ }
+ const size=Math.floor(pcm.length*44100/rate),bytes=new Uint8Array(44+size*2);
+ const out=new DataView(bytes.buffer);
+ const word=(at,v)=>out.setUint16(at,v,true),num=(at,v)=>out.setUint32(at,v,true);
+ const label=(offset,s)=>{for(let i=0;i<s.length;i++)bytes[offset+i]=s.charCodeAt(i)};
+ label(0,'RIFF');num(4,bytes.length-8);label(8,'WAVEfmt ');num(16,16);word(20,1);word(22,1);
+ num(24,44100);num(28,88200);word(32,2);word(34,16);label(36,'data');num(40,size*2);
+ const scale=job.effect?1.38:job.tag==='tap'?.55:.86;
+ for(let i=0;i<size;i++){
+   const u=i*rate/44100,k=floor(u),val=mix(pcm[k],pcm[min(k+1,pcm.length-1)],u-k);
+   out.setInt16(44+2*i,Math.round(clamp(val*scale,-1,1)*32767),true)
+ }
+ let binary='';
+ for(let i=0;i<bytes.length;i+=4096)binary+=String.fromCharCode(...bytes.subarray(i,i+4096));
+ const url='data:audio/wav;base64,'+btoa(binary);
+ if(waveCache.size>23)waveCache.clear();
+ waveCache.set(cacheKey,url);return url
+}
+function mediaPlay(job,force=false){
+ if(!enabled||document.hidden||!useMedia||job.gain<=0||job.tag==='rub')return;
+ const now=performance.now();
+ if(!force&&now-lastClipTime<(job.effect?64:112))return;
+ lastClipTime=now;
+ clearTimeout(watch);
+ const ticket=++attempt;
+ const current=()=>ticket===attempt&&enabled&&useMedia&&!document.hidden;
+ const failed=()=>{if(current())tryOther(job)};
  try{
- if(!ac){
-  const CT=window.AudioContext||window.webkitAudioContext;if(!CT)return;
-  try{ac=new CT({latencyHint:'interactive'})}catch{ac=new CT()}
-  master=ac.createGain();master.gain.value=enabled?.82:0;
-  toneFilter=ac.createBiquadFilter();
-  let limit=ac.createDynamicsCompressor();limit.threshold.value=-13;limit.knee.value=9;limit.ratio.value=5;limit.attack.value=.002;limit.release.value=.15;
-  toneFilter.connect(master);master.connect(limit);limit.connect(ac.destination);
-  applyFlavorTone();
-  if(ac.addEventListener)ac.addEventListener('statechange',()=>{if(ac&&ac.state==='interrupted'){lastUnlockAt=0;audioPrimed=false}});
+   if(!mediaEl){
+     mediaEl=document.createElement('audio');
+     mediaEl.hidden=true;mediaEl.preload='auto';mediaEl.setAttribute('playsinline','');
+     mediaEl.setAttribute('webkit-playsinline','');document.body.appendChild(mediaEl)
+   }
+   const el=mediaEl,src=makeClip(job);
+   el.pause();el.muted=false;
+   if(el.getAttribute('src')!==src)el.src=src;
+   else el.currentTime=0;
+   el.onplaying=()=>{
+     if(!current())return;
+     clearTimeout(watch);retryClip=null;
+     if(!hasSound)soundState(true)
+   };
+   el.onerror=failed;
+   watch=setTimeout(failed,1350);
+   const playResult=el.play();
+   if(playResult)playResult.catch(e=>{
+     if(!current())return;
+     if(e.name==='NotAllowedError'&&!force){
+       clearTimeout(watch);retryClip=job;soundState(false,'轻点喇叭开启声音');
+     }else failed()
+   })
+ }catch{failed()}
+}
+function waitForAudio(job){
+ if(retryClip)return;
+ retryClip=job;
+ const ctx=ac,ticket=++attempt;
+ const current=()=>ticket===attempt&&ctx===ac&&!useMedia&&enabled&&!document.hidden;
+ const ok=()=>{
+   if(current()&&ctx?.state==='running'){
+     clearTimeout(watch);retryClip=null;
+     soundState(true);playClip(job)
+   }
+ };
+ clearTimeout(watch);
+ watch=setTimeout(()=>{if(current()&&retryClip){if(ctx?.state==='running')ok();else tryOther(job)}},460);
+ if(ctx)ctx.resume().then(ok).catch(()=>{if(current())tryOther(job)});
+ else tryOther(job)
+}
+function audioReady(){
+ if(!enabled||document.hidden)return;
+ everTried=true;
+ try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch{}
+ if(useMedia)return;
+ try{
+   if(!ac||ac.state==='closed'){
+     const CT=window.AudioContext||window.webkitAudioContext;
+     if(!CT){useMedia=true;return}
+     try{ac=new CT({latencyHint:'interactive'})}catch{ac=new CT()}
+     master=ac.createGain();master.gain.value=.82;
+     toneFilter=ac.createBiquadFilter();
+     const limit=ac.createDynamicsCompressor();
+     limit.threshold.value=-13;limit.knee.value=9;limit.ratio.value=5;limit.attack.value=.002;limit.release.value=.15;
+     toneFilter.connect(master);master.connect(limit);limit.connect(ac.destination);
+     applyFlavorTone();
+     const ctx=ac;
+     ctx.onstatechange=()=>{
+       if(ctx!==ac||useMedia||!enabled||document.hidden)return;
+       if(ctx.state!=='running')soundState(false);
+       else if(!hasSound)soundState(true)
+     }
+   }
+   if(ac.state==='running'){
+     if(!hasSound)soundState(true)
+   }else ac.resume().catch(()=>{});
+ }catch{
+   ac=null;useMedia=true;master=toneFilter=null
  }
- if(ac.state==='suspended'||ac.state==='interrupted'){
-   ac.resume().catch(()=>{});
- }
- // Kick WebKit's audio render thread awake with a 1-sample silent buffer on first unlock.
- if(!audioPrimed){
-   audioPrimed=true;
-   try{
-     const b=ac.createBuffer(1,1,ac.sampleRate||44100),src=ac.createBufferSource();
-     src.buffer=b;src.connect(ac.destination);src.start(0);
-   }catch{}
- }
- }catch{ac=null}
 }
 function bufferFor(tag,i){
  const k=tag+i;
@@ -4299,28 +4428,19 @@ function startSample(tag,gain,rate,delay,pan=panX){
  return {sound,vol,end:t+delay+buffer.duration/sound.playbackRate.value};
 }
 function play(tag,gain=.8,rate=1,interval=.075,delay=0){
- if(!enabled)return;
- if(!ac)audioReady();
- if(!ac||ac.state==='closed')return;
+ if(!enabled||document.hidden)return;
  const now=performance.now()*.001;
  if(now-(last[tag]??-2)<interval)return;
  last[tag]=now;
- if(ac.state!=='running'){
-   if(gain<=0)return null;
-   pendingPlays.push({tag,gain,rate,delay,at:performance.now()});
-   if(pendingPlays.length>2)pendingPlays.shift();
-   if(!resumePromise){
-     resumePromise=ac.resume().then(()=>{
-       resumePromise=null;
-       const tNow=performance.now();
-       const q=pendingPlays.splice(0,pendingPlays.length);
-       for(const item of q)if(tNow-item.at<220){
-         if(item.tag==='__thump')fireThump(item.gain,item.rate);
-         else startSample(item.tag,item.gain,item.rate,item.delay);
-       }
-     }).catch(()=>{resumePromise=null;pendingPlays.length=0});
-   }
-   return null;
+ if(!useMedia&&(!ac||ac.state==='closed'))audioReady();
+ const job={tag,gain,rate,pan:panX};
+ if(useMedia){
+   if(!delay)mediaPlay(job);
+   return null
+ }
+ if(ac?.state!=='running'){
+   if(gain>0)waitForAudio(job);
+   return null
  }
  return startSample(tag,gain,rate,delay);
 }
@@ -4335,26 +4455,7 @@ function fireThump(strength,pan=panX){
  tone.connect(g);routeStereo(g,pan,true);tone.start(at);tone.stop(at+.114);
 }
 function thump(strength,pan=panX){
- if(!enabled)return;
- if(!ac)audioReady();
- if(!ac||ac.state==='closed')return;
- if(ac.state!=='running'){
-   pendingPlays.push({tag:'__thump',gain:strength,rate:pan,delay:0,at:performance.now()});
-   if(pendingPlays.length>3)pendingPlays.shift();
-   if(!resumePromise){
-     resumePromise=ac.resume().then(()=>{
-       resumePromise=null;
-       const tNow=performance.now();
-       const q=pendingPlays.splice(0,pendingPlays.length);
-       for(const item of q)if(tNow-item.at<220){
-         if(item.tag==='__thump')fireThump(item.gain,item.rate);
-         else startSample(item.tag,item.gain,item.rate,item.delay);
-       }
-     }).catch(()=>{resumePromise=null;pendingPlays.length=0});
-   }
-   return;
- }
- fireThump(strength,pan);
+ if(!useMedia)fireThump(strength,pan)
 }
 let friction=null;
 function stopRub(){
@@ -4368,11 +4469,15 @@ function stopRub(){
 const contactBank=new Map();
 function contactBuffer(event,variant){
  const key=event+variant;
- if(contactBank.has(key))return contactBank.get(key);
- const sr=ac.sampleRate,clip=ac.createBuffer(1,Math.ceil(.23*sr),sr),d=clip.getChannelData(0);
+ if(contactBank.has(key)&&(!ac||contactBank.get(key) instanceof AudioBuffer))return contactBank.get(key);
+ const sr=ac?.sampleRate||44100;
+ const samplesN=Math.ceil(.23*sr);
+ const d=ac?null:new Float32Array(samplesN);
+ const clip=ac?ac.createBuffer(1,samplesN,sr):{sampleRate:sr,getChannelData:()=>d};
+ const data=clip.getChannelData(0);
  const rand=rng(13961+701*variant+event.length*181);
  function grain(at,hz,to,ms,gain,noise){
-   const start=floor(at*.001*sr),span=min(d.length-start,floor(ms*.001*sr));
+   const start=floor(at*.001*sr),span=min(data.length-start,floor(ms*.001*sr));
    const bw=1-exp(-TAU*min(4600,730+hz*2.31)/sr);
    let phase=0,air=0,bass=0;
    for(let j=0;j<span;j++){
@@ -4381,7 +4486,7 @@ function contactBuffer(event,variant){
      air+=bw*(rand()*2-1-air);
      bass+=(1-exp(-1450/sr))*(air-bass);
      phase+=TAU/sr*(to+(hz-to)*(1-p)**5);
-     d[j+start]+=envelope*((1-noise)*sin(phase)+noise*(air-bass)*2.2)
+     data[j+start]+=envelope*((1-noise)*sin(phase)+noise*(air-bass)*2.2)
    }
  }
  const pop=event==='pop'||event==='last';
@@ -4410,6 +4515,10 @@ function contactBuffer(event,variant){
  contactBank.set(key,clip);return clip
 }
 function claySound(event,strength=.8,pan=panX,delay=0){
+ if(!enabled||document.hidden)return;
+ const job={tag:event,effect:true,gain:strength,pan};
+ if(useMedia){mediaPlay(job);return}
+ if(ac?.state!=='running'){waitForAudio(job);return}
  if(!enabled||!ac||ac.state!=='running'||!master)return;
  const f=dough(),t=ac.currentTime+min(.14,delay),popping=event==='pop'||event==='last';
  const src=ac.createBufferSource(),gain=ac.createGain();
@@ -4419,6 +4528,7 @@ function claySound(event,strength=.8,pan=panX,delay=0){
  src.connect(gain);routeStereo(gain,pan,true);src.start(t)
 }
 function rubSound(s){
+ if(useMedia)return;
  const rub=max(step(.27,.65,s.fold),s.broken?.43*step(.018,.32,s.exposed):0);
  if(!ac||ac.state!=='running'||!enabled||!gesture||s.speed<.035||rub<.01||toolMode==='foam'){stopRub();return}
  const t=ac.currentTime;
@@ -4593,15 +4703,18 @@ function queueBgSkins(){
  const rest=displayOrder.slice(orderPos+1).concat(displayOrder.slice(0,orderPos));
  for(const i of rest)if(foodSkins[i]&&!foodSkins[i].failed)loadFood(foodSkins[i],i,'low')
 }
-const assetBase='./assets/';
+const assetBase=localAssets;
 let remoteStarted=false;
 function startRemoteAssets(){
  if(remoteStarted)return;remoteStarted=true;
  queueBgSkins();
  fetch(assetBase+'audio.json',{credentials:'omit'}).then(r=>r.ok?r.json():null).then(data=>{
    if(!data)return;
-   for(const k of Object.keys(bank))delete bank[k];
-   for(const [k,v] of Object.entries(data))if(Array.isArray(v)&&v.length)samples[k]=v;
+   waveCache.clear();for(const k of Object.keys(bank))delete bank[k];
+   for(const k of ['tap','tick','snap','tear','bit','fold','snow','rub','crush']){
+     const clips=data[k];
+     if(Array.isArray(clips)&&clips.length>0&&clips.length<=12&&clips.every(c=>typeof c==='string'&&c.length>=256&&c.length<=120000&&c.length%4===0&&/^[A-Za-z0-9+/]+={0,2}$/.test(c)))samples[k]=clips
+   }
  }).catch(()=>{});
 }
 function hideSplash(){
@@ -5216,14 +5329,43 @@ window.addEventListener('keyup',e=>{if(keyMode&&(e.key===' '||e.key==='Enter'))u
 $('help').onclick=()=>{cancelGesture();$('guide').showModal()};
 $('close').onclick=()=>$('guide').close();
 $('guide').addEventListener('click',e=>{if(e.target===$('guide')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close()}});
+function previewSound(change=false){
+ silenceMedia();stopRub();
+ if(change)useMedia=!useMedia;
+ enabled=true;alternateTried=false;last={};soundState(false);setGain();audioReady();
+ const job={tag:'snap',gain:.86,rate:1,pan:0};
+ if(useMedia)mediaPlay(job,true);
+ else if(ac?.state==='running')playClip(job);
+ else waitForAudio(job)
+}
 $('sound').onclick=()=>{
- enabled=!enabled;$('sound').setAttribute('aria-pressed',String(enabled));
- if(enabled)audioReady();if(master)master.gain.setTargetAtTime(enabled?.82:0,ac.currentTime,.01);if(enabled)play('tap',.55)
+ if(!enabled||!hasSound){previewSound();return}
+ enabled=false;silenceMedia();stopRub();setGain();soundState(false)
 };
+$('audioTry').onclick=()=>previewSound();
+$('audioSwitch').onclick=()=>previewSound(true);
+soundState(false);
+function releaseAudio(e){
+ if(!enabled||document.hidden||e.target.closest?.('#sound,#audioTry,#audioSwitch'))return;
+ if(useMedia&&retryClip){
+   const job=retryClip;retryClip=null;mediaPlay(job,true)
+ }else if(!useMedia&&everTried&&ac?.state!=='running')audioReady()
+}
+window.addEventListener('touchend',releaseAudio,{capture:true,passive:true});
+window.addEventListener('click',releaseAudio,{capture:true,passive:true});
+function restoreSound(){
+ prev=0;
+ if(!enabled||!everTried||document.hidden)return;
+ if(!useMedia&&ac?.state!=='closed')ac?.resume().catch(()=>{});
+}
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden){restoreSound();return}
+ cancelGesture();silenceMedia();soundState(false);
+ if(ac&&ac.state==='running')ac.suspend().catch(()=>{})
+});
+window.addEventListener('pageshow',restoreSound);
+$('audioNote').onclick=()=>previewSound();
 $('prev').onclick=()=>nextPlate(-1);$('next').onclick=()=>nextPlate(1);$('again').onclick=()=>reset();
-// iOS Safari & iOS WeChat WKWebView reliably unlock audio on touchstart/touchend/click (not always pointerdown).
-for(const ev of ['touchstart','touchend','click'])window.addEventListener(ev,()=>{if(enabled)audioReady()},{capture:true,passive:true});
-document.addEventListener('WeixinJSBridgeReady',()=>{if(enabled)audioReady()},false);
 let prev=0,needSize=true,paused=false,activeUntil=0,deskBox=null;
 function main(ms){
  requestAnimationFrame(main);
@@ -5238,8 +5380,6 @@ function main(ms){
  if(!splashGone)hideSplash();
 }
 window.addEventListener('resize',()=>{needSize=true});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelGesture();if(ac)ac.suspend().catch(()=>{})}else{prev=0;lastUnlockAt=0;audioPrimed=false;unlockPending=false;if(ac&&enabled&&audioUsed)ac.resume().catch(()=>{})}});
-window.addEventListener('pageshow',()=>{prev=0;lastUnlockAt=0;audioPrimed=false;unlockPending=false;if(ac&&enabled&&audioUsed)ac.resume().catch(()=>{})});
 // Start decoding the chosen food first.
 if(location.hash==='#peel'){shellTool=toolMode='peel';toolButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tool===toolMode)))}
 setSplash(86,'正在装盘「'+flavors[lead].name+'」…');
